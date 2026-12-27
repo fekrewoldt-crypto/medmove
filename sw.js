@@ -1,14 +1,17 @@
 // MedMove service worker: shell + assets cached for offline study.
-const CACHE = 'medmove-v3';
+const CACHE = 'medmove-v4';
 const ASSETS = [
   './', './index.html', './css/styles.css', './icon.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',
   './js/app.js', './js/utils.js', './js/ai.js',
-  './js/data/cases.js', './js/data/viva.js',
-  './js/sim/dka.js', './js/sim/ana.js', './js/sim/heart.js',
+  './js/core/concepts.js', './js/core/store.js', './js/core/srs.js', './js/core/mastery.js',
+  './js/core/recommend.js', './js/core/lab.js',
+  './js/data/cases.js', './js/data/viva.js', './js/data/labs.js',
+  './js/sim/dka.js', './js/sim/ana.js', './js/sim/heart.js', './js/sim/respiratory.js',
   './js/ui/body.js', './js/ui/pwa.js',
   './js/views/home.js', './js/views/intro.js', './js/views/room.js', './js/views/score.js',
-  './js/views/learn.js', './js/views/heart.js', './js/views/progress.js'
+  './js/views/learn.js', './js/views/heart.js', './js/views/progress.js',
+  './js/views/labs.js', './js/views/labShell.js'
 ];
 
 self.addEventListener('install', (e) => {

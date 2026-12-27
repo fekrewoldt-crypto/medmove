@@ -438,8 +438,13 @@ def block_offline(browser):
     except Exception:
         page.reload(wait_until="networkidle")
         page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=8000)
-    cached = page.evaluate("caches.open('medmove-v3').then(c => c.keys()).then(k => k.length)")
-    check("service worker controls the page and cache is filled", cached >= 20, f"{cached} cached entries")
+    cached = page.evaluate("""async () => {
+        const names = (await caches.keys()).filter((n) => /^medmove-v\\d+$/.test(n));
+        if (!names.length) return 0;
+        const c = await caches.open(names.sort().pop());
+        return (await c.keys()).length;
+    }""")
+    check("service worker controls the page and cache is filled", page.evaluate("!!navigator.serviceWorker.controller") and cached >= 20, f"{cached} cached entries")
     shot(page, "20_online")
 
     ctx.set_offline(True)
@@ -457,10 +462,119 @@ def block_offline(browser):
     after = page.locator("#clock").inner_text()
     check("time advances offline", before != after, f"{before} -> {after}")
     shot(page, "21_offline_room")
+    page.evaluate("location.hash = '#/lab/resp'")
+    page.wait_for_selector("#labMetrics", timeout=8000)
+    page.evaluate("() => { const i = document.getElementById('in-vt'); i.value = '300'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    page.wait_for_timeout(120)
+    check("respiratory lab runs offline", "2.1" in page.locator(".lab-metric").first.inner_text(), page.locator(".lab-metric").first.inner_text())
+    page.evaluate("location.hash = '#/labs'")
+    page.wait_for_selector(".lab-card", timeout=8000)
+    check("lab library loads offline", page.locator(".lab-card").count() == 6, page.locator(".lab-card").count())
 
     ctx.set_offline(False)
     page.wait_for_selector("#offlinePill", state="hidden", timeout=3000)
     check("offline pill hides when back online", not pill.is_visible())
+    ctx.close()
+
+
+
+def block_labs(browser):
+    print("\n== 7. Lab Library and Respiratory Lab ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/labs", wait_until="networkidle")
+    page.wait_for_selector(".lab-card")
+    check("lab hub lists every lab", page.locator(".lab-card").count() == 6, page.locator(".lab-card").count())
+    page.click("[data-system=resp]")
+    check("lab hub system filter works", page.locator(".lab-card").count() == 1 and "Respiratory Lab" in page.locator(".lab-card").inner_text())
+    page.click("[data-system=all]")
+    page.fill("#labSearch", "alveolar")
+    check("lab hub search matches concepts", page.locator(".lab-card").count() == 1)
+    page.fill("#labSearch", "zzzz")
+    check("lab hub empty state", page.locator(".labs-empty").count() == 1)
+    page.fill("#labSearch", "")
+    page.select_option("#labStatus", "planned")
+    check("planned labs are labelled, not linked", page.locator(".lab-card").count() == 4 and page.locator(".lab-card a.btn").count() == 0)
+    page.select_option("#labStatus", "all")
+    shot(page, "22_labs_hub")
+
+    page.locator(".lab-card", has_text="Respiratory Lab").locator("a.btn").click()
+    page.wait_for_selector("#labMetrics")
+    check("respiratory lab opens with ten live metrics", page.locator(".lab-metric").count() == 10 and page.locator(".lab-flag.good").count() == 1)
+    page.evaluate("() => { const i = document.getElementById('in-vt'); i.value = '300'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    page.wait_for_timeout(100)
+    check("tidal volume slider drives alveolar ventilation", "2.1" in page.locator(".lab-metric").first.inner_text(), page.locator(".lab-metric").first.inner_text())
+    check("model flags hypercapnia from the numbers", page.locator(".lab-flag.warn, .lab-flag.danger").count() >= 1)
+    lit = page.evaluate("() => { const c = document.getElementById('labCanvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i+1] + d[i+2] > 250) n++; return n; }")
+    check("oxygen dissociation curve renders", lit > 2000, lit)
+    page.click("#labReset")
+    shot(page, "23_resp_explore")
+
+    page.click("[data-mode=guided]")
+    page.wait_for_selector(".gexp-item")
+    check("guided experiments listed", page.locator(".gexp-item").count() == 6)
+    page.click("[data-guided=deadspace]")
+    page.wait_for_selector("#gRun")
+    check("prediction is required before running", page.locator("#gRun").is_disabled())
+    page.locator("input[name=gpred]").nth(0).check()
+    page.click("#gRun")
+    page.wait_for_selector(".gexp-table")
+    check("guided experiment shows verdict, table and explanation", "Your prediction was right." in page.locator(".gexp-result").inner_text() and page.locator(".gexp-table tbody tr").count() >= 5 and "Alveolar ventilation falls" in page.locator(".gexp-explain").inner_text())
+    page.locator(".gexp-kc .quiz-opt", has_text="4.2 L/min").click()
+    page.wait_for_timeout(80)
+    check("guided knowledge check gives feedback", "Correct." in page.locator(".gexp-kc .quiz-explain").inner_text())
+    shot(page, "24_resp_guided")
+
+    page.click("[data-mode=challenge]")
+    page.wait_for_selector("[data-challenge]")
+    page.click("[data-challenge=shunt_oxygen]")
+    page.wait_for_selector("#cHint")
+    page.click("#cHint")
+    check("challenge hint reveals one step at a time", page.locator(".gexp-hints p").count() == 1 and "Hint 1." in page.locator(".gexp-hints").inner_text())
+    page.evaluate("() => { const i = document.getElementById('in-fio2'); i.value = '40'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    page.wait_for_timeout(120)
+    check("challenge solves when the goal is reached", "Solved." in page.locator(".gexp-result").inner_text(), page.locator(".gexp-result").inner_text())
+
+    page.click("[data-mode=mastery]")
+    page.click("#mStart")
+    answers = ["4.2 L/min", "Increasing dead space", "Oxygenation: shunt or V/Q mismatch", "The pressure needed to inflate the lungs", "Alveolar ventilation", "PaO2 rises somewhat but does not reach the level expected without a shunt"]
+    okc = 0
+    for ans in answers:
+        page.wait_for_selector(".lab-mode .quiz-opt:not([disabled])")
+        page.locator(".lab-mode .quiz-opt", has_text=ans).first.click()
+        page.wait_for_timeout(60)
+        if "Correct." in page.locator(".quiz-explain").inner_text():
+            okc += 1
+        page.click("#mNext")
+        page.wait_for_timeout(40)
+    res_txt = page.locator(".gexp-result").inner_text()
+    check("mastery test scores and explains every question", okc == 6 and "6 of 6 correct" in res_txt and "Passed" in res_txt, f"{okc} correct; {res_txt[:60]}")
+
+    store = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    labs = store.get("labs", {}).get("resp", {})
+    types = [e.get("type") for e in store.get("events", [])]
+    check("lab progress is saved to the v2 store", "deadspace" in labs.get("guided", []) and "shunt_oxygen" in labs.get("challenges", []) and labs.get("mastery") == 6, labs)
+    check("lab work logs learning events", all(t in types for t in ["lab_experiment_completed", "lab_challenge_completed", "lab_mastery_completed", "question_answered"]), types)
+    page.goto(BASE + "/#/labs", wait_until="networkidle")
+    page.wait_for_selector(".lab-card")
+    card = page.locator(".lab-card", has_text="Respiratory Lab").inner_text().lower()
+    check("hub shows lab progress after return", "1/6 guided" in card and "mastery 6" in card, card[:120])
+
+    page.goto(BASE + "/#/lab/renal", wait_until="networkidle")
+    check("planned lab route is honest about not being built", "not built yet" in page.locator("#view").inner_text())
+
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    mp = m.new_page()
+    watch(mp, "mobile-labs")
+    no_ai(mp)
+    for route in ["/#/labs", "/#/lab/resp"]:
+        mp.goto(BASE + route, wait_until="networkidle")
+        mp.wait_for_timeout(150)
+        sw, iw = scroll_pair(mp)
+        check(f"390x844 {route} has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    m.close()
     ctx.close()
 
 
@@ -489,6 +603,10 @@ def main():
             block_offline(browser)
         except Exception as e:
             check("block 6 offline completed", False, repr(e))
+        try:
+            block_labs(browser)
+        except Exception as e:
+            check("block 7 labs completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

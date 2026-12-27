@@ -96,10 +96,10 @@ export function renderHome(container) {
     <section class="section">
       <div class="heart-promo">
         <div>
-          <div class="eyebrow" style="color:var(--blue)">Sim Lab</div>
-          <h3>Heart Lab</h3>
-          <p>Change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss. Watch the ECG, the pressure wave and the numbers respond in real time. Three challenges to solve.</p>
-          <div style="margin-top:16px"><a class="btn btn-primary" href="#/heart">Open Heart Lab ${icon('arrow', 16)}</a></div>
+          <div class="eyebrow" style="color:var(--blue)">Lab Library</div>
+          <h3>Labs you can change, predict and explain</h3>
+          <p>In Heart Lab, change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss, and watch the ECG, the pressure wave and the numbers respond. In the new Respiratory Lab, set rate, tidal volume, dead space, resistance, compliance, oxygen and shunt, then read alveolar ventilation, blood gases and the oxygen dissociation curve. Each lab has guided experiments, challenges and a mastery test. Four more labs are listed as in development.</p>
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-primary" href="#/labs">Open Lab Library ${icon('arrow', 16)}</a><a class="btn btn-ghost" href="#/heart">${icon('heart', 16)} Heart Lab</a></div>
         </div>
         <div class="heart-promo-art">
           <svg viewBox="0 0 220 130" width="100%" height="100%" aria-hidden="true">

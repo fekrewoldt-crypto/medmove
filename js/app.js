@@ -5,6 +5,10 @@ import { renderScore } from './views/score.js';
 import { renderLearn } from './views/learn.js';
 import { renderHeart } from './views/heart.js';
 import { renderProgress } from './views/progress.js';
+import { renderLabs } from './views/labs.js';
+import { renderLabShell } from './views/labShell.js';
+import * as RespLab from './sim/respiratory.js';
+import { getLabMeta } from './data/labs.js';
 import { initPWA } from './ui/pwa.js';
 import { getData, setData, esc, clearToasts } from './utils.js';
 
@@ -18,7 +22,7 @@ app.innerHTML = `
     </a>
     <nav class="nav" aria-label="Main">
       <a class="nav-link" href="#/" data-nav="home">Home</a>
-      <a class="nav-link" href="#/heart" data-nav="heart">Heart Lab</a>
+      <a class="nav-link" href="#/labs" data-nav="labs">Labs</a>
       <a class="nav-link" href="#/progress" data-nav="progress">Progress</a>
     </nav>
     <div class="top-actions">
@@ -51,12 +55,28 @@ function setActiveNav(name) {
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
 }
 
+const LAB_MODELS = { resp: RespLab.LAB };
+
+function renderLab(view, id) {
+  if (id === 'heart') return renderHeart(view);
+  const meta = getLabMeta(id);
+  const model = LAB_MODELS[id];
+  if (meta && meta.status === 'available' && model) return renderLabShell(view, model);
+  if (meta) {
+    view.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>${esc(meta.title)} is not built yet</h2><p class="muted" style="margin:8px 0 14px">This lab is planned. It will appear in the Lab Library when it works, not as an empty page before that.</p><a class="btn btn-primary" href="#/labs">Open Lab Library</a></div>`;
+    return;
+  }
+  view.innerHTML = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Lab not found</h2><p class="muted" style="margin:8px 0 14px">Choose a lab from the library.</p><a class="btn btn-primary" href="#/labs">Open Lab Library</a></div>';
+}
+
 const ROUTES = {
   case: (view, id) => renderIntro(view, id),
   room: (view, id) => renderRoom(view, id),
   score: (view, id) => renderScore(view, id),
   learn: (view, id) => renderLearn(view, id),
   heart: (view) => renderHeart(view),
+  labs: (view) => renderLabs(view),
+  lab: (view, id) => renderLab(view, id),
   progress: (view) => renderProgress(view)
 };
 
@@ -74,7 +94,7 @@ function route() {
     const handler = parts[0] ? ROUTES[parts[0]] : null;
     if (handler) handler(view, parts[1]);
     else renderHome(view);
-    if (parts[0] === 'heart') nav = 'heart';
+    if (parts[0] === 'heart' || parts[0] === 'labs' || parts[0] === 'lab') nav = 'labs';
     else if (parts[0] === 'progress') nav = 'progress';
   } catch (err) {
     console.error(err);
