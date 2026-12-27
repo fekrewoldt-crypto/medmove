@@ -15,6 +15,8 @@ import { gradeStep, stepFeedback, dataRows, dataNotes, filterDiagnostics, MODALI
 import { matchFact, scoreStation, suggestedQuestion, ratingBand, filterStations, normalize, STATION_TYPES, patientFallbackText } from '../js/core/osce.js';
 import { seededShuffle, buildSession, timeLimitSeconds, optionOrderFor, gradeQuestion, correctAnswerText, answerText, optionFeedback, summarizeSession, filterQuestions, QUESTION_TYPES, EXAM_MODES } from '../js/core/exams.js';
 import { cardFromQuestion, buildCardRegistry, scheduleMissedQuestion, applyReview, upcomingReviews, reviewSummary, dueLabel } from '../js/core/cards.js';
+import { CASE_LIBRARY, getCaseMeta, caseSystems, filterCases } from '../js/data/caseLibrary.js';
+import { CASES } from '../js/data/cases.js';
 import fs from 'node:fs';
 
 let passed = 0;
@@ -262,5 +264,18 @@ pst = getStore(dst);
 ok('missing the same question again brings its card back without a second schedule event', pst.reviews['q:q.miss.1'].due === now && pst.events.filter((e) => e.type === 'review_scheduled').length === 1);
 const planRecs = recommend({ events: [], reviews: pst.reviews, cards: reg, now });
 ok('a due card becomes a review recommendation pointing at the review runner', planRecs.some((r) => r.type === 'review' && r.cardId === 'q:q.miss.1' && r.href === '#/plan/review' && /due now/.test(r.reason)));
+
+// ---------- 11. clinical case library ----------
+ok('case library lists every live case with metadata', CASE_LIBRARY.length === 2 && CASE_LIBRARY.map((c) => c.id).sort().join() === 'ana,dka');
+ok('every case links to its existing room route and keeps case objectives', CASE_LIBRARY.every((c) => c.href === '#/case/' + c.id && CASES[c.id] && c.title === CASES[c.id].title && c.objectives.join() === CASES[c.id].objectives.join()));
+ok('every case concept exists in the shared graph', CASE_LIBRARY.every((c) => c.concepts.length >= 2 && c.concepts.every((k) => getConcept(k.id) && k.title)));
+ok('every case has systems, skills and a time estimate', CASE_LIBRARY.every((c) => c.systems.length >= 1 && c.systems.every((sys) => SYSTEMS[sys]) && c.skills.length >= 4 && c.difficultyLabel && c.timeEstimate));
+ok('every case carries draft review status and cited sources', CASE_LIBRARY.every((c) => c.review.status === 'draft' && c.review.reviewer === null && c.refs.length >= 2 && c.refs.every((r) => r.org && r.title && r.year && /^https:\/\//.test(r.url))));
+ok('case related links point at in-app routes', CASE_LIBRARY.every((c) => c.related.length >= 2 && c.related.every((r) => r.href.startsWith('#/'))));
+ok('case metadata lookup works', getCaseMeta('dka').title === 'The Thirsty Teen' && getCaseMeta('nope') === null);
+ok('case system list is ordered and unique', caseSystems().join() === 'cardio,renal,endocrine,immune');
+ok('case filter by system', filterCases(CASE_LIBRARY, { system: 'endocrine' }).map((c) => c.id).join() === 'dka' && filterCases(CASE_LIBRARY, { system: 'immune' }).map((c) => c.id).join() === 'ana' && filterCases(CASE_LIBRARY, { system: 'neuro' }).length === 0);
+ok('case filter by difficulty', filterCases(CASE_LIBRARY, { difficulty: 3 }).map((c) => c.id).join() === 'ana' && filterCases(CASE_LIBRARY, { difficulty: 2 }).map((c) => c.id).join() === 'dka');
+ok('case search covers overview, objectives, concepts and skills', filterCases(CASE_LIBRARY, { q: 'adrenaline' }).map((c) => c.id).join() === 'ana' && filterCases(CASE_LIBRARY, { q: 'ketoacidosis' }).map((c) => c.id).join() === 'dka' && filterCases(CASE_LIBRARY, { q: 'potassium' }).some((c) => c.id === 'dka') && filterCases(CASE_LIBRARY, { q: 'zzz' }).length === 0);
 
 console.log(`ALL CORE CHECKS PASSED (${passed} checks)`);

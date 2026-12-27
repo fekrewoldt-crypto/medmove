@@ -17,7 +17,7 @@ export function renderIntro(container, caseId) {
   container.innerHTML = `
     <div class="intro-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} All cases</a>
+        <a class="btn btn-ghost btn-sm" href="#/cases">${icon('back', 15)} Case Library</a>
         <span class="pill">${esc(c.tag)}</span>
         <span class="pill pill-amber">${esc(c.difficulty)}</span>
       </div>

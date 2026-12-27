@@ -1184,3 +1184,24 @@ button, a, input, select, textarea { touch-action: manipulation; }
   .pl-rate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pl-recs { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Clinical Case Library ---------- */
+.cs-list { display: grid; gap: 14px; margin-top: 10px; }
+.cs-card { padding: 16px 18px; border-left: 3px solid var(--accent, var(--blue)); }
+.cs-card .dx-card-head { margin-bottom: 8px; }
+.cs-title { margin: 2px 0 4px; font-size: 1.35rem; letter-spacing: -0.01em; }
+.cs-patient { font-size: 0.86rem; margin: 0 0 8px; }
+.cs-overview { margin: 0 0 12px; line-height: 1.55; font-size: 0.94rem; max-width: 76ch; }
+.cs-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 10px; }
+.cs-objs { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.9rem; line-height: 1.45; }
+.cs-skills { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 0.84rem; line-height: 1.4; color: var(--muted); }
+.cs-related { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.84rem; margin-bottom: 10px; align-items: baseline; }
+.cs-rel-link { color: var(--mint); font-weight: 650; }
+.cs-foot { margin-top: 4px; }
+.cs-sources { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 9px; font-size: 0.86rem; }
+.cs-sources summary { cursor: pointer; color: var(--muted); font-weight: 650; }
+.cs-sources p { margin: 8px 0 6px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .cs-cols { grid-template-columns: minmax(0, 1fr); }
+  .cs-foot .btn { flex: 1 1 auto; justify-content: center; }
+}

@@ -13,6 +13,7 @@ import { renderDiagnostics } from './views/diagnostics.js';
 import { renderOsce } from './views/osce.js';
 import { renderExams } from './views/exams.js';
 import { renderPlan } from './views/plan.js';
+import { renderCases } from './views/cases.js';
 import * as RespLab from './sim/respiratory.js';
 import * as RenalLab from './sim/renal.js';
 import { getLabMeta } from './data/labs.js';
@@ -91,6 +92,7 @@ const ROUTES = {
   osce: (view, id) => renderOsce(view, id),
   exams: (view) => renderExams(view),
   plan: (view, sub) => renderPlan(view, sub),
+  cases: (view) => renderCases(view),
   progress: (view) => renderProgress(view)
 };
 
