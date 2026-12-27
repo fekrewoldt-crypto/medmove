@@ -98,14 +98,15 @@ export function renderHome(container) {
         <div>
           <div class="eyebrow">The platform</div>
           <h2 class="sec-title">Understand it, read it, practise it</h2>
-          <p class="sec-sub">The Lounge teaches the concept. The Lab lets you change it. The Diagnostic Studio trains you to read the numbers. The OSCE Studio trains you to talk to the patient.</p>
+          <p class="sec-sub">The Lounge teaches the concept. The Lab lets you change it. The Diagnostic Studio trains you to read the numbers. The OSCE Studio trains you to talk to the patient. The Assessment Centre checks what stuck.</p>
         </div>
       </div>
-      <div class="how-grid">
+      <div class="how-grid platform-grid">
         <a class="how-card how-link" href="#/lounge"><div class="how-num">Lounge</div><h4>Learning Lounge</h4><p>Seven sourced physiology lessons with knowledge checks, 26 original diagrams, a glossary and a learning pathway. Draft content, labelled as such.</p></a>
         <a class="how-card how-link" href="#/labs"><div class="how-num">Labs</div><h4>Lab Library</h4><p>Heart, Respiratory and Renal labs with guided experiments, challenges and mastery tests. More labs are shown as in development until they work.</p></a>
         <a class="how-card how-link" href="#/diagnostics"><div class="how-num">Read</div><h4>Diagnostic Studio</h4><p>15 exercises: blood gases, described ECGs, full blood counts, urea and electrolytes, urinalysis. Spot the abnormality, name the pattern, read the interpretation.</p></a>
         <a class="how-card how-link" href="#/osce"><div class="how-num">Say</div><h4>OSCE Studio</h4><p>Six stations for history taking, examination and communication. A scripted patient who only knows the station's facts, an observable checklist and feedback against the published rubric.</p></a>
+        <a class="how-card how-link" href="#/exams"><div class="how-num">Test</div><h4>Assessment Centre</h4><p>40 original questions across seven systems. Practise with hints, per-option explanations and confidence rating, or sit a timed paper with flagging and a full review report.</p></a>
       </div>
     </section>
 

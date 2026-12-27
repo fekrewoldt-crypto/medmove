@@ -11,6 +11,7 @@ import { renderLounge } from './views/lounge.js';
 import { renderLesson } from './views/lesson.js';
 import { renderDiagnostics } from './views/diagnostics.js';
 import { renderOsce } from './views/osce.js';
+import { renderExams } from './views/exams.js';
 import * as RespLab from './sim/respiratory.js';
 import * as RenalLab from './sim/renal.js';
 import { getLabMeta } from './data/labs.js';
@@ -86,6 +87,7 @@ const ROUTES = {
   lounge: (view, sub, parts) => (sub === 'lesson' && parts[2] ? renderLesson(view, parts[2]) : renderLounge(view)),
   diagnostics: (view, id) => renderDiagnostics(view, id),
   osce: (view, id) => renderOsce(view, id),
+  exams: (view) => renderExams(view),
   progress: (view) => renderProgress(view)
 };
 
@@ -95,6 +97,8 @@ function route() {
   document.getElementById('modal-root').innerHTML = '';
   document.getElementById('body-root').innerHTML = '';
   clearToasts();
+  // Let the current view stop timers or other work before it is replaced.
+  view.dispatchEvent(new CustomEvent('medmove:leave'));
   view.innerHTML = '';
   window.scrollTo(0, 0);
   let nav = 'home';

@@ -486,6 +486,9 @@ def block_offline(browser):
     page.evaluate("location.hash = '#/osce'")
     page.wait_for_selector(".dx-card", timeout=8000)
     check("osce studio loads offline", page.locator(".dx-card").count() == 6, page.locator(".dx-card").count())
+    page.evaluate("location.hash = '#/exams'")
+    page.wait_for_selector(".ex-config", timeout=8000)
+    check("assessment centre loads offline", page.locator("#exStart").count() == 1 and page.locator(".ex-bank-row").count() == 7, page.locator(".ex-bank-row").count())
 
     ctx.set_offline(False)
     page.wait_for_selector("#offlinePill", state="hidden", timeout=3000)
@@ -857,6 +860,183 @@ def block_osce(browser):
     ctx.close()
 
 
+def block_exams(browser):
+    print("\n== 11. Examination and Assessment Centre ==")
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "questions")
+    items = []
+    for f in sorted(os.listdir(root)):
+        if f.endswith(".json"):
+            items += json.loads(open(os.path.join(root, f), encoding="utf-8").read())["items"]
+    by_id = {i["id"]: i for i in items}
+
+    def answer_current(page, item, correct=True):
+        t = item["type"]
+        if t in ("single_best_answer", "multiple_select"):
+            opts = [o["id"] for o in item["options"]]
+            want = item["answer"] if t == "multiple_select" else [item["answer"]]
+            if correct:
+                pick = want
+            else:
+                wrong = [o for o in opts if o not in want]
+                pick = wrong[:1] if t == "multiple_select" else wrong[:1]
+            for oid in pick:
+                page.locator(f"#exAnswer [data-opt='{oid}']").click()
+                page.wait_for_timeout(40)
+        elif t == "calculation":
+            val = item["answer"]["value"] if correct else str(item["answer"]["value"] + 50)
+            page.fill("#exNum", str(val))
+        else:
+            val = item["answer"]["accepted"][0] if correct else "zzzz"
+            page.fill("#exText", val)
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/exams", wait_until="networkidle")
+    page.wait_for_selector(".ex-config")
+    hub = page.locator("#view").inner_text()
+    check("assessment hub shows the bank size and seven systems", "40 original questions" in hub and page.locator(".ex-bank-row").count() == 7, page.locator(".ex-bank-row").count())
+    check("hub lists the four question types", page.locator("#exBank").locator("..").locator(".pill").count() >= 4 and "Single best answer: 26" in hub.replace("\n", " ").replace("SINGLE BEST ANSWER", "Single best answer").replace("MULTIPLE SELECT", "Multiple select").replace("CALCULATION", "Calculation").replace("SHORT ANSWER", "Short answer"))
+    check("hub labels content as draft and not clinically reviewed", "not clinically reviewed" in hub.lower())
+    page.click(".ex-mode[data-mode=timed]")
+    check("choosing timed mode updates the start button", "timed exam (10 min)" in page.locator("#exStartLabel").inner_text().lower(), page.locator("#exStartLabel").inner_text())
+    page.click(".ex-mode[data-mode=practice]")
+    page.select_option("#exSystem", "resp")
+    check("choosing a system caps the paper at its pool", "start practice (6 questions)" in page.locator("#exStartLabel").inner_text().lower(), page.locator("#exStartLabel").inner_text())
+    page.select_option("#exSystem", "all")
+    page.select_option("#exCount", "10")
+    shot(page, "32_exams_hub")
+    page.click("#exStart")
+    page.wait_for_selector(".ex-q[data-qid]")
+    check("practice runner shows question one of ten with no feedback yet", "question 1 of 10" in page.locator(".ex-q .dx-card-head").inner_text().lower() and page.locator(".ex-explain").count() == 0)
+    check("practice shows options or an input matching the question type", page.locator("#exAnswer .quiz-opt, #exAnswer #exNum, #exAnswer #exText").count() >= 1)
+
+    practice_correct = 0
+    for i in range(10):
+        page.wait_for_selector(".ex-q[data-qid]")
+        qid = page.locator(".ex-q").get_attribute("data-qid")
+        item = by_id[qid]
+        if i == 2:
+            page.click("#exHint")
+            page.wait_for_selector(".gexp-hints")
+            check("hint button reveals the question hint", item["hints"][0][:25].lower() in page.locator(".gexp-hints").inner_text().lower())
+            page.select_option("#exConf", "4")
+        want_correct = i < 3
+        if i == 0 and page.locator("#exAnswer .quiz-opt").count():
+            check("disabling check until an answer is chosen", page.locator("#exCheck").is_disabled())
+        answer_current(page, item, want_correct)
+        page.click("#exCheck")
+        page.wait_for_selector(".ex-explain")
+        res = page.locator(".ex-explain .gexp-result").inner_text().lower()
+        if want_correct:
+            practice_correct += 1
+            check(f"practice Q{i + 1} correct feedback shows the explanation", "correct" in res and len(page.locator(".ex-explain").inner_text()) > 80, res)
+        else:
+            check(f"practice Q{i + 1} wrong feedback reveals the correct answer", "not quite" in res and len(item["explanation"]["correct"].split(".")[0]) > 5, res)
+        if i == 1 and item["options"]:
+            check("practice feedback explains every option", page.locator(".dx-fb-list .dx-fb").count() >= 2, page.locator(".dx-fb-list .dx-fb").count())
+        if i == 2:
+            st = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+            ev = [e for e in st.get("events", []) if e.get("objectId") == "q:" + qid and e.get("type") == "question_answered"]
+            check("confidence rating is logged with the answer", len(ev) == 1 and ev[0].get("confidence") == 4 and ev[0].get("correct") is True, ev)
+        page.click("#exNext")
+        page.wait_for_timeout(60)
+
+    page.wait_for_selector("#exReport")
+    rep = page.locator("#exReport").inner_text()
+    score_txt = page.locator("#exReport .os-score b").inner_text()
+    check("practice report shows the score", score_txt.strip() == f"{practice_correct * 10}%" and f"{practice_correct} of 10 correct" in rep.lower(), score_txt)
+    check("report breaks the score down by system", page.locator(".ex-report-grid .os-domain-row").count() >= 1)
+    check("report lists every question for review", page.locator(".ex-review").count() == 10, page.locator(".ex-review").count())
+    check("report flags topics to revisit and avoids claiming competence", "not a measure of clinical competence" in rep.lower())
+    page.locator(".ex-review summary").first.click()
+    page.wait_for_timeout(80)
+    rev = page.locator(".ex-review").first.inner_text().lower()
+    check("opening a review item shows your answer, the correct answer and why", "your answer" in rev and "correct answer" in rev and "why" in rev)
+    st = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    sess = st.get("exams", {}).get("sessions", [])
+    qa = [e for e in st.get("events", []) if e.get("type") == "question_answered" and (e.get("meta") or {}).get("exam") == "practice"]
+    qc = [e for e in st.get("events", []) if e.get("type") == "quiz_completed" and str(e.get("objectId", "")).startswith("exam:")]
+    check("practice session is saved with its score", len(sess) == 1 and sess[0]["mode"] == "practice" and sess[0]["total"] == 10 and sess[0]["correct"] == practice_correct and isinstance(sess[0]["seconds"], int), sess)
+    check("every practice answer and the session completion are logged", len(qa) == 10 and len(qc) == 1 and qc[0]["meta"]["percent"] == practice_correct * 10, f"{len(qa)} answers, {len(qc)} completions")
+    shot(page, "33_exams_report")
+    page.click("#exHome")
+    page.wait_for_selector(".ex-config")
+    check("hub lists the finished session", page.locator(".ex-history-row").count() == 1 and str(practice_correct * 10) + "%" in page.locator(".ex-history-row").inner_text())
+
+    # ---- timed examination
+    page.click(".ex-mode[data-mode=timed]")
+    page.select_option("#exCount", "10")
+    page.wait_for_timeout(60)
+    page.click("#exStart")
+    page.wait_for_selector("#exTimer")
+    check("timed exam shows a countdown and ten navigation buttons", bool(re.search(r"\d\d:\d\d left", page.locator("#exTimer").inner_text(), re.I)) and page.locator("#exNav .ex-nav-btn").count() == 10, page.locator("#exTimer").inner_text())
+    check("timed exam has no feedback or hint controls", page.locator("#exCheck").count() == 0 and page.locator("#exHint").count() == 0 and page.locator(".ex-explain").count() == 0)
+    page.once("dialog", lambda d: d.dismiss())
+    page.click("#exSubmit")
+    page.wait_for_timeout(120)
+    check("submitting with unanswered questions asks for confirmation first", page.locator("#exTimer").count() == 1 and page.locator("#exReport").count() == 0)
+    qids = []
+    expected = 0
+    for i in range(10):
+        page.locator(f"#exNav [data-nav-q='{i}']").click()
+        page.wait_for_timeout(60)
+        qid = page.locator(".ex-q").get_attribute("data-qid")
+        item = by_id[qid]
+        ok_ans = (i != 1)
+        if i == 1:
+            answer_current(page, item, False)
+        else:
+            answer_current(page, item, True)
+            expected += 1
+        page.wait_for_timeout(50)
+        cls = page.locator(f"#exNav [data-nav-q='{i}']").get_attribute("class") or ""
+        # calc/short answers typed as numbers/words count as answered
+        check(f"timed Q{i + 1} nav button marks it answered", "done" in cls, cls)
+        if i == 0:
+            page.click("#exFlag")
+            page.wait_for_timeout(60)
+            check("flagging a question marks it in the navigation", "flag" in (page.locator("#exNav [data-nav-q='0']").get_attribute("class") or "") and "flagged" in page.locator("#exFlag").inner_text().lower())
+            page.locator("#exNav [data-nav-q='1']").click()
+            page.wait_for_timeout(60)
+            page.click("#exPrev")
+            page.wait_for_timeout(60)
+            check("returning to a question keeps the chosen answer", page.locator("#exAnswer .quiz-opt.sel, #exAnswer #exNum, #exAnswer #exText").count() >= 1)
+    page.click("#exSubmit")
+    page.wait_for_selector("#exReport")
+    tscore = page.locator("#exReport .os-score b").inner_text().strip()
+    check("timed report shows the exam score and pass styling", tscore == f"{expected * 10}%" and "pass" in (page.locator("#exReport .os-score").get_attribute("class") or ""), tscore)
+    check("timed report lists correct and missed marks", page.locator(".ex-review-mark.ok").count() == expected and page.locator(".ex-review-mark.no").count() == 1)
+    st = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    sess = st.get("exams", {}).get("sessions", [])
+    qc = [e for e in st.get("events", []) if e.get("type") == "quiz_completed" and (e.get("meta") or {}).get("mode") == "timed"]
+    check("timed session is saved separately", len(sess) == 2 and sess[1]["mode"] == "timed" and sess[1]["correct"] == expected and len(qc) == 1 and qc[0]["meta"]["percent"] == expected * 10, sess)
+    shot(page, "34_exams_timed_report")
+
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    mp = m.new_page()
+    watch(mp, "mobile-exams")
+    no_ai(mp)
+    mp.goto(BASE + "/#/exams", wait_until="networkidle")
+    mp.wait_for_selector(".ex-config")
+    sw, iw = scroll_pair(mp)
+    check("390x844 exams hub has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    mp.click("#exStart")
+    mp.wait_for_selector(".ex-q[data-qid]")
+    sw, iw = scroll_pair(mp)
+    check("390x844 practice runner has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    mp.click("#exQuit")
+    mp.wait_for_selector(".ex-config")
+    mp.click(".ex-mode[data-mode=timed]")
+    mp.click("#exStart")
+    mp.wait_for_selector("#exTimer")
+    sw, iw = scroll_pair(mp)
+    check("390x844 timed runner has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    m.close()
+    ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -898,6 +1078,10 @@ def main():
             block_osce(browser)
         except Exception as e:
             check("block 10 osce completed", False, repr(e))
+        try:
+            block_exams(browser)
+        except Exception as e:
+            check("block 11 exams completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

@@ -13,6 +13,8 @@ import { WEIGHTS, priorityOf, recommend, explainPriority, overdueFactor } from '
 import { clamp, applyInputs, stateFrom, createSession, optionOrder, inputDef } from '../js/core/lab.js';
 import { gradeStep, stepFeedback, dataRows, dataNotes, filterDiagnostics, MODALITIES } from '../js/core/diagnostics.js';
 import { matchFact, scoreStation, suggestedQuestion, ratingBand, filterStations, normalize, STATION_TYPES, patientFallbackText } from '../js/core/osce.js';
+import { seededShuffle, buildSession, timeLimitSeconds, optionOrderFor, gradeQuestion, correctAnswerText, answerText, optionFeedback, summarizeSession, filterQuestions, QUESTION_TYPES, EXAM_MODES } from '../js/core/exams.js';
+import fs from 'node:fs';
 
 let passed = 0;
 function ok(name, cond) { assert.ok(cond, name); passed += 1; }
@@ -196,5 +198,40 @@ ok('rating band maps percentage to the four rubric levels', ratingBand(station, 
 const twoStations = [{ id: 'a', type: 'history_taking', title: 'Chest pain', tags: ['cardio'], instructions: '', patientContext: '' }, { id: 'b', type: 'examination', title: 'Resp exam', tags: [], instructions: '', patientContext: '' }];
 ok('station filter by type and text', filterStations(twoStations, { type: 'history_taking' }).length === 1 && filterStations(twoStations, { q: 'chest' }).length === 1 && filterStations(twoStations, { q: 'zzz' }).length === 0);
 ok('station type registry covers the three types', Object.keys(STATION_TYPES).length === 3);
+
+// ---------- 9. assessment centre ----------
+const qSingle = { id: 'q.one', type: 'single_best_answer', system: 'resp', difficulty: 2, concepts: ['alveolar_ventilation'], question: 'Which?', options: [{ id: 'a', text: 'A', explain: 'ea' }, { id: 'b', text: 'B', explain: 'eb' }, { id: 'c', text: 'C', explain: 'ec' }], answer: 'b' };
+const qMulti = { id: 'q.two', type: 'multiple_select', system: 'resp', difficulty: 3, concepts: ['oxygen_transport'], question: 'Pick two', options: [{ id: 'a', text: 'A', explain: 'ea' }, { id: 'b', text: 'B', explain: 'eb' }, { id: 'c', text: 'C', explain: 'ec' }], answer: ['a', 'c'] };
+const qCalc = { id: 'q.three', type: 'calculation', system: 'cardio', difficulty: 2, concepts: ['cardiac_output'], question: 'Calculate', answer: { value: 5.04, unit: 'L/min', tolerance: 0.05 } };
+const qShort = { id: 'q.four', type: 'short_answer', system: 'endocrine', difficulty: 1, concepts: ['glucagon'], question: 'Name it', answer: { accepted: ['Glucagon', 'glucagon hormone'] } };
+const bank = [qSingle, qMulti, qCalc, qShort];
+ok('seed shuffle is a deterministic permutation', seededShuffle([1, 2, 3, 4, 5], 7).join() === seededShuffle([1, 2, 3, 4, 5], 7).join() && seededShuffle([1, 2, 3, 4, 5], 7).slice().sort().join() === '1,2,3,4,5');
+ok('buildSession filters by system, respects count and seed', buildSession(bank, { system: 'resp', count: 10, seed: 3 }).length === 2 && buildSession(bank, { count: 2, seed: 3 }).length === 2 && buildSession(bank, { count: 2, seed: 3 }).join() === buildSession(bank, { count: 2, seed: 3 }).join());
+ok('buildSession never exceeds pool and needs no more than one question', buildSession(bank, { system: 'cardio', count: 20, seed: 1 }).join() === 'q.three' && buildSession(bank, { count: 0, seed: 1 }).length === 1);
+ok('time limit is one minute per question, minimum one minute', timeLimitSeconds(10) === 600 && timeLimitSeconds(1) === 60);
+const oo = optionOrderFor(qSingle);
+ok('option display order is a deterministic permutation that moves the answer', oo.slice().sort().join() === '0,1,2' && oo.join() === optionOrderFor(qSingle).join() && [qSingle, qMulti, qCalc, qShort].some((it) => (it.options || []).length && optionOrderFor(it).join() !== (it.options || []).map((_, i) => i).join()));
+ok('single best answer grades by id', gradeQuestion(qSingle, 'b').correct && !gradeQuestion(qSingle, 'a').correct && !gradeQuestion(qSingle, undefined).correct);
+ok('multiple select needs the exact set', gradeQuestion(qMulti, ['c', 'a']).correct && !gradeQuestion(qMulti, ['a']).correct && !gradeQuestion(qMulti, ['a', 'b', 'c']).correct && !gradeQuestion(qMulti, []).correct && !gradeQuestion(qMulti, 'a').correct);
+ok('calculation grades inside tolerance and rejects junk', gradeQuestion(qCalc, '5.04').correct && gradeQuestion(qCalc, '5.09').correct && gradeQuestion(qCalc, 4.99).correct && !gradeQuestion(qCalc, '5.1').correct && !gradeQuestion(qCalc, 'abc').correct && !gradeQuestion(qCalc, '').correct);
+ok('short answer is case, space and punctuation insensitive', gradeQuestion(qShort, '  glucagon. ').correct && gradeQuestion(qShort, 'GLUCAGON HORMONE').correct && !gradeQuestion(qShort, 'insulin').correct && !gradeQuestion(qShort, '').correct);
+ok('correct answer text covers every type', correctAnswerText(qSingle) === 'B' && correctAnswerText(qMulti) === 'A + C' && /5\.04 L\/min/.test(correctAnswerText(qCalc)) && /Glucagon/.test(correctAnswerText(qShort)));
+ok('answer text shows the chosen response or a clear blank', answerText(qSingle, 'a') === 'A' && answerText(qMulti, ['c', 'b']) === 'B + C' && answerText(qMulti, ['c']) === 'C' && answerText(qMulti, []) === '(no answer)' && answerText(qCalc, '4.2') === '4.2 L/min');
+const ofb = optionFeedback(qMulti, ['a', 'b']);
+ok('option feedback states correct, wrong, missed and neutral', ofb.find((f) => f.id === 'a').state === 'correct' && ofb.find((f) => f.id === 'b').state === 'wrong' && ofb.find((f) => f.id === 'c').state === 'missed' && optionFeedback(qSingle, 'a').find((f) => f.id === 'c').state === 'neutral');
+const byId = Object.fromEntries(bank.map((it) => [it.id, it]));
+const sum = summarizeSession(byId, { 'q.one': { response: 'a', correct: false }, 'q.two': { response: ['a', 'c'], correct: true }, 'q.three': { response: '5.04', correct: true }, 'q.four': { response: 'insulin', correct: false } }, ['q.one', 'q.two', 'q.three', 'q.four']);
+ok('session summary scores accuracy and lists missed questions', sum.total === 4 && sum.correct === 2 && sum.percent === 50 && sum.missed.join() === 'q.one,q.four');
+ok('summary breaks down by system', sum.bySystem.resp.total === 2 && sum.bySystem.resp.correct === 1 && sum.bySystem.cardio.correct === 1 && sum.bySystem.endocrine.correct === 0);
+ok('summary flags concepts missed in at least half their questions', sum.weakConcepts.includes('alveolar_ventilation') && sum.weakConcepts.includes('glucagon') && !sum.weakConcepts.includes('oxygen_transport') && sum.conceptMisses.glucagon === 1);
+ok('an empty session summarises safely', summarizeSession(byId, {}, []).percent === 0 && summarizeSession(byId, {}, []).total === 0);
+ok('question filter works by system, difficulty, type and text', filterQuestions(bank, { system: 'resp' }).length === 2 && filterQuestions(bank, { difficulty: 3 }).length === 1 && filterQuestions(bank, { type: 'calculation' }).length === 1 && filterQuestions(bank, { q: 'pick two' }).length === 1 && filterQuestions(bank, { q: 'zzz' }).length === 0);
+ok('type and mode registries are complete', Object.keys(QUESTION_TYPES).length === 4 && Object.keys(EXAM_MODES).join() === 'practice,timed');
+// Real question bank: every item grades its own published answer as correct and has a usable explanation.
+const qDir = new URL('../content/questions/', import.meta.url);
+const realItems = fs.readdirSync(qDir).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(fs.readFileSync(new URL(f, qDir), 'utf8')).items);
+ok('every bank question grades its own answer as correct', realItems.length >= 40 && realItems.every((it) => gradeQuestion(it, it.type === 'calculation' ? it.answer.value : it.type === 'short_answer' ? it.answer.accepted[0] : it.answer).correct));
+ok('every bank question has an explanation, concepts and hints', realItems.every((it) => it.explanation && it.explanation.correct && it.explanation.concept && it.concepts && it.concepts.length && Array.isArray(it.hints)));
+ok('every single-best-answer option has its own explanation', realItems.filter((it) => it.options).every((it) => it.options.every((o) => o.explain && o.text)));
 
 console.log(`ALL CORE CHECKS PASSED (${passed} checks)`);
