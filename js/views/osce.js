@@ -4,7 +4,7 @@
 import { loadOsce, filterStations, STATION_TYPES, DOMAIN_LABELS, matchFact, patientFallbackText, suggestedQuestion, scoreStation, ratingBand } from '../core/osce.js';
 import { SYSTEMS } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
-import { esc, icon, toast, bindRetry } from '../utils.js';
+import { esc, icon, toast, bindRetry, focusEl, togglePressed } from '../utils.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
 const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load OSCE stations</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><button class="btn btn-primary" id="retryLoad" type="button">Try again</button></div>';
@@ -30,18 +30,18 @@ async function renderHub(container) {
       </div>
       <div class="section-head">
         <div class="eyebrow">Practise the station, not just the knowledge</div>
-        <h1 class="page-title">OSCE &amp; Clinical Skills Studio</h1>
+        <h1 class="page-title">OSCE Studio</h1>
         <p class="muted">Structured stations for history taking, examination and communication. Each station gives candidate instructions, a scripted patient who only knows the station's facts, an observable checklist and feedback on the published rubric. ${data.items.length} stations.</p>
       </div>
-      <div class="labs-controls panel" role="search">
+      <div class="labs-controls panel" role="search" aria-label="Search stations">
         <label class="labs-search">
           <span class="sr-only">Search stations</span>
           ${icon('book', 16)}
           <input type="search" id="osSearch" placeholder="Search stations, for example history or consent..." autocomplete="off" />
         </label>
         <div class="chip-row" id="osTypes" role="group" aria-label="Filter by station type">
-          <button class="chip active" data-type="all" type="button">All (${data.items.length})</button>
-          ${typesPresent.map((t) => `<button class="chip" data-type="${t}" type="button">${esc(STATION_TYPES[t].name)} (${data.items.filter((s) => s.type === t).length})</button>`).join('')}
+          <button class="chip active" data-type="all" type="button" aria-pressed="true">All (${data.items.length})</button>
+          ${typesPresent.map((t) => `<button class="chip" data-type="${t}" type="button" aria-pressed="false">${esc(STATION_TYPES[t].name)} (${data.items.filter((s) => s.type === t).length})</button>`).join('')}
         </div>
       </div>
       <div class="lo-count muted" id="osCount" aria-live="polite"></div>
@@ -69,7 +69,7 @@ async function renderHub(container) {
           <span class="pill">${esc(DIFF_LABEL[s.difficulty] || '')}</span>
           ${status}
         </div>
-        <h3 class="lo-card-title">${esc(s.title)}</h3>
+        <h2 class="lo-card-title">${esc(s.title)}</h2>
         <p class="lo-card-summary">${esc(s.patientContext)}</p>
         <div class="lo-card-foot"><span class="muted">${s.checklist.length} checklist items · ${s.patientFacts.length} patient facts · pass ${s.rubric.passPercent}%</span><span class="btn btn-soft btn-sm">Open station ${icon('arrow', 14)}</span></div>
       </a>`;
@@ -81,7 +81,7 @@ async function renderHub(container) {
     const b = e.target.closest('[data-type]');
     if (!b) return;
     type = b.dataset.type;
-    typesEl.querySelectorAll('[data-type]').forEach((x) => x.classList.toggle('active', x === b));
+    togglePressed(typesEl, 'data-type', b);
     render();
   });
   render();
@@ -238,6 +238,7 @@ async function renderStation(container, id) {
       if (!b || b.disabled) return;
       const f = st.patientFacts.find((x) => x.id === b.dataset.fact);
       if (f) ask(suggestedQuestion(st, f));
+      focusEl('#osAsk', body);
     });
     tasksEl.addEventListener('change', (e) => {
       const t = e.target.closest('[data-task]');
@@ -287,7 +288,7 @@ async function renderStation(container, id) {
       </div>`;
     }).join('');
 
-    body.innerHTML = `<div class="panel os-feedback">
+    body.innerHTML = `<div class="panel os-feedback" tabindex="-1">
       <div class="os-score-row">
         <div class="os-score ${result.passed ? 'pass' : 'fail'}"><b>${result.percent}%</b><span>${result.passed ? 'Passed' : 'Not passed yet'}</span></div>
         <div>
@@ -314,6 +315,7 @@ async function renderStation(container, id) {
     </div>`;
     body.querySelector('#osRetry').addEventListener('click', runStation);
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    focusEl('.os-feedback', body);
   }
 
   renderBrief();

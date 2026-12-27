@@ -24,6 +24,7 @@ import { migrate } from './core/store.js';
 const app = document.getElementById('app');
 
 app.innerHTML = `
+  <a class="skip-link" href="#view" id="skipLink">Skip to main content</a>
   <header class="topbar">
     <a class="brand" href="#/" aria-label="MedMove home">
       <img class="brand-mark" src="icon.svg" alt="" />
@@ -44,7 +45,7 @@ app.innerHTML = `
       </select>
     </div>
   </header>
-  <main class="view" id="view"></main>
+  <main class="view" id="view" tabindex="-1"></main>
   <footer class="site-foot">
     <span>MedMove · Built for the AIGEN Hackathon 2026</span>
     <span>Educational simulation only — never use for real patient care.</span>
@@ -84,6 +85,19 @@ function renderLab(view, id) {
   view.innerHTML = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Lab not found</h2><p class="muted" style="margin:8px 0 14px">Choose a lab from the library.</p><a class="btn btn-primary" href="#/labs">Open Lab Library</a></div>';
 }
 
+const BASE_TITLE = 'MedMove — Treat the patient. See the body. Learn the why.';
+const PAGE_TITLES = {
+  case: 'Case briefing', room: 'Patient room', score: 'Score report', learn: 'Inside the body', heart: 'Heart Lab',
+  labs: 'Lab Library', lab: 'Lab', diagnostics: 'Diagnostic Studio', osce: 'OSCE Studio', exams: 'Assessment Centre',
+  plan: 'Study Planner', cases: 'Case Library', progress: 'Progress'
+};
+function pageTitle(first, sub) {
+  if (!first || !ROUTES[first]) return BASE_TITLE;
+  if (first === 'lounge') return (sub === 'lesson' ? 'Lesson' : 'Learning Lounge') + ' · MedMove';
+  return (PAGE_TITLES[first] || 'MedMove') + ' · MedMove';
+}
+let hadRoute = false;
+
 const ROUTES = {
   case: (view, id) => renderIntro(view, id),
   room: (view, id) => renderRoom(view, id),
@@ -105,6 +119,7 @@ function route() {
   const hash = location.hash.replace(/^#\/?/, '');
   const parts = hash.split('/').filter(Boolean);
   const hashAtRoute = location.hash;
+  const isFirstPaint = !hadRoute;
   document.getElementById('modal-root').innerHTML = '';
   document.getElementById('body-root').innerHTML = '';
   clearToasts();
@@ -116,6 +131,7 @@ function route() {
   const first = parts[0] || '';
   const handler = first ? ROUTES[first] : null;
   if (!handler) nav = 'home';
+  document.title = pageTitle(first, parts[1]);
 
   const showError = (err) => {
     view.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>Something went wrong</h2><p class="muted" style="margin:8px 0 14px">${esc(String(err && err.message ? err.message : err))}</p><a class="btn btn-primary" href="#/">Go home</a></div>`;
@@ -123,9 +139,13 @@ function route() {
 
   try {
     const result = handler ? handler(view, parts[1], parts) : renderHome(view);
-    // Async views: surface unexpected failures, and ignore results that arrive after the route changed.
+    // Async views: surface unexpected failures, ignore results that arrive after the route changed,
+    // and move focus to the rendered heading once the content is actually in place.
     if (result && typeof result.catch === 'function') {
-      result.catch((err) => { console.error(err); if (location.hash === hashAtRoute) showError(err); });
+      result.then(() => { if (location.hash === hashAtRoute && !isFirstPaint) focusViewHeading(); })
+        .catch((err) => { console.error(err); if (location.hash === hashAtRoute) showError(err); });
+    } else if (!isFirstPaint) {
+      focusViewHeading();
     }
     if (first === 'heart' || first === 'labs' || first === 'lab') nav = 'labs';
     else if (first === 'lounge') nav = 'lounge';
@@ -136,6 +156,18 @@ function route() {
     showError(err);
   }
   setActiveNav(nav);
+}
+
+// Moves focus to the new view's heading (or the view itself) so keyboard and screen-reader users
+// start at its content, not back at the top of the page chrome. Never steals focus from a control
+// the user has already reached.
+function focusViewHeading() {
+  const a = document.activeElement;
+  if (a && a !== document.body && a !== view) return;
+  const target = view.querySelector('h1') || view;
+  if (!target) return;
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  try { target.focus({ preventScroll: true }); } catch { target.focus(); }
 }
 
 // The second click of a double-click should never activate whatever control was re-rendered under the
@@ -149,6 +181,12 @@ if (!location.hash) location.hash = '#/';
 // Import any saved v1 progress once, before the first view renders (idempotent).
 migrate();
 route();
+hadRoute = true;
+
+document.getElementById('skipLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  view.focus();
+});
 initPWA();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

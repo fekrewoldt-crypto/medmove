@@ -2,7 +2,7 @@
 import { LABS } from '../data/labs.js';
 import { SYSTEMS, conceptsForResource, conceptTitle } from '../core/concepts.js';
 import { getStore } from '../core/store.js';
-import { esc, icon } from '../utils.js';
+import { esc, icon, togglePressed } from '../utils.js';
 
 function labProgress(lab, store) {
   const p = store.labs[lab.id];
@@ -25,7 +25,7 @@ export function renderLabs(container) {
     <div class="labs-wrap">
       <div class="intro-top">
         <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a>
-        <span class="pill pill-info">Sim Lab Library</span>
+        <span class="pill pill-info">Lab Library</span>
       </div>
       <div class="section-head">
         <div>
@@ -35,15 +35,15 @@ export function renderLabs(container) {
         </div>
       </div>
 
-      <div class="labs-controls panel" role="search">
+      <div class="labs-controls panel" role="search" aria-label="Search and filter labs">
         <label class="labs-search">
           <span class="sr-only">Search labs</span>
           ${icon('book', 16)}
           <input type="search" id="labSearch" placeholder="Search labs, topics, concepts..." autocomplete="off" />
         </label>
         <div class="chip-row" id="labSystems" role="group" aria-label="Filter by organ system">
-          <button class="chip ${system === 'all' ? 'active' : ''}" data-system="all">All systems</button>
-          ${systemsPresent.map((s) => `<button class="chip" data-system="${s}">${esc(SYSTEMS[s].name)}</button>`).join('')}
+          <button class="chip ${system === 'all' ? 'active' : ''}" data-system="all" type="button" aria-pressed="${system === 'all'}">All systems</button>
+          ${systemsPresent.map((s) => `<button class="chip" data-system="${s}" type="button" aria-pressed="${system === s}">${esc(SYSTEMS[s].name)}</button>`).join('')}
         </div>
         <label class="labs-status">
           <span class="muted">Show</span>
@@ -117,7 +117,7 @@ export function renderLabs(container) {
     const btn = e.target.closest('[data-system]');
     if (!btn) return;
     system = btn.dataset.system;
-    sysEl.querySelectorAll('[data-system]').forEach((b) => b.classList.toggle('active', b === btn));
+    togglePressed(sysEl, 'data-system', btn);
     render();
   });
   render();

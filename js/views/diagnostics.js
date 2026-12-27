@@ -3,7 +3,7 @@
 import { loadDiagnostics, filterDiagnostics, MODALITIES, gradeStep, stepFeedback, dataRows, dataNotes } from '../core/diagnostics.js';
 import { SYSTEMS } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
-import { esc, icon, toast, bindRetry } from '../utils.js';
+import { esc, icon, toast, bindRetry, focusEl, togglePressed } from '../utils.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
 const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load diagnostic exercises</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><button class="btn btn-primary" id="retryLoad" type="button">Try again</button></div>';
@@ -31,18 +31,18 @@ async function renderHub(container) {
       </div>
       <div class="section-head">
         <div class="eyebrow">Read the investigation, not just the number</div>
-        <h1 class="page-title">Diagnostic Interpretation Studio</h1>
+        <h1 class="page-title">Diagnostic Studio</h1>
         <p class="muted">Blood gases, tracings, blood counts, electrolytes and urine. For each report: spot the abnormal values, name the pattern, explain what it means, then read the full interpretation. ${data.items.length} exercises.</p>
       </div>
-      <div class="labs-controls panel" role="search">
+      <div class="labs-controls panel" role="search" aria-label="Search exercises">
         <label class="labs-search">
           <span class="sr-only">Search exercises</span>
           ${icon('book', 16)}
           <input type="search" id="dxSearch" placeholder="Search exercises, for example acidosis or anaemia..." autocomplete="off" />
         </label>
         <div class="chip-row" id="dxMods" role="group" aria-label="Filter by investigation">
-          <button class="chip active" data-mod="all" type="button">All (${data.items.length})</button>
-          ${modsPresent.map((m) => `<button class="chip" data-mod="${m}" type="button">${esc(MODALITIES[m].name)} (${data.items.filter((i) => i.modality === m).length})</button>`).join('')}
+          <button class="chip active" data-mod="all" type="button" aria-pressed="true">All (${data.items.length})</button>
+          ${modsPresent.map((m) => `<button class="chip" data-mod="${m}" type="button" aria-pressed="false">${esc(MODALITIES[m].name)} (${data.items.filter((i) => i.modality === m).length})</button>`).join('')}
         </div>
       </div>
       <div class="lo-count muted" id="dxCount" aria-live="polite"></div>
@@ -69,7 +69,7 @@ async function renderHub(container) {
           <span class="pill">${esc(DIFF_LABEL[it.difficulty] || '')}</span>
           ${status}
         </div>
-        <h3 class="lo-card-title">${esc(it.title)}</h3>
+        <h2 class="lo-card-title">${esc(it.title)}</h2>
         <p class="lo-card-summary">${esc(it.brief)}</p>
         <div class="lo-card-foot"><span class="muted">${it.steps.length} graded steps · ${it.refs.length} source${it.refs.length === 1 ? '' : 's'}</span><span class="btn btn-soft btn-sm">Open exercise ${icon('arrow', 14)}</span></div>
       </a>`;
@@ -81,7 +81,7 @@ async function renderHub(container) {
     const b = e.target.closest('[data-mod]');
     if (!b) return;
     modality = b.dataset.mod;
-    modsEl.querySelectorAll('[data-mod]').forEach((x) => x.classList.toggle('active', x === b));
+    togglePressed(modsEl, 'data-mod', b);
     render();
   });
   render();
@@ -158,7 +158,7 @@ async function renderExercise(container, id) {
     const st = step();
     const ans = checked();
     let html = `<div class="dx-step-kicker">Step ${stepIdx + 1} of ${steps.length}</div>
-      <p class="lo-check-q">${esc(st.prompt)}</p>`;
+      <p class="lo-check-q" id="dxStepLead" tabindex="-1">${esc(st.prompt)}</p>`;
     if (st.kind === 'numeric') {
       const a = st.answer;
       html += `<div class="dx-num-row">
@@ -197,6 +197,7 @@ async function renderExercise(container, id) {
       if (st.kind === 'multi_select') { if (sel.has(oid)) sel.delete(oid); else sel.add(oid); }
       else { sel = new Set([oid]); }
       renderStep();
+      focusEl(`[data-opt="${oid}"]`, stepBox);
     }));
     const num = stepBox.querySelector('#dxNum');
     const checkBtn = stepBox.querySelector('#dxCheck');
@@ -207,7 +208,7 @@ async function renderExercise(container, id) {
     if (checkBtn) checkBtn.addEventListener('click', submitStep);
     const next = stepBox.querySelector('#dxNext');
     if (next) next.addEventListener('click', () => {
-      if (stepIdx + 1 < steps.length) { stepIdx += 1; sel = new Set(); numVal = ''; renderStep(); }
+      if (stepIdx + 1 < steps.length) { stepIdx += 1; sel = new Set(); numVal = ''; renderStep(); focusEl('#dxStepLead', stepBox); }
       else finish();
     });
   }
@@ -220,6 +221,7 @@ async function renderExercise(container, id) {
     answers[st.id] = { response, correct: g.correct };
     logEvent({ type: 'question_answered', objectId: `q:${ex.id}:${st.id}`, concepts: ex.concepts, objectives: ex.objectives || [], correct: g.correct, difficulty: ex.difficulty, meta: { dx: ex.id, step: st.id, modality: ex.modality } });
     renderStep();
+    focusEl('#dxNext', stepBox);
   }
 
   function finish() {
@@ -236,20 +238,22 @@ async function renderExercise(container, id) {
     logEvent({ type: 'dx_completed', objectId: `dx:${ex.id}`, concepts: ex.concepts, objectives: ex.objectives || [], difficulty: ex.difficulty, meta: { dx: ex.id, modality: ex.modality, stepsCorrect: correct, stepsTotal: total, solved } });
     if (solved) toast('good', 'Exercise solved', ex.title);
     stepBox.innerHTML = `<div class="gexp-result ${solved ? 'good' : 'warn'}" role="status"><b>${correct} of ${total} steps correct.</b> ${solved ? 'You read the whole report correctly.' : 'Read the interpretation below, then try the exercise again.'}</div>`;
-    resultEl.innerHTML = `<div class="panel dx-result">
+    resultEl.innerHTML = `<div class="panel dx-result" tabindex="-1">
       <div class="panel-title">Interpretation</div>
       <p class="dx-interp-summary">${esc(ex.interpretation.summary)}</p>
       <div class="dx-interp-row"><span class="muted">Pattern</span><b>${esc(ex.interpretation.pattern)}</b></div>
       <div class="dx-interp-row"><span class="muted">Next step</span><b>${esc(ex.interpretation.nextStep)}</b></div>
       ${prev && prev.attempts ? `<p class="muted lo-side-note">Previous attempts: ${prev.attempts}. Best: ${prev.best}/${prev.total}.</p>` : ''}
-      <div class="gexp-foot"><button class="btn btn-primary btn-sm" id="dxRetry" type="button">${icon('refresh', 14)} Try again</button><a class="btn btn-ghost btn-sm" href="#/diagnostics">All exercises</a></div>
+      <div class="gexp-foot"><button class="btn btn-primary btn-sm" id="dxRetry" type="button">${icon('refresh', 14)} Try again</button><a class="btn btn-ghost btn-sm" href="#/plan">Open Study Planner</a><a class="btn btn-ghost btn-sm" href="#/diagnostics">All exercises</a></div>
     </div>`;
     resultEl.querySelector('#dxRetry').addEventListener('click', () => {
       stepIdx = 0; finished = false; sel = new Set(); numVal = '';
       for (const k of Object.keys(answers)) delete answers[k];
       resultEl.innerHTML = '';
       renderStep();
+      focusEl('#dxStepLead', stepBox);
     });
+    focusEl('.dx-result', resultEl);
     resultEl.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 

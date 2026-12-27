@@ -125,6 +125,23 @@ export function icon(name, size = 18) {
 
 export function scrollTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
 
+// Moves keyboard focus to a freshly rendered element so keyboard and screen-reader users continue
+// from the right place after an in-place re-render.
+export function focusEl(selector, container = document) {
+  const el = typeof selector === 'string' ? container.querySelector(selector) : selector;
+  if (el && typeof el.focus === 'function') { try { el.focus({ preventScroll: false }); } catch { el.focus(); } }
+  return el;
+}
+
+// Keeps the active state and aria-pressed in sync across a group of filter chips or tab buttons.
+export function togglePressed(root, attribute, activeBtn) {
+  root.querySelectorAll('[' + attribute + ']').forEach((b) => {
+    const on = b === activeBtn;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
 // Wires the Try again button inside a failed-load panel to the loader that should run again.
 // (A same-hash link cannot work, because the router only reacts to hashchange.)
 export function bindRetry(container, loader) {

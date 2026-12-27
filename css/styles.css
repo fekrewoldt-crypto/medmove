@@ -1222,3 +1222,12 @@ button, a, input, select, textarea { touch-action: manipulation; }
   .pl-mlink { max-width: 100%; white-space: normal; height: auto; text-align: left; }
   .cs-rel-link { overflow-wrap: anywhere; }
 }
+
+/* ---------- Polish round 1: keyboard focus, headings, skip link ---------- */
+.skip-link { position: fixed; left: 12px; top: -70px; z-index: 100; background: var(--mint); color: var(--mint-ink); font-weight: 750; padding: 10px 14px; border-radius: 10px; transition: top 0.15s ease; }
+.skip-link:focus { top: 10px; }
+.how-card h3 { margin: 10px 0 6px; font-size: 1.02rem; }
+h1.ex-question { font-weight: 650; font-size: 1.04rem; line-height: 1.5; margin: 8px 0 12px; letter-spacing: 0; }
+h1.ex-question:focus, .ex-explain:focus, .pl-answer:focus, .lo-check:focus { outline: none; }
+h1.ex-question:focus-visible, .ex-explain:focus-visible, .pl-answer:focus-visible, .lo-check:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 10px; }
+.how-card h3 + p { margin-top: 0; }

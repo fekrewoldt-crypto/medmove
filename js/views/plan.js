@@ -7,7 +7,7 @@ import { recommend, explainPriority } from '../core/recommend.js';
 import { dueQueue } from '../core/srs.js';
 import { loadQuestions, correctAnswerText, optionOrderFor } from '../core/exams.js';
 import { buildCardRegistry, applyReview, upcomingReviews, dueLabel } from '../core/cards.js';
-import { esc, icon, toast } from '../utils.js';
+import { esc, icon, toast, focusEl } from '../utils.js';
 
 const KIND_ORDER = ['lesson', 'lab', 'dx', 'decoder', 'case', 'card', 'osce', 'q'];
 const LEVEL_CLASS = { not_started: '', in_progress: 'pill-info', practised: 'pill-good', provisional: 'pill-violet', review_due: 'pill-amber' };
@@ -160,8 +160,8 @@ async function renderPlanner(container) {
         <div class="panel-title">Mastery by concept</div>
         <p class="muted lo-side-note">Every level is computed from your own activity on this device. Click a filter to see which concepts sit where.</p>
         <div class="chip-row pl-filters" id="plFilters" role="group" aria-label="Filter by mastery level">
-          <button class="chip ${levelFilter === 'all' ? 'active' : ''}" data-level="all" type="button">All (${CONCEPTS.length})</button>
-          ${LEVELS.slice().reverse().map((l) => `<button class="chip ${levelFilter === l ? 'active' : ''}" data-level="${l}" type="button">${esc(LEVEL_LABELS[l])} (${counts[l]})</button>`).join('')}
+          <button class="chip ${levelFilter === 'all' ? 'active' : ''}" data-level="all" type="button" aria-pressed="${levelFilter === 'all'}">All (${CONCEPTS.length})</button>
+          ${LEVELS.slice().reverse().map((l) => `<button class="chip ${levelFilter === l ? 'active' : ''}" data-level="${l}" type="button" aria-pressed="${levelFilter === l}">${esc(LEVEL_LABELS[l])} (${counts[l]})</button>`).join('')}
         </div>
         <label class="pl-syssel"><span class="muted">System</span>
           <select id="plSystem" aria-label="Filter by system">
@@ -184,9 +184,13 @@ async function renderPlanner(container) {
       <p class="lo-note muted">Everything on this page comes from your own activity stored in this browser. Clearing site data or browser progress removes it.</p>
     </div>`;
 
-    container.querySelectorAll('.pl-filter, #plFilters [data-level]').forEach((b) => b.addEventListener('click', () => { levelFilter = b.dataset.level; render(); }));
+    container.querySelectorAll('#plFilters [data-level]').forEach((b) => b.addEventListener('click', () => {
+      levelFilter = b.dataset.level;
+      render();
+      focusEl(`#plFilters [data-level="${levelFilter}"]`, container);
+    }));
     const sysSel = container.querySelector('#plSystem');
-    if (sysSel) sysSel.addEventListener('change', () => { systemFilter = sysSel.value; render(); });
+    if (sysSel) sysSel.addEventListener('change', () => { systemFilter = sysSel.value; render(); focusEl('#plSystem', container); });
   }
 
   render();
@@ -214,6 +218,7 @@ async function renderReview(container) {
         <a class="btn btn-ghost btn-sm" href="#/plan">${icon('back', 15)} Study Planner</a>
         <span class="pill pill-info">Review session</span>
       </div>
+      <h1 class="sr-only">Review session</h1>
       ${inner}
     </div>`;
   }
@@ -225,7 +230,7 @@ async function renderReview(container) {
       <b>Nothing is due for review right now.</b>
       <p class="muted">${upcoming.length ? `${upcoming.length} card${upcoming.length === 1 ? ' is' : 's are'} scheduled for later.` : 'Miss a question in the Assessment Centre and it lands in this queue.'}</p>
       ${upcoming.length ? `<div class="pl-qlist pl-upcoming" style="margin-top:10px;text-align:left">${upcoming.slice(0, 10).map((r) => { const ct = conceptTitle(r.conceptId || (r.concepts || [])[0] || ''); const st = ct && ct.toLowerCase() !== String(r.title || '').toLowerCase() ? ct : ''; return `<div class="pl-qrow pl-uprow"><div><b>${esc(r.title || r.cardId)}</b>${st ? `<div class="muted">${esc(st)}</div>` : ''}</div><span class="pill">${esc(dueLabel(r.due))}</span></div>`; }).join('')}</div>` : ''}
-      <div class="gexp-foot"><a class="btn btn-primary btn-sm" href="#/exams">Open Assessment Centre</a><a class="btn btn-ghost btn-sm" href="#/plan">Back to planner</a></div>
+      <div class="gexp-foot"><a class="btn btn-primary btn-sm" href="#/exams">Open Assessment Centre</a><a class="btn btn-ghost btn-sm" href="#/plan">Back to Study Planner</a></div>
     </div>`);
   }
 
@@ -243,7 +248,7 @@ async function renderReview(container) {
     } else {
       front = `<p class="ex-question">${esc(rec.title || 'Review card')}</p><p class="muted">The source question is no longer in the bank. Recall what you can about ${esc(conceptTitle(concept))}, then rate yourself.</p>`;
     }
-    const answerHtml = revealed ? `<div class="pl-answer" id="plAnswer">
+    const answerHtml = revealed ? `<div class="pl-answer" id="plAnswer" tabindex="-1">
         ${item ? `<div class="gexp-result good"><b>Answer.</b> ${esc(correctAnswerText(item))}</div>
         <div class="gexp-explain"><b>Why</b><p>${esc((item.explanation || {}).correct || '')}</p></div>
         ${(item.explanation || {}).misconception ? `<div class="gexp-explain"><b>Common misconception</b><p>${esc(item.explanation.misconception)}</p></div>` : ''}` : `<div class="gexp-explain"><b>${esc(conceptTitle(concept))}</b><p>${esc(rec.title || '')}</p></div>`}
@@ -265,7 +270,7 @@ async function renderReview(container) {
     </div>`);
 
     const rev = container.querySelector('#plReveal');
-    if (rev) rev.addEventListener('click', () => { revealed = true; renderCard(); });
+    if (rev) rev.addEventListener('click', () => { revealed = true; renderCard(); focusEl('#plAnswer', container); });
     const rateEl = container.querySelector('#plRate');
     if (rateEl) rateEl.addEventListener('click', (e) => {
       const b = e.target.closest('[data-q]');
@@ -277,6 +282,7 @@ async function renderReview(container) {
       idx += 1;
       revealed = false;
       renderCard();
+      focusEl(idx < queue.length ? '#plReveal' : '#plDone', container);
     });
   }
 
@@ -284,7 +290,7 @@ async function renderReview(container) {
     const reviews = getStore().reviews || {};
     const reviewed = queue.map((id) => reviews[id]).filter(Boolean);
     if (done > 0) toast('good', 'Review session complete', `${done} card${done === 1 ? '' : 's'} reviewed`);
-    shell(`<div class="panel pl-done" id="plDone">
+    shell(`<div class="panel pl-done" id="plDone" tabindex="-1">
       <h2 class="page-title" style="margin:0 0 6px">Review session complete</h2>
       <p class="muted">You reviewed ${done} card${done === 1 ? '' : 's'}${again.length ? `. ${again.length} will come back in about 10 minutes.` : '. Nothing comes back immediately.'}</p>
       <div class="pl-qlist pl-upcoming" style="margin-top:12px">${reviewed.map((r) => { const ct = conceptTitle(r.conceptId || (r.concepts || [])[0] || ''); const st = ct && ct.toLowerCase() !== String(r.title || '').toLowerCase() ? ct : ''; return `<div class="pl-qrow pl-uprow"><div><b>${esc(r.title || r.cardId)}</b>${st ? `<div class="muted">${esc(st)}</div>` : ''}</div><span class="pill">next ${esc(dueLabel(r.due))}</span></div>`; }).join('')}</div>

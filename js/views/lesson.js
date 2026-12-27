@@ -4,7 +4,7 @@ import { getStore, updateStore, logEvent } from '../core/store.js';
 import { lessonConcepts, lessonResources, LEVEL_LABELS, SYSTEM_NAME_TO_ID } from '../data/lounge-map.js';
 import { SYSTEMS, RESOURCES, conceptTitle } from '../core/concepts.js';
 import { optionOrder } from '../core/lab.js';
-import { esc, icon, bindRetry } from '../utils.js';
+import { esc, icon, bindRetry, focusEl } from '../utils.js';
 
 function hashStr(s) {
   let h = 7;
@@ -161,7 +161,7 @@ export async function renderLesson(container, id) {
     checksEl.innerHTML = checks.map((c) => {
       const ans = cheques[c.id];
       const order = optionOrder(hashStr(c.id), c.options.length);
-      return `<div class="lo-check" data-check="${esc(c.id)}">
+      return `<div class="lo-check" data-check="${esc(c.id)}" tabindex="-1">
         <p class="lo-check-q">${esc(c.prompt)}</p>
         <div class="gexp-opts">${order.map((oi) => {
           const o = c.options[oi];
@@ -190,6 +190,7 @@ export async function renderLesson(container, id) {
       });
       logEvent({ type: 'question_answered', objectId: `q:${c.id}`, concepts, correct, difficulty: lesson.level === 'advanced' ? 3 : lesson.level === 'intermediate' ? 2 : 1, meta: { lesson: lesson.id, check: c.id } });
       renderChecks();
+      focusEl(`.lo-check[data-check="${cid}"]`, checksEl);
       if (allAnswered()) markComplete();
       else renderFooter();
     });

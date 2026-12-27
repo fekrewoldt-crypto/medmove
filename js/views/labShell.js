@@ -54,7 +54,7 @@ export function renderLabShell(container, lab) {
       </div>
       <div class="lab-head">
         <div>
-          <div class="eyebrow">Sim Lab</div>
+          <div class="eyebrow">Lab Library</div>
           <h1 class="page-title">${esc(lab.title)}</h1>
           <p class="muted">Change any control and watch the numbers answer. Predict first in the guided experiments, then solve the challenges.</p>
         </div>
@@ -78,16 +78,16 @@ export function renderLabShell(container, lab) {
 
         <section class="lab-side">
           <div class="tabs" role="tablist" aria-label="Lab modes" id="labTabs">
-            <button class="tab" role="tab" data-mode="explore" type="button">Explore</button>
-            <button class="tab" role="tab" data-mode="guided" type="button">Guided</button>
-            <button class="tab" role="tab" data-mode="challenge" type="button">Challenges</button>
-            <button class="tab" role="tab" data-mode="mastery" type="button">Mastery test</button>
+            <button class="tab" role="tab" id="labTab-explore" data-mode="explore" aria-controls="labMode" aria-selected="true" tabindex="0" type="button">Explore</button>
+            <button class="tab" role="tab" id="labTab-guided" data-mode="guided" aria-controls="labMode" aria-selected="false" tabindex="-1" type="button">Guided</button>
+            <button class="tab" role="tab" id="labTab-challenge" data-mode="challenge" aria-controls="labMode" aria-selected="false" tabindex="-1" type="button">Challenges</button>
+            <button class="tab" role="tab" id="labTab-mastery" data-mode="mastery" aria-controls="labMode" aria-selected="false" tabindex="-1" type="button">Mastery test</button>
           </div>
           <div class="panel lab-controls">
             <div class="panel-title">Controls</div>
             <div id="labSliders" class="lab-sliders"></div>
           </div>
-          <div class="panel lab-mode" id="labMode"></div>
+          <div class="panel lab-mode" id="labMode" role="tabpanel" aria-labelledby="labTab-explore"></div>
         </section>
       </div>
 
@@ -172,7 +172,9 @@ export function renderLabShell(container, lab) {
       const on = t.dataset.mode === mode;
       t.classList.toggle('active', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
     });
+    modeEl.setAttribute('aria-labelledby', 'labTab-' + mode);
     renderMode();
   }
 
@@ -439,6 +441,20 @@ export function renderLabShell(container, lab) {
     if (!def) return;
     session.setInputs({ [key]: Number(input.value) }, def.label);
     refresh();
+  });
+  tabsEl.addEventListener('keydown', (e) => {
+    const order = ['explore', 'guided', 'challenge', 'mastery'];
+    const i = order.indexOf(mode);
+    let next = null;
+    if (e.key === 'ArrowRight') next = order[(i + 1) % order.length];
+    else if (e.key === 'ArrowLeft') next = order[(i - 1 + order.length) % order.length];
+    else if (e.key === 'Home') next = order[0];
+    else if (e.key === 'End') next = order[order.length - 1];
+    if (!next) return;
+    e.preventDefault();
+    setMode(next);
+    const btn = tabsEl.querySelector('#labTab-' + next);
+    if (btn) btn.focus();
   });
   tabsEl.addEventListener('click', (e) => {
     const t = e.target.closest('[data-mode]');

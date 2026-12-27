@@ -6,7 +6,7 @@ import {
 import { SYSTEMS, conceptTitle } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
 import { scheduleMissedQuestion } from '../core/cards.js';
-import { esc, icon, toast, bindRetry } from '../utils.js';
+import { esc, icon, toast, bindRetry, focusEl } from '../utils.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
 const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the question bank</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><button class="btn btn-primary" id="retryLoad" type="button">Try again</button></div>';
@@ -179,7 +179,7 @@ export async function renderExams(container) {
 
   function explanationBlock(item) {
     const ex = item.explanation || {};
-    return `<div class="ex-explain">
+    return `<div class="ex-explain" id="exExplain" tabindex="-1">
       <div class="gexp-result ${item._lastCorrect ? 'good' : 'warn'}"><b>${item._lastCorrect ? 'Correct.' : 'Not quite.'}</b> ${item._lastCorrect ? '' : `The correct answer is: ${esc(correctAnswerText(item))}.`}</div>
       <div class="gexp-explain"><b>Why</b><p>${esc(ex.correct || '')}</p></div>
       <div class="gexp-explain"><b>Concept</b><p>${esc(ex.concept || '')}</p></div>
@@ -212,7 +212,7 @@ export async function renderExams(container) {
         <div class="ex-q" data-qid="${esc(item.id)}">
           ${questionHead(item, session.idx + 1, n)}
           ${item.vignette ? `<p class="ex-vignette">${esc(item.vignette)}</p>` : ''}
-          <p class="ex-question">${esc(item.question)}</p>
+          <h1 class="ex-question" tabindex="-1">${esc(item.question)}</h1>
           <div id="exAnswer">${answerArea(item, session, session.checked)}</div>
           ${session.checked
             ? explanationBlock(item)
@@ -246,6 +246,7 @@ export async function renderExams(container) {
         answerEl.innerHTML = answerArea(item, session, false);
         bindAnswer();
         syncCheck();
+        focusEl(`[data-opt="${oid}"]`, answerEl);
       }));
       const num = answerEl.querySelector('#exNum');
       if (num) num.addEventListener('input', () => { session.numVal = num.value; syncCheck(); });
@@ -267,12 +268,13 @@ export async function renderExams(container) {
       if (!g.correct) scheduleMissedQuestion(item);
       logEvent({ type: 'question_answered', objectId: `q:${item.id}`, concepts: item.concepts || [], objectives: item.objectives || [], correct: g.correct, confidence: session.confidence ? Number(session.confidence) : undefined, difficulty: item.difficulty, meta: { exam: 'practice', session: session.id, system: item.system } });
       renderPractice(session);
+      focusEl('#exExplain', container);
     });
     const nextBtn = container.querySelector('#exNext');
     if (nextBtn) nextBtn.addEventListener('click', () => {
       session.checked = false;
       session.sel = null; session.numVal = ''; session.textVal = ''; session.hintShown = false; session.confidence = '';
-      if (session.idx + 1 < n) { session.idx += 1; renderPractice(session); }
+      if (session.idx + 1 < n) { session.idx += 1; renderPractice(session); focusEl('#exAnswer .quiz-opt, #exAnswer #exNum, #exAnswer #exText', container); }
       else finishSession(session);
     });
     container.querySelector('#exQuit').addEventListener('click', () => { stopTimer(); renderHub(); });
@@ -309,7 +311,7 @@ export async function renderExams(container) {
         <div class="ex-q" data-qid="${esc(item.id)}">
           ${questionHead(item, session.idx + 1, n)}
           ${item.vignette ? `<p class="ex-vignette">${esc(item.vignette)}</p>` : ''}
-          <p class="ex-question">${esc(item.question)}</p>
+          <h1 class="ex-question" tabindex="-1">${esc(item.question)}</h1>
           <div id="exAnswer">${answerArea(item, session, false)}</div>
           <div class="gexp-foot">
             <button class="btn btn-ghost btn-sm" id="exPrev" type="button" ${session.idx === 0 ? 'disabled' : ''}>${icon('back', 14)} Previous</button>
@@ -336,6 +338,7 @@ export async function renderExams(container) {
         answerEl.innerHTML = answerArea(item, session, false);
         bindAnswer();
         refreshNav();
+        focusEl(`[data-opt="${oid}"]`, answerEl);
       }));
       const num = answerEl.querySelector('#exNum');
       if (num) num.addEventListener('input', () => { session.numVal = num.value; save(num.value); refreshNav(); });
@@ -357,12 +360,14 @@ export async function renderExams(container) {
       if (!b) return;
       session.idx = Number(b.dataset.navQ);
       renderTimed(session);
+      focusEl('.ex-q h1', container);
     });
-    container.querySelector('#exPrev').addEventListener('click', () => { if (session.idx > 0) { session.idx -= 1; renderTimed(session); } });
-    container.querySelector('#exNextQ').addEventListener('click', () => { if (session.idx + 1 < n) { session.idx += 1; renderTimed(session); } });
+    container.querySelector('#exPrev').addEventListener('click', () => { if (session.idx > 0) { session.idx -= 1; renderTimed(session); focusEl('.ex-q h1', container); } });
+    container.querySelector('#exNextQ').addEventListener('click', () => { if (session.idx + 1 < n) { session.idx += 1; renderTimed(session); focusEl('.ex-q h1', container); } });
     container.querySelector('#exFlag').addEventListener('click', () => {
       if (session.flags.has(item.id)) session.flags.delete(item.id); else session.flags.add(item.id);
       renderTimed(session);
+      focusEl('#exFlag', container);
     });
     container.querySelector('#exSubmit').addEventListener('click', () => {
       const unanswered = session.order.filter((qid) => {
@@ -444,7 +449,7 @@ export async function renderExams(container) {
       <div class="panel ex-report-head">
         <div class="os-score ${summary.percent >= 60 ? 'pass' : 'fail'}"><b>${summary.percent}%</b><span>${summary.correct} / ${summary.total}</span></div>
         <div>
-          <h2 class="page-title" style="margin:0 0 4px">${summary.correct} of ${summary.total} correct</h2>
+          <h1 class="page-title" style="margin:0 0 4px">${summary.correct} of ${summary.total} correct</h1>
           <p class="muted">Time: ${esc(fmtSecs(seconds))}${session.mode === 'timed' ? ` of ${esc(fmtSecs(session.limit))} allowed` : ''}.</p>
           <p class="muted lo-side-note">A short paper is a rough check of the topics it covers, not a measure of clinical competence. Questions are draft study material with cited sources; none has been clinically reviewed. Your answers below are logged to your study record.</p>
         </div>
@@ -466,12 +471,14 @@ export async function renderExams(container) {
       </section>
       <div class="gexp-foot" style="margin-top:14px">
         <button class="btn btn-primary btn-sm" id="exAgain" type="button">${icon('refresh', 14)} New ${esc(session.mode)} paper</button>
+        <a class="btn btn-ghost btn-sm" href="#/plan">Open Study Planner</a>
         <button class="btn btn-ghost btn-sm" id="exHome" type="button">Back to Assessment Centre</button>
       </div>
     </div>`;
     container.querySelector('#exAgain').addEventListener('click', () => startSession(session.mode, session.system, Math.min(session.order.length, items.filter((it) => session.system === 'all' || it.system === session.system).length)));
     container.querySelector('#exHome').addEventListener('click', renderHub);
     toast(summary.percent >= 60 ? 'good' : 'warn', session.mode === 'timed' ? 'Exam submitted' : 'Practice complete', `${summary.correct} of ${summary.total} correct (${summary.percent}%)`);
+    focusEl('#exReport h1', container);
   }
 
   renderHub();

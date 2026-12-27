@@ -1,5 +1,5 @@
 // MedMove service worker: shell + assets cached for offline study.
-const CACHE = 'medmove-v12';
+const CACHE = 'medmove-v13';
 const ASSETS = [
   './', './index.html', './css/styles.css', './icon.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',

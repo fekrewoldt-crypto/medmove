@@ -4,7 +4,7 @@ import { loadLounge, searchLounge, searchDiagrams, uniqueRefs, pathwaySteps } fr
 import { DIAGRAMS, LEVEL_LABELS, SYSTEM_NAME_TO_ID } from '../data/lounge-map.js';
 import { SYSTEMS, conceptTitle } from '../core/concepts.js';
 import { getStore } from '../core/store.js';
-import { esc, icon, bindRetry } from '../utils.js';
+import { esc, icon, bindRetry, focusEl, togglePressed } from '../utils.js';
 
 const TABS = [
   { id: 'lessons', label: 'Lessons' },
@@ -51,15 +51,15 @@ export async function renderLounge(container) {
         <p class="muted">Structured lessons, original diagrams, a glossary and the sources behind them. Everything here is draft study material and is not clinically reviewed.</p>
       </div>
 
-      <div class="labs-controls panel" role="search">
+      <div class="labs-controls panel" role="search" aria-label="Search the lounge">
         <label class="labs-search">
           <span class="sr-only">Search the lounge</span>
           ${icon('book', 16)}
           <input type="search" id="loSearch" placeholder="Search lessons, terms, diagrams..." autocomplete="off" />
         </label>
         <div class="chip-row" id="loSystems" role="group" aria-label="Filter by organ system">
-          <button class="chip active" data-system="all" type="button">All systems</button>
-          ${sysIds.map((s) => `<button class="chip" data-system="${s}" type="button">${esc(SYSTEMS[s].name)}</button>`).join('')}
+          <button class="chip active" data-system="all" type="button" aria-pressed="${system === 'all'}">All systems</button>
+          ${sysIds.map((s) => `<button class="chip" data-system="${s}" type="button" aria-pressed="${system === s}">${esc(SYSTEMS[s].name)}</button>`).join('')}
         </div>
         <label class="labs-status">
           <span class="muted">Level</span>
@@ -71,10 +71,10 @@ export async function renderLounge(container) {
       </div>
 
       <div class="tabs lounge-tabs" id="loTabs" role="tablist" aria-label="Lounge sections">
-        ${TABS.map((t) => `<button class="tab ${t.id === tab ? 'active' : ''}" role="tab" data-tab="${t.id}" type="button">${esc(t.label)}</button>`).join('')}
+        ${TABS.map((t) => `<button class="tab ${t.id === tab ? 'active' : ''}" role="tab" id="loTab-${t.id}" data-tab="${t.id}" type="button" aria-selected="${t.id === tab}" aria-controls="loBody" tabindex="${t.id === tab ? '0' : '-1'}">${esc(t.label)}</button>`).join('')}
       </div>
       <div class="lo-count muted" id="loCount" aria-live="polite"></div>
-      <div id="loBody"></div>
+      <div id="loBody" role="tabpanel" aria-labelledby="loTab-${tab}"></div>
       <p class="lo-note muted">All lessons, diagrams and glossary entries are educational drafts written for MedMove and have not been clinically reviewed. Sources are listed per lesson and on the reference shelf. OpenStax material is referenced by link only (CC BY-NC-SA 4.0); no OpenStax text or figures are redistributed.</p>
     </div>`;
 
@@ -97,7 +97,7 @@ export async function renderLounge(container) {
         <span class="pill">${icon('clock', 12)} ${l.estimatedMinutes} min</span>
         ${p.done ? '<span class="pill pill-good">Completed</span>' : p.started ? '<span class="pill pill-info">In progress</span>' : ''}
       </div>
-      <h3 class="lo-card-title">${esc(l.title)}</h3>
+      <h2 class="lo-card-title">${esc(l.title)}</h2>
       <p class="lo-card-summary">${esc(l.summary)}</p>
       <div class="lo-card-foot"><span class="muted">${checks} knowledge check${checks === 1 ? '' : 's'} · ${(l.references || []).length} source${(l.references || []).length === 1 ? '' : 's'}</span><span class="btn btn-soft btn-sm">Open lesson ${icon('arrow', 14)}</span></div>
     </a>`;
@@ -195,7 +195,9 @@ export async function renderLounge(container) {
       const on = t.dataset.tab === tab;
       t.classList.toggle('active', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
     });
+    bodyEl.setAttribute('aria-labelledby', 'loTab-' + tab);
   }
 
   searchEl.addEventListener('input', () => { q = searchEl.value; render(); });
@@ -204,15 +206,31 @@ export async function renderLounge(container) {
     const btn = e.target.closest('[data-system]');
     if (!btn) return;
     system = btn.dataset.system;
-    sysEl.querySelectorAll('[data-system]').forEach((b) => b.classList.toggle('active', b === btn));
+    togglePressed(sysEl, 'data-system', btn);
     render();
   });
+  function selectTab(id) {
+    tab = id;
+    syncTabs();
+    render();
+  }
   tabsEl.addEventListener('click', (e) => {
     const t = e.target.closest('[data-tab]');
     if (!t) return;
-    tab = t.dataset.tab;
-    syncTabs();
-    render();
+    selectTab(t.dataset.tab);
+  });
+  tabsEl.addEventListener('keydown', (e) => {
+    const order = TABS.map((t) => t.id);
+    const i = order.indexOf(tab);
+    let next = null;
+    if (e.key === 'ArrowRight') next = order[(i + 1) % order.length];
+    else if (e.key === 'ArrowLeft') next = order[(i - 1 + order.length) % order.length];
+    else if (e.key === 'Home') next = order[0];
+    else if (e.key === 'End') next = order[order.length - 1];
+    if (!next) return;
+    e.preventDefault();
+    selectTab(next);
+    focusEl('#loTab-' + next, tabsEl);
   });
   render();
 }

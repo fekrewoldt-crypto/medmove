@@ -87,10 +87,10 @@ export function renderHome(container) {
         </div>
       </div>
       <div class="how-grid">
-        <div class="how-card"><div class="how-num">01</div><h4>Ask the patient</h4><p>Chat with the patient in English or Amharic, or tap a suggested question. Uncover the key history.</p></div>
-        <div class="how-card"><div class="how-num">02</div><h4>Examine and test</h4><p>Perform focused exams and order labs. Results appear live and change as the patient changes.</p></div>
-        <div class="how-card"><div class="how-num">03</div><h4>Treat and experiment</h4><p>Give fluids, drugs, oxygen. Let time pass. Watch vitals respond, then try something else and see why it worked.</p></div>
-        <div class="how-card"><div class="how-num">04</div><h4>Score and go inside</h4><p>Lock in your diagnosis. Get a full breakdown and an AI debrief. Then see the disease and the cure move inside the body.</p></div>
+        <div class="how-card"><div class="how-num">01</div><h3>Ask the patient</h3><p>Chat with the patient in English or Amharic, or tap a suggested question. Uncover the key history.</p></div>
+        <div class="how-card"><div class="how-num">02</div><h3>Examine and test</h3><p>Perform focused exams and order labs. Results appear live and change as the patient changes.</p></div>
+        <div class="how-card"><div class="how-num">03</div><h3>Treat and experiment</h3><p>Give fluids, drugs, oxygen. Let time pass. Watch vitals respond, then try something else and see why it worked.</p></div>
+        <div class="how-card"><div class="how-num">04</div><h3>Score and go inside</h3><p>Lock in your diagnosis. Get a full breakdown and an AI debrief. Then see the disease and the cure move inside the body.</p></div>
       </div>
     </section>
 
@@ -103,13 +103,13 @@ export function renderHome(container) {
         </div>
       </div>
       <div class="how-grid platform-grid">
-        <a class="how-card how-link" href="#/cases"><div class="how-num">Cases</div><h4>Case Library</h4><p>Both live patient cases with their systems, concepts, learning objectives, skills practised, related resources and background sources.</p></a>
-        <a class="how-card how-link" href="#/lounge"><div class="how-num">Lounge</div><h4>Learning Lounge</h4><p>Seven sourced physiology lessons with knowledge checks, 26 original diagrams, a glossary and a learning pathway. Draft content, labelled as such.</p></a>
-        <a class="how-card how-link" href="#/labs"><div class="how-num">Labs</div><h4>Lab Library</h4><p>Heart Lab with four challenges, plus Respiratory and Renal labs with guided experiments, challenges and mastery tests. Three more labs are shown as in development until they work.</p></a>
-        <a class="how-card how-link" href="#/diagnostics"><div class="how-num">Read</div><h4>Diagnostic Studio</h4><p>15 exercises: blood gases, described ECGs, full blood counts, urea and electrolytes, urinalysis. Spot the abnormality, name the pattern, read the interpretation.</p></a>
-        <a class="how-card how-link" href="#/osce"><div class="how-num">Say</div><h4>OSCE Studio</h4><p>Six stations for history taking, examination and communication. A scripted patient who only knows the station's facts, an observable checklist and feedback against the published rubric.</p></a>
-        <a class="how-card how-link" href="#/exams"><div class="how-num">Test</div><h4>Assessment Centre</h4><p>40 original questions across seven systems. Practise with hints, per-option explanations and confidence rating, or sit a timed paper with flagging and a full review report.</p></a>
-        <a class="how-card how-link" href="#/plan"><div class="how-num">Plan</div><h4>Study Planner</h4><p>Your next steps built from your own answers and confidence ratings: a spaced review queue, weak-topic recommendations that show their reasons, and mastery by concept.</p></a>
+        <a class="how-card how-link" href="#/cases"><div class="how-num">Cases</div><h3>Case Library</h3><p>Both live patient cases with their systems, concepts, learning objectives, skills practised, related resources and background sources.</p></a>
+        <a class="how-card how-link" href="#/lounge"><div class="how-num">Lounge</div><h3>Learning Lounge</h3><p>Seven sourced physiology lessons with knowledge checks, 26 original diagrams, a glossary and a learning pathway. Draft content, labelled as such.</p></a>
+        <a class="how-card how-link" href="#/labs"><div class="how-num">Labs</div><h3>Lab Library</h3><p>Heart Lab with four challenges, plus Respiratory and Renal labs with guided experiments, challenges and mastery tests. Three more labs are shown as in development until they work.</p></a>
+        <a class="how-card how-link" href="#/diagnostics"><div class="how-num">Read</div><h3>Diagnostic Studio</h3><p>15 exercises: blood gases, described ECGs, full blood counts, urea and electrolytes, urinalysis. Spot the abnormality, name the pattern, read the interpretation.</p></a>
+        <a class="how-card how-link" href="#/osce"><div class="how-num">Say</div><h3>OSCE Studio</h3><p>Six stations for history taking, examination and communication. A scripted patient who only knows the station's facts, an observable checklist and feedback against the published rubric.</p></a>
+        <a class="how-card how-link" href="#/exams"><div class="how-num">Test</div><h3>Assessment Centre</h3><p>40 original questions across seven systems. Practise with hints, per-option explanations and confidence rating, or sit a timed paper with flagging and a full review report.</p></a>
+        <a class="how-card how-link" href="#/plan"><div class="how-num">Plan</div><h3>Study Planner</h3><p>Your next steps built from your own answers and confidence ratings: a spaced review queue, weak-topic recommendations that show their reasons, and mastery by concept.</p></a>
       </div>
     </section>
 

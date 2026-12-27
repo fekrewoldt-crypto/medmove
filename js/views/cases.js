@@ -3,7 +3,7 @@
 import { CASE_LIBRARY, caseSystems, filterCases, DIFFICULTY_LABELS } from '../data/caseLibrary.js';
 import { SYSTEMS } from '../core/concepts.js';
 import { getData } from '../utils.js';
-import { esc, icon } from '../utils.js';
+import { esc, icon, togglePressed } from '../utils.js';
 
 const DIFF_CLASS = { 1: 'pill-good', 2: 'pill-info', 3: 'pill-violet' };
 
@@ -23,15 +23,15 @@ export function renderCases(container) {
         <h1 class="page-title">Clinical Case Library</h1>
         <p class="muted">${CASE_LIBRARY.length} live patient cases. Every case is a working simulation: ask, examine, order tests, treat, let time pass, and watch the patient answer. Draft educational content, not clinically reviewed.</p>
       </div>
-      <div class="labs-controls panel" role="search">
+      <div class="labs-controls panel" role="search" aria-label="Search and filter cases">
         <label class="labs-search">
           <span class="sr-only">Search cases</span>
           ${icon('book', 16)}
           <input type="search" id="csSearch" placeholder="Search cases, for example ketoacidosis, adrenaline or shock..." autocomplete="off" />
         </label>
         <div class="chip-row" id="csSystems" role="group" aria-label="Filter by system">
-          <button class="chip active" data-system="all" type="button">All cases (${CASE_LIBRARY.length})</button>
-          ${systemsPresent.map((s) => `<button class="chip" data-system="${s}" type="button">${esc((SYSTEMS[s] || {}).name || s)} (${CASE_LIBRARY.filter((c) => c.systems.includes(s)).length})</button>`).join('')}
+          <button class="chip active" data-system="all" type="button" aria-pressed="true">All cases (${CASE_LIBRARY.length})</button>
+          ${systemsPresent.map((s) => `<button class="chip" data-system="${s}" type="button" aria-pressed="false">${esc((SYSTEMS[s] || {}).name || s)} (${CASE_LIBRARY.filter((c) => c.systems.includes(s)).length})</button>`).join('')}
         </div>
       </div>
       <div class="lo-count muted" id="csCount" aria-live="polite"></div>
@@ -106,7 +106,7 @@ export function renderCases(container) {
     const b = e.target.closest('[data-system]');
     if (!b) return;
     system = b.dataset.system;
-    sysEl.querySelectorAll('[data-system]').forEach((x) => x.classList.toggle('active', x === b));
+    togglePressed(sysEl, 'data-system', b);
     render();
   });
   render();
