@@ -274,7 +274,7 @@ export function renderLabShell(container, lab) {
       logEvent({ type: 'lab_experiment_completed', objectId: `lab:${lab.id}#${g.id}`, concepts: g.concepts, correct: pass, meta: { lab: lab.id, experiment: g.id, predictionCorrect: guided.predicted === g.correctPredict } });
       refresh();
       renderGuided();
-      modeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      modeEl.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     modeEl.querySelectorAll('[data-kc]').forEach((b) => b.addEventListener('click', () => {
       if (guided.kc && guided.kc.done) return;
@@ -291,7 +291,7 @@ export function renderLabShell(container, lab) {
       const nid = nextGuidedId(g.id);
       guided = { id: nid, predicted: null, ran: null, kc: null };
       renderGuided();
-      modeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      modeEl.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   }
 

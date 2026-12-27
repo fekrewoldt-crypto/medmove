@@ -1615,6 +1615,94 @@ def block_polish1(browser):
     ctx.close()
 
 
+def block_polish2(browser):
+    print("\n== 16. Polish round 2: focus visibility, touch targets, reduced motion ==")
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    mp = m.new_page()
+    watch(mp, "polish2-mobile")
+    no_ai(mp)
+
+    mp.goto(BASE + "/#/exams", wait_until="networkidle")
+    mp.wait_for_selector("#exStart")
+    mp.click(".ex-mode[data-mode=timed]")
+    mp.click("#exStart")
+    mp.wait_for_selector("#exNav .ex-nav-btn")
+    nb = mp.locator("#exNav .ex-nav-btn").first.bounding_box()
+    check("390px timed question buttons are at least 40px", nb and nb["width"] >= 40 and nb["height"] >= 40, nb)
+    lang = mp.locator("#langSelect").bounding_box()
+    check("390px language select is comfortable to tap", lang and lang["height"] >= 36, lang)
+
+    mp.goto(BASE + "/#/plan", wait_until="networkidle")
+    mp.wait_for_selector(".pl-mrow")
+    sysb = mp.locator("#plSystem").bounding_box()
+    sumb = mp.locator(".pl-levels-help summary").bounding_box()
+    check("390px planner select and mastery summary have 36px+ targets", sysb and sysb["height"] >= 36 and sumb and sumb["height"] >= 36, f"select {sysb}, summary {sumb}")
+
+    mp.goto(BASE + "/#/cases", wait_until="networkidle")
+    mp.wait_for_selector(".cs-card")
+    sb = mp.locator(".cs-sources summary").first.bounding_box()
+    rl = mp.locator(".cs-rel-link").first.bounding_box()
+    check("390px case sources summary and related link have larger targets", sb and sb["height"] >= 36 and rl and rl["height"] >= 32, f"summary {sb}, link {rl}")
+
+    mp.goto(BASE + "/#/lounge/lesson/resp-alveolar-ventilation", wait_until="networkidle")
+    mp.wait_for_selector(".lesson-toc a")
+    toc = mp.locator(".lesson-toc a").first.bounding_box()
+    check("390px lesson table-of-contents links are 40px+ tall", toc and toc["height"] >= 40, toc)
+
+    mp.goto(BASE + "/#/lab/resp", wait_until="networkidle")
+    mp.wait_for_selector("#labSliders input[type=range]")
+    rg = mp.locator("#labSliders input[type=range]").first.bounding_box()
+    check("390px lab sliders have a 36px touch area", rg and rg["height"] >= 36, rg)
+    m.close()
+
+    # ---- visible focus rings appear immediately for keyboard users
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/exams", wait_until="networkidle")
+    page.wait_for_selector("#exStart")
+    page.click("#exStart")
+    page.wait_for_selector(".ex-q[data-qid]")
+    if page.locator("#exAnswer .quiz-opt").count():
+        page.locator("#exAnswer .quiz-opt").first.focus()
+        ring = page.evaluate("() => { const a = document.activeElement; const cs = getComputedStyle(a); return { cls: a.className, w: cs.outlineWidth, s: cs.outlineStyle }; }")
+        # programmatic focus shows :focus-visible for buttons in Chromium; fall back to keyboard tab if not
+        if ring["w"] == "0px":
+            page.locator("#exQuit").focus()
+            page.keyboard.press("Tab")
+            ring = page.evaluate("() => { const a = document.activeElement; const cs = getComputedStyle(a); return { cls: a.className, w: cs.outlineWidth, s: cs.outlineStyle }; }")
+        check("keyboard focus on an exam option shows an immediate 2px ring", ring["w"] == "2px" and ring["s"] == "solid", ring)
+    page.goto(BASE + "/#/diagnostics/dx.abg.001", wait_until="networkidle")
+    page.wait_for_selector("#dxStepBox .quiz-opt")
+    page.locator("#dxStepBox .quiz-opt").first.focus()
+    page.keyboard.press("Tab")
+    page.keyboard.press("Shift+Tab")
+    ring = page.evaluate("() => { const a = document.activeElement; const cs = getComputedStyle(a); return { cls: a.className, w: cs.outlineWidth, s: cs.outlineStyle }; }")
+    check("keyboard focus on a diagnostic option shows a 2px ring", ring["w"] == "2px" and ring["s"] == "solid", ring)
+    ctx.close()
+
+    # ---- reduced motion: lab guided scroll is instant when the user asks for reduced motion
+    for reduce, expect in [(True, False), (False, True)]:
+        ctx = browser.new_context(viewport={"width": 1366, "height": 900}, reduced_motion="reduce" if reduce else "no-preference")
+        page = ctx.new_page()
+        watch(page, "polish2-motion")
+        no_ai(page)
+        page.goto(BASE + "/#/lab/resp", wait_until="networkidle")
+        page.click("[data-mode=guided]")
+        page.wait_for_selector("[data-guided]")
+        page.click("[data-guided=deadspace]")
+        page.wait_for_selector("#gRun")
+        page.evaluate("() => { window.__scrollBehaviors = []; Element.prototype.scrollIntoView = function (opts) { window.__scrollBehaviors.push((opts && opts.behavior) || 'auto'); }; }")
+        page.locator("input[name=gpred]").nth(0).check()
+        page.click("#gRun")
+        page.wait_for_selector(".gexp-table")
+        behaviors = page.evaluate("window.__scrollBehaviors || []")
+        has_smooth = "smooth" in behaviors
+        check(f"lab guided scroll {'respects' if reduce else 'uses'} reduced-motion preference", has_smooth == expect and len(behaviors) >= 1, behaviors)
+        ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -1676,6 +1764,10 @@ def main():
             block_polish1(browser)
         except Exception as e:
             check("block 15 polish1 completed", False, repr(e))
+        try:
+            block_polish2(browser)
+        except Exception as e:
+            check("block 16 polish2 completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

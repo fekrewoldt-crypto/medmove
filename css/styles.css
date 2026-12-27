@@ -1231,3 +1231,29 @@ h1.ex-question { font-weight: 650; font-size: 1.04rem; line-height: 1.5; margin:
 h1.ex-question:focus, .ex-explain:focus, .pl-answer:focus, .lo-check:focus { outline: none; }
 h1.ex-question:focus-visible, .ex-explain:focus-visible, .pl-answer:focus-visible, .lo-check:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; border-radius: 10px; }
 .how-card h3 + p { margin-top: 0; }
+
+/* ---------- Polish round 2: focus visibility, touch targets, motion ---------- */
+:focus-visible { transition: none !important; outline-offset: 3px; }
+.dx-num:focus-visible, .os-input:focus-visible, .dx-title:focus-visible, .dx-result:focus-visible, .os-feedback:focus-visible {
+  outline: 2px solid var(--mint); outline-offset: 2px;
+}
+.dx-card:focus-visible, .lo-card:focus-visible, .how-link:focus-visible, .cs-card a:focus-visible {
+  outline: 2px solid var(--mint); outline-offset: 3px; border-color: var(--line-strong);
+}
+.ex-nav-btn { width: 38px; height: 38px; }
+.ex-nav-btn.flag { border-color: rgba(255, 181, 71, 0.65); background: rgba(255, 181, 71, 0.08); }
+.ex-nav-btn.flag::after { width: 8px; height: 8px; top: 1px; right: 1px; box-shadow: 0 0 0 2px var(--bg-2); }
+.pl-rate-btn { min-height: 46px; }
+.cs-sources summary, .pl-levels-help summary, .pl-rec-why summary { padding: 4px 0; }
+.lo-card-title, .ex-question, .pl-rec-title, .cs-title { text-wrap: pretty; }
+@media (max-width: 760px) {
+  .ex-nav-btn { width: 42px; height: 42px; font-size: 0.92rem; border-radius: 11px; }
+  #plSystem, #loLevel, #labStatus, #langSelect { min-height: 38px; }
+  .labs-search input { font-size: 16px; }
+  .cs-sources summary, .pl-levels-help summary, .pl-rec-why summary, details summary { padding: 10px 0; }
+  .cs-rel-link { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 0; }
+  .lesson-toc a { min-height: 42px; display: flex; align-items: center; padding: 8px 10px; }
+  input[type="range"], .lab-sliders input[type=range] { height: 36px; min-height: 36px; }
+  .brand { min-height: 40px; }
+  .pl-mlink { min-height: 40px; display: inline-flex; align-items: center; }
+}
