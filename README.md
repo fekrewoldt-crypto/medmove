@@ -52,9 +52,15 @@ Around the two patient cases sits a learning platform that shares one concept gr
 ### Language and access
 - The top-bar switch sets the language for AI answers: patient role-play, tutor, debrief, viva, and Heart Lab explainer reply in English or Amharic. The patient also answers in Amharic when the student writes in Amharic.
 - The interface is in English, with Amharic captions for every step in the inside-the-body walkthrough.
-- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). The first visit loads only the shell and the home page (about 190 KB of code and styles, roughly 51 KB compressed); every other view and simulation loads on demand and is cached for offline use. Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, case library. AI outages show replies labelled "scripted".
+- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). The first visit loads only the shell, the home page and two self-hosted fonts (12 resources, about 286 KB of code, styles and fonts, roughly 108 KB compressed on the wire); every other view and simulation loads on demand and is cached for offline use. Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, case library. AI outages show replies labelled "scripted".
 - Phone-first layout: verified at 390 px and 360 px with no horizontal scroll on every major screen, a sticky vitals strip in the room, and controls below the numbers in Heart Lab.
 - Keyboard and screen-reader basics: focus outlines, focus-trapped dialogs, Escape to close, live regions for chat and toasts.
+
+### Interface and design
+- Dark "Clinical Cinema" look: a deep-ink canvas with a soft aurora gradient and subtle film grain, a floating glass island navigation bar with a mint active pill, and double-bezel glass panels with gradient borders, accent bars and hover lift.
+- Type: Space Grotesk for headings and numbers, Manrope for body text, both self-hosted from `assets/fonts/` under the SIL Open Font License so they work offline with no third-party request. Balanced heading wraps, tabular numerals, and no pure black or pure white.
+- Motion: one shared custom easing curve, a slow halo behind the home hero, and a full reduced-motion fallback. Interactive focus rings stay 2 px; the page heading no longer shows a focus box after route changes.
+- No UI framework and no build step: the whole design lives in `css/styles.css`.
 
 ## Shared learning engine
 
@@ -108,7 +114,7 @@ Playwright (Python) is needed for the end-to-end suite. Start the server first.
 
 ```
 npm run test:unit                                 # all unit and content suites (Node, no browser)
-TMPDIR=/tmp python3 scripts/ui_test.py            # Playwright suite, /api/ai aborted on purpose, about 110 s
+TMPDIR=/tmp python3 scripts/ui_test.py            # Playwright suite, /api/ai aborted on purpose, about 165 s
 TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy
 ```
 
@@ -147,7 +153,7 @@ On any other static host, the simulations still work. Only the AI endpoint needs
 ```
 index.html                App shell
 manifest.webmanifest      PWA manifest
-sw.js                     Service worker and offline cache (medmove-v15)
+sw.js                     Service worker and offline cache (medmove-v16)
 css/styles.css            All styles
 js/app.js                 Hash router and page shell
 js/utils.js               Storage, escaping, toasts, focus trap, icons
@@ -193,6 +199,7 @@ js/views/plan.js          Study Planner, review runner and mastery coach
 js/views/cases.js         Clinical Case Library directory
 content/                  Question, diagnostic, OSCE and lounge packages (JSON)
 assets/diagrams/          26 original SVG diagrams
+assets/fonts/             Self-hosted Space Grotesk and Manrope (SIL OFL, licence included)
 icons/                    PWA icons (192, 512, maskable 512, apple-touch 180)
 lib/ai-core.js            Prompts, validation, model calls, fallbacks
 lib/ai-guard.js           Origin check, rate limit, concurrency, body cap
@@ -222,4 +229,4 @@ MedMove is an educational simulation. The DKA and anaphylaxis engines follow sta
 Built by Fikrewold Tadegegn for the AIGEN Hackathon 2026.
 
 - AI: NVIDIA NIM, model `qwen/qwen4-35b-a3b`
-- Interface: plain JavaScript modules, hand-built SVG, and canvas. No frameworks, no build step, no external fonts or trackers.
+- Interface: plain JavaScript modules, hand-built SVG, and canvas. No frameworks, no build step, no external requests or trackers. Space Grotesk and Manrope are self-hosted under the SIL Open Font License (`assets/fonts/OFL.txt`).

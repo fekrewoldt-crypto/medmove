@@ -69,25 +69,25 @@ The AI runs server-side through a small Node proxy (`lib/ai-core.js`) on NVIDIA 
 
 ## Execution
 
-- Working prototype, no build step, no framework. Plain ES modules, SVG, and canvas. No external fonts, libraries, or trackers.
+- Working prototype, no build step, no framework. Plain ES modules, SVG, and canvas. No external requests, libraries, or trackers; Space Grotesk and Manrope are self-hosted under the SIL Open Font License.
 - Two deterministic physiology engines with tested outcomes. DKA resolves only when ketones, glucose, potassium, hydration, and complications are all in range. Anaphylaxis resolves after two stable steps. Wrong sequences produce real complications: hypoglycaemia, hypokalaemia, cerebral oedema, arrhythmia, cardiac arrest. An undiluted 1 mg IV adrenaline push caps the anaphylaxis score at 49 and changes the outcome text.
 - Content ships as validated JSON packages under `content/` (40 questions, 15 diagnostic exercises, 6 OSCE stations, 7 lessons, 26 diagrams, glossary, pathway). Every item carries references and draft review status; `scripts/content_check.mjs` and `scripts/lounge_check.mjs` check structure and metadata.
 - Automated tests, all passing on December 27, 2026:
-  - `TMPDIR=/tmp python3 scripts/ui_test.py`: 368-check Playwright suite (about 160 s, AI aborted on purpose) in 17 blocks: full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, 390 and 360 px layout metrics, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline, including an offline cold start to a deep link), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner, Case Library, bug sweep regressions, keyboard focus and ARIA, touch targets and reduced motion, and first-load weight with lazy routes.
+  - `TMPDIR=/tmp python3 scripts/ui_test.py`: 369-check Playwright suite (about 185 s, AI aborted on purpose) in 17 blocks: full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, 390 and 360 px layout metrics, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline, including an offline cold start to a deep link), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner, Case Library, bug sweep regressions, keyboard focus and ARIA, touch targets and reduced motion, and first-load weight with lazy routes.
   - `scripts/heart_check.mjs`: no Heart Lab challenge is pre-solved or solved by one action; 16 slider-extreme states stay physiologically plausible.
   - `scripts/ai_core_test.mjs`: gateway validation, language rules, prompt grounding, viva grading and output normalisation, retry after an upstream error, and timeout budget.
   - `scripts/core_test.mjs`: 141 checks on the concept graph, v2 store and migration, SRS, mastery, recommender, lab helpers, diagnostic grading, OSCE matching and scoring, assessment grading, planner cards, case library and the bug-sweep regressions.
   - `scripts/labs_check.mjs`: 185 checks on Respiratory and Renal lab physics, guided checks, challenges and mastery answers.
   - `scripts/lounge_check.mjs`: 128 checks on lesson structure, checks, glossary and pathway.
   - `scripts/content_check.mjs`: 40 questions, 15 diagnostics, 6 OSCE stations validated with sources and review metadata.
-  - `scripts/check_assets.mjs`: the offline cache list matches every module the app loads (103 cached entries, 42 app modules).
+  - `scripts/check_assets.mjs`: the offline cache list matches every module the app loads (105 cached entries, 42 app modules).
 - Installable PWA with icons, install button, offline pill, and a versioned service worker cache.
 
 ## Impact
 
 - Who it is for: Ethiopian medical and health-science students who study from notes on a phone with limited data.
 - What it gives them: unlimited safe repetitions of emergency scenarios, physiology labs they can change, sourced lessons, diagnostic and OSCE practice, exam practice, and a personal study plan, offline, with immediate scored feedback and an explanation of the mechanism behind each change.
-- What it costs them: free, no account, no app store, no data bundle. The first visit loads about 190 KB of code and styles (roughly 51 KB compressed); every other view loads on demand and is cached for offline use. After that, every feature except live AI runs on the device.
+- What it costs them: free, no account, no app store, no data bundle. The first visit loads only the shell, the home page and two self-hosted fonts (12 resources, about 108 KB compressed on the wire); every other view loads on demand and is cached for offline use. After that, every feature except live AI runs on the device.
 - How it scales: the room, scoring, body view, lab contract, learning core and AI gateway are shared. A new lab or case needs content and a physiology model, not new infrastructure. Next cases: severe malaria, meningitis, postpartum haemorrhage.
 - Evidence: the app has not been tested with students yet. The next step after submission is a 10-minute session with five students and one clinical teacher, and one change from their feedback.
 
@@ -112,7 +112,7 @@ The AI runs server-side through a small Node proxy (`lib/ai-core.js`) on NVIDIA 
 6. Study Planner: open it from the report. Show the recommendation with its reason and "Why this ranks here", the review queue containing the missed question, run one review card, then show mastery by concept with the level filters.
 7. Optional: Lab Library (Respiratory Lab shunt experiment), Learning Lounge lesson, Diagnostic Studio ABG exercise, OSCE station, Case Library sources panel. Go offline and reload to show the platform still runs with scripted replies.
 
-Submission note: the app was audited by three independent review passes (core logic, live browser edge cases, accessibility/PWA/performance/copy), 24 verified defects were fixed with regression tests, and three polish rounds followed: clarity and keyboard focus, focus visibility and touch targets, then lazy-loaded routes and service worker caching. Full details in `docs/TESTING.md`.
+Submission note: the app was audited by three independent review passes (core logic, live browser edge cases, accessibility/PWA/performance/copy), 24 verified defects were fixed with regression tests, and three polish rounds followed: clarity and keyboard focus, focus visibility and touch targets, then lazy-loaded routes and service worker caching. A front-end design renovation closed the work: self-hosted Space Grotesk and Manrope, a floating glass navigation island, double-bezel glass panels, a deep-ink palette with refined spacing, and all suites green afterwards. Full details in `docs/TESTING.md`.
 
 ## Status
 

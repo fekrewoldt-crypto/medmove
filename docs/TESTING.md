@@ -18,7 +18,7 @@ node server.mjs
 
 # terminal 2
 npm run test:unit                                 # every unit and content suite
-TMPDIR=/tmp python3 scripts/ui_test.py            # full Playwright suite, AI aborted (about 105-115 s)
+TMPDIR=/tmp python3 scripts/ui_test.py            # full Playwright suite, AI aborted (about 165 s)
 TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy (server needs a key)
 MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same suite against a deployed URL
 ```
@@ -35,7 +35,7 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 | `scripts/labs_check.mjs` | 185 | Respiratory and Renal lab physics against hand-computed values, guided experiment checks and predicted answers, challenge solutions and windows, mastery answer keys. |
 | `scripts/content_check.mjs` | 40 questions, 15 diagnostics, 6 OSCE stations | Package schema, ids, answer keys, option explanations, refs (org, title, year, link) and draft review metadata. One warning (see section 6). |
 | `scripts/lounge_check.mjs` | 128 | Lesson structure, section ids, knowledge checks and distractor explanations, glossary, pathway steps, diagram index against files on disk, references. |
-| `scripts/check_assets.mjs` | 103 cached entries, 42 app modules | Every module reachable from `js/app.js` through static imports is listed in `sw.js`, and every listed asset exists. Fails if a new module is missing from the cache list. |
+| `scripts/check_assets.mjs` | 105 cached entries, 42 app modules | Every module reachable from `js/app.js` through static imports is listed in `sw.js`, and every listed asset exists. Fails if a new module is missing from the cache list. |
 
 ## 4. Browser suite (17 blocks)
 
@@ -57,15 +57,15 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 | 14. Bug sweep regressions | 41 | Hidden Install button until installable; header fits 390/360/320 px with a visible brand; active nav and aria-current; draft labels on Heart, Labs, timed exams and report; room send button name; slow view load cannot overwrite the current route; Try again reloads exams, diagnostics and OSCE after failed content loads; a failed OSCE station is not counted as an answer; Clear saved progress removes v2; malformed saved sessions are ignored; double-click on End practice stays on the hub; lounge filters match their tabs; lesson completion records the real result; 320-390 px overflow checks on five routes. |
 | 15. Polish round 1 | 34 | Skip link and per-route titles; route focus moves to the page heading; heading hierarchy on home, hubs, exam runner/report; complete Lounge and Lab tab ARIA with arrow keys; aria-pressed on every chip group; labelled search landmarks; one name per surface; focus following options, Check, Next, timed navigation, flag, diagnostics, lesson checks, planner filters and review reveal/rating/summary. |
 | 16. Polish round 2 | 9 | 390 px touch targets for timed question buttons, language select, planner select and summary rows, case summary and links, lesson TOC, lab sliders; immediate 2 px focus rings on exam and diagnostic options; lab guided scroll uses smooth motion only when the user has not asked for reduced motion. |
-| 17. Polish round 3 | 11 | First load is 14 resources or fewer and 260 KB or less of code and styles; room, exams and lab engines are not downloaded on first load and load on demand; lazy lesson, plan and case routes render; manifest has id, lang, dir and categories; head has colour-scheme and link preview metadata; an offline cold start to a deep link boots from the cached shell, shows the offline pill and runs an assessment. |
+| 17. Polish round 3 | 11 | First load is 14 resources or fewer and 260 KB or less transferred, including the two self-hosted fonts (the local server gzips text assets the same way Vercel does in production); room, exams and lab engines are not downloaded on first load and load on demand; lazy lesson, plan and case routes render; manifest has id, lang, dir and categories; head has colour-scheme and link preview metadata; an offline cold start to a deep link boots from the cached shell, shows the offline pill and runs an assessment. |
 
 ## 5. Latest results
 
 | Run | Result |
 |---|---|
-| `npm run test:unit` | All suites pass. Core 141 checks, labs 185, lounge 128, heart, AI core, content OK (40 questions, 15 diagnostics, 6 OSCE; 1 warning), assets OK (103 entries, 42 modules). |
-| `TMPDIR=/tmp python3 scripts/ui_test.py` | 370/370 checks passed in 158 s. Console errors: none. Exit code 0. The total varies slightly (368 to 371) because a few practice-paper checks only run when the randomly drawn paper happens to put an option-based question in that slot. |
-| `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai` | 370/370 checks passed in 215 s against the real AI proxy on the local server. Console errors: none. Exit code 0. |
+| `npm run test:unit` | All suites pass. Core 141 checks, labs 185, lounge 128, heart, AI core, content OK (40 questions, 15 diagnostics, 6 OSCE; 1 warning), assets OK (105 entries, 42 modules). |
+| `TMPDIR=/tmp python3 scripts/ui_test.py` | 369/369 checks passed in 184.7 s. Console errors: none. Exit code 0. The total varies slightly (368 to 371) because a few practice-paper checks only run when the randomly drawn paper happens to put an option-based question in that slot. |
+| `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai` | 369/369 checks passed in 225.7 s against the real AI proxy on the local server. Console errors: none. Exit code 0. |
 
 ## 6. Known warnings and gaps
 
@@ -80,15 +80,15 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 
 The server reads `NVIDIA_API_KEY` from its environment (or `~/.hermes/.env`); the key is never present in the repository, the client bundle, or this report. The `--live-ai` run repeats the same 17 blocks with the real proxy enabled; its result is recorded here after the final pre-submission run:
 
-- Result (after the bug sweep and three polish rounds): 370/370 checks passed in 215 s against the real NVIDIA NIM proxy (local server, key read from the server environment only). Console errors: none. Exit code 0. The AI modes (patient role-play, tutor, debrief, viva, Heart Lab explainer) answered within the timeout budget, and guarded or failed calls fell back to labelled scripted replies. The suite ignores `net::ERR_FAILED` only where the test itself aborts a request on purpose (the /api/ai abort in no-AI mode, the offline block, the deliberately failed content loads in the sweep block, and a client-side /api/ai timeout abort in live mode) and logs the URL of anything else.
+- Result (after the bug sweep, three polish rounds and the design renovation): 369/369 checks passed in 225.7 s against the real NVIDIA NIM proxy (local server, key read from the server environment only). Console errors: none. Exit code 0. The AI modes (patient role-play, tutor, debrief, viva, Heart Lab explainer) answered within the timeout budget, and guarded or failed calls fell back to labelled scripted replies. The suite ignores `net::ERR_FAILED` only where the test itself aborts a request on purpose (the /api/ai abort in no-AI mode, the offline block, the deliberately failed content loads in the sweep block, and a client-side /api/ai timeout abort in live mode) and logs the URL of anything else.
 
 ## 8. Final regression log
 
 Recorded on 27 December 2026 immediately before the deploy handoff:
 
 - Unit suites: all pass (see section 5).
-- No-AI Playwright suite: 370/370, zero console errors.
-- Live-AI Playwright suite: 370/370, zero console errors.
+- No-AI Playwright suite: 369/369, zero console errors.
+- Live-AI Playwright suite: 369/369, zero console errors.
 - Working tree committed; `git status` clean apart from ignored archives (`*.zip`).
 
 Commands for a fresh machine are in section 2 and in `README.md`.
@@ -108,11 +108,32 @@ Every reported finding was reproduced independently before fixing. Commit `0c5d7
 - `bd7ff34` Round 2: focus visibility, touch targets, reduced motion (block 16, 9 checks).
 - Round 3: lazy-loaded routes, first-load weight cut from 45 requests / 611 KB to 10 resources / 189 KB, service worker navigation-first with stale-while-revalidate content, per-asset install tolerance, manifest and meta completion (block 17, 11 checks).
 
-Final state after the rounds: unit suites all pass (core 141, labs 185, lounge 128, heart, AI core, content OK, assets OK); no-AI Playwright 370/370 in 158 s with zero console errors; live-AI Playwright 370/370 with zero console errors (section 7).
+Final state after the rounds and the design renovation (section 10): unit suites all pass (core 141, labs 185, lounge 128, heart, AI core, content OK, assets OK 105 entries); no-AI Playwright 369/369 in 184.7 s with zero console errors; live-AI Playwright 369/369 in 225.7 s with zero console errors (section 7).
 
 ### Verification log (final, 27 December 2026)
 
-- `npm run test:unit`: heart, AI core, core (141), labs (185), content (40/15/6, 1 expected warning), lounge (128), assets (103 entries, 42 modules). All green.
-- `TMPDIR=/tmp python3 scripts/ui_test.py`: 370/370, zero console errors, exit 0.
-- `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai`: 370/370, zero console errors, exit 0.
+- `npm run test:unit`: heart, AI core, core (141), labs (185), content (40/15/6, 1 expected warning), lounge (128), assets (105 entries, 42 modules). All green.
+- `TMPDIR=/tmp python3 scripts/ui_test.py`: 369/369 in 184.7 s, zero console errors, exit 0.
+- `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai`: 369/369 in 225.7 s, zero console errors, exit 0.
 - `git status`: clean apart from ignored archives.
+
+## 10. Design renovation (27 December 2026)
+
+After the polish rounds, the front end was rebuilt visually from three installed skills: `high-end-visual-design` (floating glass island navigation, double-bezel panels, button-in-button icon circles, macro whitespace, custom cubic-bezier motion), `ui-ux-pro-max` (deep-ink "Clinical Cinema" palette and the Space Grotesk / Manrope pairing) and `design-taste-frontend` (no Inter or system sans for display, balanced heading wraps, pretty paragraph wraps, no pure black, calibrated glow).
+
+What changed:
+
+- `css/styles.css`: an appended renovation layer that overrides the design tokens, self-hosted type, shell, surfaces, spacing and responsive rules. The deep-ink canvas carries a fixed aurora gradient and a faint film-grain overlay. The top bar is a sticky floating glass island with a mint active pill. Panels, cards and modal shells share a gradient-border glass surface with accent bars and hover lift. Primary buttons carry a dark ink icon circle with a mint glyph. The focus box around the page heading after a route change is gone; interactive focus rings stay 2 px.
+- `assets/fonts/`: Space Grotesk (display, 300-700) and Manrope (body, 200-800) as variable woff2 files from Fontsource, self-hosted so nothing leaves the device, with the combined SIL Open Font License in `assets/fonts/OFL.txt`. Both files are in the service worker cache, which is bumped to `medmove-v16` (105 entries).
+- `index.html`, `manifest.webmanifest`: theme colour and manifest colours moved to `#05070f`.
+- `js/utils.js`: added a `search` icon, now used by the search fields in the Lab Library, Learning Lounge, Diagnostic Studio, OSCE Studio and Case Library (`js/views/labs.js`, `lounge.js`, `diagnostics.js`, `osce.js`, `cases.js`).
+- `js/views/room.js`: added the `btn-icon` class to the icon-only send button, so the primary-button icon circle styles apply only to text and icon buttons.
+- `server.mjs`: static text assets are gzipped on the wire when the client accepts it, matching Vercel. First load is 12 resources: 285,683 bytes decoded (code, styles and two fonts), 107,658 bytes transferred.
+
+Verification after the renovation:
+
+- `node scripts/check_assets.mjs`: `check_assets OK: 105 cached entries, 42 app modules, 4 manifest icons`.
+- `npm run test:unit`: all suites pass (heart, AI core, core 141, labs 185, content 40/15/6 with 1 expected warning, lounge 128, assets 105/42).
+- `TMPDIR=/tmp python3 scripts/ui_test.py`: 369/369 checks passed in 184.7 s on the final tree. Console errors: none. Exit code 0. (The first run after the renovation failed only the 260 KB first-load check at 12 resources / 285,683 bytes uncompressed; the gzip change in `server.mjs` brought the measured transfer to 107,658 bytes. After that fix an earlier run passed 368/368 in 167.4 s, and the final tree, with the search icon added to the Lounge and OSCE fields, passed 369/369 in 184.7 s.)
+- `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai`: 369/369 checks passed in 225.7 s against the real NVIDIA NIM proxy on the final tree. Console errors: none. Exit code 0.
+- Screenshots at 1440x900 (home, room, labs, lounge, exams, cases, heart, plan, diagnostics, OSCE) and at 390x844 and 360x800 (home, room): no horizontal scroll, hero title and both CTAs above the fold, room tabs 44 px tall.

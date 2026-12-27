@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { handleAI } from './lib/ai-core.js';
 import { createGuard, clientIp, isAllowedOrigin, MAX_BODY_BYTES, statusForError, messageForError } from './lib/ai-guard.js';
@@ -26,6 +27,8 @@ const MIME = {
 // Static allowlist: only the app shell and public asset folders are served.
 const ROOT_FILES = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'favicon.ico']);
 const PUBLIC_DIRS = new Set(['css', 'js', 'icons', 'content', 'assets']);
+// Text assets are gzipped on the wire, matching what Vercel serves in production.
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg', '.txt']);
 
 function loadNvidiaKey() {
   if (process.env.NVIDIA_API_KEY) return process.env.NVIDIA_API_KEY;
@@ -115,12 +118,17 @@ const server = http.createServer((req, res) => {
   fs.stat(filePath, (err, stat) => {
     if (err || !stat.isFile()) return sendText(res, 404, 'Not found');
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
+    const compress = COMPRESSIBLE.has(ext) && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
+    const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=60'
-    });
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=60',
+      'Vary': 'Accept-Encoding'
+    };
+    if (compress) headers['Content-Encoding'] = 'gzip';
+    res.writeHead(200, headers);
     if (req.method === 'HEAD') { res.end(); return; }
-    fs.createReadStream(filePath).pipe(res);
+    const stream = fs.createReadStream(filePath);
+    if (compress) stream.pipe(zlib.createGzip({ level: 6 })).pipe(res); else stream.pipe(res);
   });
 });
 

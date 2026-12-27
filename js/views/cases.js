@@ -26,7 +26,7 @@ export function renderCases(container) {
       <div class="labs-controls panel" role="search" aria-label="Search and filter cases">
         <label class="labs-search">
           <span class="sr-only">Search cases</span>
-          ${icon('book', 16)}
+          ${icon('search', 16)}
           <input type="search" id="csSearch" placeholder="Search cases, for example ketoacidosis, adrenaline or shock..." autocomplete="off" />
         </label>
         <div class="chip-row" id="csSystems" role="group" aria-label="Filter by system">

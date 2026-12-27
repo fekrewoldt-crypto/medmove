@@ -36,7 +36,7 @@ async function renderHub(container) {
       <div class="labs-controls panel" role="search" aria-label="Search stations">
         <label class="labs-search">
           <span class="sr-only">Search stations</span>
-          ${icon('book', 16)}
+          ${icon('search', 16)}
           <input type="search" id="osSearch" placeholder="Search stations, for example history or consent..." autocomplete="off" />
         </label>
         <div class="chip-row" id="osTypes" role="group" aria-label="Filter by station type">

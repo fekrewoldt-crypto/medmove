@@ -266,7 +266,7 @@ export function renderRoom(container, caseId) {
       <div class="chat-log" id="chatLog" aria-live="polite">${msgs}${wait}</div>
       <form class="chat-form" id="chatForm" autocomplete="off">
         <input class="chat-input" id="chatInput" aria-label="Ask the patient a question" placeholder="Ask ${esc(c.patient.name.split(' ')[0])} a question…" ${pending.ask ? 'disabled' : ''} />
-        <button class="btn btn-primary btn-sm" type="submit" aria-label="Send question" ${pending.ask ? 'disabled' : ''}>${icon('send', 15)}</button>
+        <button class="btn btn-primary btn-sm btn-icon" type="submit" aria-label="Send question" ${pending.ask ? 'disabled' : ''}>${icon('send', 15)}</button>
       </form>
       <div class="chip-row">${chips}</div>
       <div class="hint-row">Tap a suggested question to cover a key history point. Typed questions are answered by the patient but do not count toward your history score.</div>`;

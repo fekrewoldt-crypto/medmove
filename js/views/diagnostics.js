@@ -37,7 +37,7 @@ async function renderHub(container) {
       <div class="labs-controls panel" role="search" aria-label="Search exercises">
         <label class="labs-search">
           <span class="sr-only">Search exercises</span>
-          ${icon('book', 16)}
+          ${icon('search', 16)}
           <input type="search" id="dxSearch" placeholder="Search exercises, for example acidosis or anaemia..." autocomplete="off" />
         </label>
         <div class="chip-row" id="dxMods" role="group" aria-label="Filter by investigation">

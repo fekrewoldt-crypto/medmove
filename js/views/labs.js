@@ -38,7 +38,7 @@ export function renderLabs(container) {
       <div class="labs-controls panel" role="search" aria-label="Search and filter labs">
         <label class="labs-search">
           <span class="sr-only">Search labs</span>
-          ${icon('book', 16)}
+          ${icon('search', 16)}
           <input type="search" id="labSearch" placeholder="Search labs, topics, concepts..." autocomplete="off" />
         </label>
         <div class="chip-row" id="labSystems" role="group" aria-label="Filter by organ system">
