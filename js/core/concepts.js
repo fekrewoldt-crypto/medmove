@@ -153,7 +153,19 @@ export const RESOURCES = {
   'dx:urinalysis.001': { kind: 'dx', title: 'Glucose and ketones on a urine dipstick', href: '#/diagnostics/dx.urinalysis.001', available: true,
     concepts: ['glucose_homeostasis', 'insulin_signalling', 'acid_base_balance'] },
   'dx:urinalysis.002': { kind: 'dx', title: 'Very dilute urine in a water-balance exercise', href: '#/diagnostics/dx.urinalysis.002', available: true,
-    concepts: ['adh_water_balance'] }
+    concepts: ['adh_water_balance'] },
+  'osce:communication.001': { kind: 'osce', title: 'Explaining an unexpected blood-count result', href: '#/osce/osce.communication.001', available: true,
+    concepts: ['anemia_patterns', 'hemoglobin_oxygen'] },
+  'osce:communication.002': { kind: 'osce', title: 'Obtaining consent for a blood sample', href: '#/osce/osce.communication.002', available: true,
+    concepts: ['hemostasis', 'hemoglobin_oxygen'] },
+  'osce:examination.001': { kind: 'osce', title: 'Focused respiratory examination', href: '#/osce/osce.examination.001', available: true,
+    concepts: ['pulmonary_ventilation', 'airway_resistance', 'gas_exchange'] },
+  'osce:examination.002': { kind: 'osce', title: 'Focused abdominal examination', href: '#/osce/osce.examination.002', available: true,
+    concepts: ['glomerular_filtration', 'adh_water_balance'] },
+  'osce:history.001': { kind: 'osce', title: 'Focused history: an adolescent with thirst and vomiting', href: '#/osce/osce.history.001', available: true,
+    concepts: ['glucose_homeostasis', 'insulin_signalling'] },
+  'osce:history.002': { kind: 'osce', title: 'Focused history: urinary symptoms and flank discomfort', href: '#/osce/osce.history.002', available: true,
+    concepts: ['glomerular_filtration', 'adh_water_balance'] }
 };
 
 const CONCEPT_MAP = new Map(CONCEPTS.map((c) => [c.id, c]));

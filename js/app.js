@@ -10,6 +10,7 @@ import { renderLabShell } from './views/labShell.js';
 import { renderLounge } from './views/lounge.js';
 import { renderLesson } from './views/lesson.js';
 import { renderDiagnostics } from './views/diagnostics.js';
+import { renderOsce } from './views/osce.js';
 import * as RespLab from './sim/respiratory.js';
 import * as RenalLab from './sim/renal.js';
 import { getLabMeta } from './data/labs.js';
@@ -84,6 +85,7 @@ const ROUTES = {
   lab: (view, id) => renderLab(view, id),
   lounge: (view, sub, parts) => (sub === 'lesson' && parts[2] ? renderLesson(view, parts[2]) : renderLounge(view)),
   diagnostics: (view, id) => renderDiagnostics(view, id),
+  osce: (view, id) => renderOsce(view, id),
   progress: (view) => renderProgress(view)
 };
 

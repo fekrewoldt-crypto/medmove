@@ -483,6 +483,9 @@ def block_offline(browser):
     page.evaluate("location.hash = '#/diagnostics'")
     page.wait_for_selector(".dx-card", timeout=8000)
     check("diagnostic studio loads offline", page.locator(".dx-card").count() == 15, page.locator(".dx-card").count())
+    page.evaluate("location.hash = '#/osce'")
+    page.wait_for_selector(".dx-card", timeout=8000)
+    check("osce studio loads offline", page.locator(".dx-card").count() == 6, page.locator(".dx-card").count())
 
     ctx.set_offline(False)
     page.wait_for_selector("#offlinePill", state="hidden", timeout=3000)
@@ -770,6 +773,90 @@ def block_diagnostics(browser):
     ctx.close()
 
 
+
+def block_osce(browser):
+    print("\n== 10. OSCE and Clinical Skills Studio ==")
+    hist = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "osce", "history.json"), encoding="utf-8").read())["items"]
+    st = next(x for x in hist if x["id"] == "osce.history.001")
+    f1, f2 = st["patientFacts"][0], st["patientFacts"][1]
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/osce", wait_until="networkidle")
+    page.wait_for_selector(".dx-card")
+    check("osce hub lists six stations", page.locator(".dx-card").count() == 6, page.locator(".dx-card").count())
+    page.click("[data-type=history_taking]")
+    check("station type filter narrows to history stations", page.locator(".dx-card").count() == 2, page.locator(".dx-card").count())
+    page.click("[data-type=all]")
+    page.fill("#osSearch", "zzzz")
+    page.wait_for_timeout(100)
+    check("station search shows an empty state", "No stations match" in page.locator("#osList").inner_text())
+    page.fill("#osSearch", "")
+    page.wait_for_timeout(80)
+    shot(page, "30_osce_hub")
+
+    page.goto(BASE + "/#/osce/" + st["id"], wait_until="networkidle")
+    page.wait_for_selector("#osStart")
+    brief = page.locator("#osBody").inner_text()
+    check("station brief shows instructions, context and pass mark", st["instructions"][:40].lower() in brief.lower() and st["patientContext"][:30].lower() in brief.lower() and f"{st['rubric']['passPercent']}%" in brief)
+    page.click("#osStart")
+    page.wait_for_selector(".os-chat .msg.patient")
+    check("starting the station shows the patient opening line", st["openingLine"][:25].lower() in page.locator(".os-chat").inner_text().lower())
+
+    page.locator(f"[data-fact='{f1['id']}']").click()
+    page.wait_for_timeout(120)
+    chat_txt = page.locator(".os-chat").inner_text()
+    check("a suggested question gets the matching scripted fact", f1["fact"][:30].lower() in chat_txt.lower())
+    auto_item = next(c for c in st["checklist"] if c["auto"] == "fact" and f1["id"] in c["factIds"])
+    check("asking the fact auto-ticks its checklist item", page.locator(".os-check.os-auto.done").count() >= 1)
+    page.fill("#osAsk", "Can you tell me about " + f2["topic"] + "?")
+    page.click("#osSend")
+    page.wait_for_timeout(120)
+    check("free-text question by topic gets its fact", f2["fact"][:30].lower() in page.locator(".os-chat").inner_text().lower())
+    page.fill("#osAsk", "What is your favourite colour?")
+    page.click("#osSend")
+    page.wait_for_timeout(120)
+    check("an unknown question gets a gentle scripted fallback", "don" in page.locator(".os-chat .msg.patient").last.inner_text().lower() and "understand" in page.locator(".os-chat .msg.patient").last.inner_text().lower())
+    manual_item = next(c for c in st["checklist"] if c["auto"] == "manual")
+    task1 = st["requiredTasks"][0]
+    page.locator(f"[data-cl='{manual_item['id']}']").check()
+    page.locator(f"[data-task='{task1['id']}']").check()
+    page.click("#osFinish")
+    page.wait_for_selector(".os-feedback")
+    fb = page.locator(".os-feedback").inner_text()
+    check("feedback shows a weighted percentage and pass state", "%" in fb and ("passed" in fb.lower()) and "weighted points" in fb.lower())
+    check("feedback breaks down by domain and lists missed critical steps", page.locator(".os-domain-row").count() >= 2 and ("Critical steps missed" in fb or "No critical steps missed" in fb))
+    check("feedback shows model approach and indicative band", page.locator(".os-feedback ol.lo-list li").count() >= 5 and "Indicative rating band" in fb)
+    check("feedback lists station sources and draft label", page.locator(".lo-refs li").count() >= 1 and "not clinically reviewed" in page.locator("#osBody").inner_text().lower())
+    store = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    rec = store.get("osce", {}).get(st["id"], {})
+    types = [e.get("type") for e in store.get("events", [])]
+    check("station attempt saved and logged", rec.get("attempts") == 1 and isinstance(rec.get("best"), int) and "osce_attempted" in types, rec)
+    shot(page, "31_osce_feedback")
+    page.click("#osRetry")
+    page.wait_for_selector(".os-chat .msg.patient")
+    check("retry restarts the station cleanly", page.locator(".os-chat .msg").count() == 1 and page.locator("[data-fact]").count() == len(st["patientFacts"]))
+    page.goto(BASE + "/#/osce", wait_until="networkidle")
+    page.wait_for_selector(".dx-card")
+    check("hub shows the station as attempted", "attempted" in page.locator(".dx-card", has_text=st["title"][:25]).first.inner_text().lower())
+
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    mp = m.new_page()
+    watch(mp, "mobile-osce")
+    no_ai(mp)
+    for route in ["/#/osce", "/#/osce/" + st["id"]]:
+        mp.goto(BASE + route, wait_until="networkidle")
+        mp.wait_for_timeout(250)
+        if mp.locator("#osStart").count():
+            mp.click("#osStart")
+            mp.wait_for_timeout(200)
+        sw, iw = scroll_pair(mp)
+        check(f"390x844 {route} has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    m.close()
+    ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -807,6 +894,10 @@ def main():
             block_diagnostics(browser)
         except Exception as e:
             check("block 9 diagnostics completed", False, repr(e))
+        try:
+            block_osce(browser)
+        except Exception as e:
+            check("block 10 osce completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

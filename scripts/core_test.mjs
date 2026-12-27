@@ -12,6 +12,7 @@ import { conceptStats, masteryLevel, weaknessOf, masteryReport, weakConcepts, ha
 import { WEIGHTS, priorityOf, recommend, explainPriority, overdueFactor } from '../js/core/recommend.js';
 import { clamp, applyInputs, stateFrom, createSession, optionOrder, inputDef } from '../js/core/lab.js';
 import { gradeStep, stepFeedback, dataRows, dataNotes, filterDiagnostics, MODALITIES } from '../js/core/diagnostics.js';
+import { matchFact, scoreStation, suggestedQuestion, ratingBand, filterStations, normalize, STATION_TYPES, patientFallbackText } from '../js/core/osce.js';
 
 let passed = 0;
 function ok(name, cond) { assert.ok(cond, name); passed += 1; }
@@ -158,5 +159,42 @@ ok('ECG rows include rate and tracing notes', dataRows('ecg', { rate_bpm: 150, r
 const dxItems = [{ id: 'dx.abg.001', modality: 'abg', title: 'Acidosis after vomiting', brief: 'A girl with vomiting', tags: ['dka'] }, { id: 'dx.ecg.001', modality: 'ecg', title: 'Fast regular rhythm', brief: 'Palpitations', tags: [] }];
 ok('diagnostic filter by modality and text', filterDiagnostics(dxItems, { modality: 'abg' }).length === 1 && filterDiagnostics(dxItems, { q: 'vomiting' }).length === 1 && filterDiagnostics(dxItems, { q: 'zzz' }).length === 0);
 ok('modalities registry covers the five exercise types', ['abg', 'ecg', 'cbc', 'electrolytes', 'urinalysis'].every((m) => MODALITIES[m] && MODALITIES[m].name));
+
+
+
+// ---------- 8. OSCE matching and scoring ----------
+const station = {
+  type: 'history_taking',
+  rubric: { passPercent: 70, globalRating: [1, 2, 3, 4].map((n) => ({ score: n, label: 'L' + n, descriptor: 'D' + n })) },
+  patientFacts: [
+    { id: 'p1', topic: 'thirst', triggers: ['very thirsty', 'water intake'], fact: 'Three days.' },
+    { id: 'p2', topic: 'urination', triggers: ['passing urine'], fact: 'Often.' }
+  ],
+  requiredTasks: [{ id: 't1', text: 'Intro', weight: 1 }, { id: 't2', text: 'Close', weight: 2 }],
+  criticalErrors: [{ id: 'e1', text: 'Bad', penalty: 2 }],
+  checklist: [
+    { id: 'c1', domain: 'comm', item: 'Intro', weight: 1, critical: false, auto: 'manual' },
+    { id: 'c2', domain: 'history', item: 'Thirst', weight: 2, critical: true, auto: 'fact', factIds: ['p1'] },
+    { id: 'c3', domain: 'history', item: 'Urine', weight: 2, critical: true, auto: 'fact', factIds: ['p2'] },
+    { id: 'c4', domain: 'organisation', item: 'Summary', weight: 1, critical: false, auto: 'manual' }
+  ]
+};
+ok('normalize strips punctuation and case', normalize("Hello, Doctor! How's it?") === 'hello doctor how s it');
+ok('trigger phrase match wins', matchFact(station, 'Have you been very thirsty?').fact.id === 'p1' && matchFact(station, 'Any water intake?').via === 'trigger');
+ok('topic word matches when no trigger appears', matchFact(station, 'Can you tell me about urination?').fact.id === 'p2' && matchFact(station, 'urination').via === 'topic');
+ok('unrelated question returns null and a gentle fallback', matchFact(station, 'What is your favourite colour?') === null && /don't understand/.test(patientFallbackText(station)));
+ok('suggested question contains the topic and matches its own fact', suggestedQuestion(station, station.patientFacts[1]) === 'Can you tell me about urination?' && matchFact(station, suggestedQuestion(station, station.patientFacts[1])).fact.id === 'p2');
+const full = scoreStation(station, { askedFacts: ['p1', 'p2'], manual: ['c1', 'c4'], tasks: ['t1', 't2'] });
+ok('full completion scores 100 and passes', full.percent === 100 && full.passed && full.earned === full.total && full.total === 9);
+const none = scoreStation(station, {});
+ok('empty attempt scores 0, fails and lists missed critical steps', none.percent === 0 && !none.passed && none.missedCritical.length === 2);
+const partial = scoreStation(station, { askedFacts: ['p1'], manual: ['c1'], tasks: ['t1'] });
+ok('partial attempt gives the weighted percentage and domain breakdown', partial.earned === 4 && partial.total === 9 && partial.rawPercent === 44 && partial.percent === 44 && partial.domains.comm.earned === 1 && partial.domains.history.earned === 2);
+const withErr = scoreStation(station, { askedFacts: ['p1', 'p2'], manual: ['c1', 'c4'], tasks: ['t1', 't2'], criticalErrors: ['e1'] });
+ok('a critical error subtracts its penalty and fails the station', withErr.percent === 90 && !withErr.passed && withErr.criticalErrors.length === 1);
+ok('rating band maps percentage to the four rubric levels', ratingBand(station, 92).score === 4 && ratingBand(station, 70).score === 3 && ratingBand(station, 55).score === 2 && ratingBand(station, 20).score === 1);
+const twoStations = [{ id: 'a', type: 'history_taking', title: 'Chest pain', tags: ['cardio'], instructions: '', patientContext: '' }, { id: 'b', type: 'examination', title: 'Resp exam', tags: [], instructions: '', patientContext: '' }];
+ok('station filter by type and text', filterStations(twoStations, { type: 'history_taking' }).length === 1 && filterStations(twoStations, { q: 'chest' }).length === 1 && filterStations(twoStations, { q: 'zzz' }).length === 0);
+ok('station type registry covers the three types', Object.keys(STATION_TYPES).length === 3);
 
 console.log(`ALL CORE CHECKS PASSED (${passed} checks)`);

@@ -1,17 +1,18 @@
 // MedMove service worker: shell + assets cached for offline study.
-const CACHE = 'medmove-v7';
+const CACHE = 'medmove-v8';
 const ASSETS = [
   './', './index.html', './css/styles.css', './icon.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',
   './js/app.js', './js/utils.js', './js/ai.js',
   './js/core/concepts.js', './js/core/store.js', './js/core/srs.js', './js/core/mastery.js',
-  './js/core/recommend.js', './js/core/lab.js', './js/core/lounge.js', './js/core/diagnostics.js',
+  './js/core/recommend.js', './js/core/lab.js', './js/core/lounge.js', './js/core/diagnostics.js', './js/core/osce.js',
   './js/data/cases.js', './js/data/viva.js', './js/data/labs.js', './js/data/lounge-map.js',
   './js/sim/dka.js', './js/sim/ana.js', './js/sim/heart.js', './js/sim/respiratory.js', './js/sim/renal.js',
   './js/ui/body.js', './js/ui/pwa.js',
   './js/views/home.js', './js/views/intro.js', './js/views/room.js', './js/views/score.js',
   './js/views/learn.js', './js/views/heart.js', './js/views/progress.js',
-  './js/views/labs.js', './js/views/labShell.js', './js/views/lounge.js', './js/views/lesson.js', './js/views/diagnostics.js',
+  './js/views/labs.js', './js/views/labShell.js', './js/views/lounge.js', './js/views/lesson.js', './js/views/diagnostics.js', './js/views/osce.js',
+  './content/osce/history.json', './content/osce/examination.json', './content/osce/communication.json',
   './content/manifest.json', './content/diagnostics/abg.json', './content/diagnostics/ecg.json', './content/diagnostics/cbc.json', './content/diagnostics/electrolytes.json', './content/diagnostics/urinalysis.json',
   './content/lounge/manifest.json',
   './content/lounge/lessons/resp-alveolar-ventilation.json', './content/lounge/lessons/resp-gas-exchange.json',
