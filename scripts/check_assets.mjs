@@ -20,7 +20,7 @@ for (const a of assets) {
   if (!existsSync(join(ROOT, a.replace(/^\.\//, '')))) problems.push(`asset listed in sw.js is missing: ${a}`);
 }
 
-// 2. Every module reachable from js/app.js by static import is in ASSETS.
+// 2. Every module reachable from js/app.js by static or dynamic import is in ASSETS.
 const seen = new Set();
 const queue = ['js/app.js'];
 while (queue.length) {
@@ -30,6 +30,13 @@ while (queue.length) {
   if (!assetSet.has(rel)) problems.push(`module loaded by the app but not cached offline: ${rel}`);
   const src = readFileSync(join(ROOT, rel), 'utf8');
   for (const m of src.matchAll(/(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]/g)) {
+    const spec = m[1];
+    if (!spec.startsWith('.')) continue;
+    const target = relative(ROOT, resolve(dirname(join(ROOT, rel)), spec)).split('\\').join('/');
+    queue.push(target);
+  }
+  // Dynamic imports: import('./views/exams.js')
+  for (const m of src.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g)) {
     const spec = m[1];
     if (!spec.startsWith('.')) continue;
     const target = relative(ROOT, resolve(dirname(join(ROOT, rel)), spec)).split('\\').join('/');

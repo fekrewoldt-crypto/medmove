@@ -58,6 +58,7 @@ The AI runs server-side through a small Node proxy (`lib/ai-core.js`) on NVIDIA 
 
 - Most medical education apps are question banks. MedMove is a stateful patient simulation: every action changes a physiology model, and the score is computed from the whole path, including order and timing (fluids before insulin, potassium before insulin, adrenaline before antihistamines, IM rather than IV adrenaline).
 - Mistakes are the lesson. A consequence card shows the harm, the mechanism, and the before and after numbers, then lets the student rewind and try again or live with the result.
+- It is accessible and resilient: keyboard focus follows every re-render, one h1 per view, complete tab and filter ARIA, skip link, 44 px touch targets, reduced-motion support, verified layouts from 320 px up, retry buttons on failed loads, and a service worker that revalidates content and falls back only for page navigations.
 - The same concept graph connects every feature: a missed exam question becomes a review card and a weak-concept recommendation, a lab experiment counts as evidence of practice, and a lesson completion moves a concept forward.
 - The planner is transparent. Every recommendation shows the reason and the arithmetic; mastery levels list the evidence behind them; thresholds and weights are documented as tunable defaults, not hidden scores.
 - Numbers are not faked. Planned labs are labelled as in development, every content item is marked draft with cited sources and no reviewer, and every generated claim about the student's performance cites the events behind it.
@@ -72,10 +73,10 @@ The AI runs server-side through a small Node proxy (`lib/ai-core.js`) on NVIDIA 
 - Two deterministic physiology engines with tested outcomes. DKA resolves only when ketones, glucose, potassium, hydration, and complications are all in range. Anaphylaxis resolves after two stable steps. Wrong sequences produce real complications: hypoglycaemia, hypokalaemia, cerebral oedema, arrhythmia, cardiac arrest. An undiluted 1 mg IV adrenaline push caps the anaphylaxis score at 49 and changes the outcome text.
 - Content ships as validated JSON packages under `content/` (40 questions, 15 diagnostic exercises, 6 OSCE stations, 7 lessons, 26 diagrams, glossary, pathway). Every item carries references and draft review status; `scripts/content_check.mjs` and `scripts/lounge_check.mjs` check structure and metadata.
 - Automated tests, all passing on December 27, 2026:
-  - `TMPDIR=/tmp python3 scripts/ui_test.py`: 272-275 check Playwright suite (about 110 s, AI aborted on purpose) in 13 blocks: full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, 390 and 360 px layout metrics, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library.
+  - `TMPDIR=/tmp python3 scripts/ui_test.py`: 368-check Playwright suite (about 160 s, AI aborted on purpose) in 17 blocks: full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, 390 and 360 px layout metrics, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline, including an offline cold start to a deep link), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner, Case Library, bug sweep regressions, keyboard focus and ARIA, touch targets and reduced motion, and first-load weight with lazy routes.
   - `scripts/heart_check.mjs`: no Heart Lab challenge is pre-solved or solved by one action; 16 slider-extreme states stay physiologically plausible.
   - `scripts/ai_core_test.mjs`: gateway validation, language rules, prompt grounding, viva grading and output normalisation, retry after an upstream error, and timeout budget.
-  - `scripts/core_test.mjs`: 126 checks on the concept graph, v2 store and migration, SRS, mastery, recommender, lab helpers, diagnostic grading, OSCE matching and scoring, assessment grading, planner cards and case library.
+  - `scripts/core_test.mjs`: 141 checks on the concept graph, v2 store and migration, SRS, mastery, recommender, lab helpers, diagnostic grading, OSCE matching and scoring, assessment grading, planner cards, case library and the bug-sweep regressions.
   - `scripts/labs_check.mjs`: 185 checks on Respiratory and Renal lab physics, guided checks, challenges and mastery answers.
   - `scripts/lounge_check.mjs`: 128 checks on lesson structure, checks, glossary and pathway.
   - `scripts/content_check.mjs`: 40 questions, 15 diagnostics, 6 OSCE stations validated with sources and review metadata.
@@ -86,7 +87,7 @@ The AI runs server-side through a small Node proxy (`lib/ai-core.js`) on NVIDIA 
 
 - Who it is for: Ethiopian medical and health-science students who study from notes on a phone with limited data.
 - What it gives them: unlimited safe repetitions of emergency scenarios, physiology labs they can change, sourced lessons, diagnostic and OSCE practice, exam practice, and a personal study plan, offline, with immediate scored feedback and an explanation of the mechanism behind each change.
-- What it costs them: free, no account, no app store, no data bundle. After the first load, every feature except live AI runs on the device.
+- What it costs them: free, no account, no app store, no data bundle. The first visit loads about 190 KB of code and styles (roughly 51 KB compressed); every other view loads on demand and is cached for offline use. After that, every feature except live AI runs on the device.
 - How it scales: the room, scoring, body view, lab contract, learning core and AI gateway are shared. A new lab or case needs content and a physiology model, not new infrastructure. Next cases: severe malaria, meningitis, postpartum haemorrhage.
 - Evidence: the app has not been tested with students yet. The next step after submission is a 10-minute session with five students and one clinical teacher, and one change from their feedback.
 
@@ -110,6 +111,8 @@ The AI runs server-side through a small Node proxy (`lib/ai-core.js`) on NVIDIA 
 5. Assessment Centre: start a 10-question practice paper, answer one wrong on purpose and show the per-option explanation and confidence rating. Finish and show the report with topics to revisit.
 6. Study Planner: open it from the report. Show the recommendation with its reason and "Why this ranks here", the review queue containing the missed question, run one review card, then show mastery by concept with the level filters.
 7. Optional: Lab Library (Respiratory Lab shunt experiment), Learning Lounge lesson, Diagnostic Studio ABG exercise, OSCE station, Case Library sources panel. Go offline and reload to show the platform still runs with scripted replies.
+
+Submission note: the app was audited by three independent review passes (core logic, live browser edge cases, accessibility/PWA/performance/copy), 24 verified defects were fixed with regression tests, and three polish rounds followed: clarity and keyboard focus, focus visibility and touch targets, then lazy-loaded routes and service worker caching. Full details in `docs/TESTING.md`.
 
 ## Status
 

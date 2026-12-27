@@ -52,7 +52,7 @@ Around the two patient cases sits a learning platform that shares one concept gr
 ### Language and access
 - The top-bar switch sets the language for AI answers: patient role-play, tutor, debrief, viva, and Heart Lab explainer reply in English or Amharic. The patient also answers in Amharic when the student writes in Amharic.
 - The interface is in English, with Amharic captions for every step in the inside-the-body walkthrough.
-- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, case library. AI outages show replies labelled "scripted".
+- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). The first visit loads only the shell and the home page (about 190 KB of code and styles, roughly 51 KB compressed); every other view and simulation loads on demand and is cached for offline use. Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, case library. AI outages show replies labelled "scripted".
 - Phone-first layout: verified at 390 px and 360 px with no horizontal scroll on every major screen, a sticky vitals strip in the room, and controls below the numbers in Heart Lab.
 - Keyboard and screen-reader basics: focus outlines, focus-trapped dialogs, Escape to close, live regions for chat and toasts.
 
@@ -122,7 +122,7 @@ TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real A
 - `scripts/check_assets.mjs`: every module imported by the app is in the service worker cache list.
 - `scripts/lounge_check.mjs`: lesson structure, checks, glossary and pathway.
 
-`scripts/ui_test.py` runs 13 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library. Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
+`scripts/ui_test.py` runs 17 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library, plus regression blocks for the bug sweep, keyboard focus and ARIA, touch targets and reduced motion, and first-load weight with lazy routes and offline cold start. Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
 
 Set `MEDMOVE_URL` to run the same suite against a deployed URL.
 
@@ -147,7 +147,7 @@ On any other static host, the simulations still work. Only the AI endpoint needs
 ```
 index.html                App shell
 manifest.webmanifest      PWA manifest
-sw.js                     Service worker and offline cache (medmove-v11)
+sw.js                     Service worker and offline cache (medmove-v15)
 css/styles.css            All styles
 js/app.js                 Hash router and page shell
 js/utils.js               Storage, escaping, toasts, focus trap, icons

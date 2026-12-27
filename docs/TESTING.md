@@ -31,13 +31,13 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 |---|---|---|
 | `scripts/heart_check.mjs` | pass | No Heart Lab challenge is pre-solved or solved by one action; 16 slider-extreme states stay physiologically plausible. |
 | `scripts/ai_core_test.mjs` | pass | AI gateway validation, language rules, prompt grounding, viva grading and output normalisation, retry after an upstream error, timeout budget, tutor next-step leak guard. |
-| `scripts/core_test.mjs` | 126 | Concept graph integrity (26 concepts, typed resources, planned resources never linked); v2 store normalisation, event clamping, v1 migration and idempotence; SRS intervals, ease floor, due queue; mastery levels and weakness; recommender weights, reasons, priority arithmetic, review recommendations; lab contract helpers; diagnostic grading and data rows; OSCE trigger matching, scoring, penalties and rating bands; assessment shuffling, grading for all four types, summaries, and self-grading of the real 40-question bank; review cards, scheduling and due labels; case library metadata, filters and sources. |
+| `scripts/core_test.mjs` | 141 | Concept graph integrity (26 concepts, typed resources, planned resources never linked); v2 store normalisation, event clamping, v1 migration and idempotence; SRS intervals, ease floor, due queue; mastery levels and weakness; recommender weights, reasons, priority arithmetic, review recommendations; lab contract helpers; diagnostic grading and data rows; OSCE trigger matching, scoring, penalties and rating bands; assessment shuffling, grading for all four types, summaries, and self-grading of the real 40-question bank; review cards, scheduling and due labels; case library metadata, filters and sources; bug-sweep regressions (SRS hard intervals, lab option shuffle, answer-only mastery stats, legacy import, malformed sessions, microscopy rows). |
 | `scripts/labs_check.mjs` | 185 | Respiratory and Renal lab physics against hand-computed values, guided experiment checks and predicted answers, challenge solutions and windows, mastery answer keys. |
 | `scripts/content_check.mjs` | 40 questions, 15 diagnostics, 6 OSCE stations | Package schema, ids, answer keys, option explanations, refs (org, title, year, link) and draft review metadata. One warning (see section 6). |
 | `scripts/lounge_check.mjs` | 128 | Lesson structure, section ids, knowledge checks and distractor explanations, glossary, pathway steps, diagram index against files on disk, references. |
 | `scripts/check_assets.mjs` | 103 cached entries, 42 app modules | Every module reachable from `js/app.js` through static imports is listed in `sw.js`, and every listed asset exists. Fails if a new module is missing from the cache list. |
 
-## 4. Browser suite (13 blocks)
+## 4. Browser suite (17 blocks)
 
 | Block | Checks | What it covers |
 |---|---|---|
@@ -54,14 +54,18 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 | 11. Assessment Centre | 48-50 | Hub stats and question-type counts, mode and pool limits, practice flow for every question type with hint, confidence logging, feedback and explanations, report with score, by-system rows, review items; session and events saved; timed exam countdown, no feedback controls, submit confirmation, flagging, navigation, state restore, report; 390 px layout on hub, practice and timed runner. |
 | 12. Study Planner | 38 | Empty states, creating review cards by missing 10 exam questions, recommendations with reasons and priority arithmetic, ranking order, queue rows, mastery levels and evidence, level and system filters, full review session (reveal, four ratings, reschedule, logged events), next-due labels, planner refresh, Progress link, 390 px layout. |
 | 13. Case Library | 17 | Both live cases with metadata, objectives, skills, concepts, draft labels, system filter, search, empty state, sources panel, opening the intro and entering the room from the library, 390 px layout with sources open. |
+| 14. Bug sweep regressions | 41 | Hidden Install button until installable; header fits 390/360/320 px with a visible brand; active nav and aria-current; draft labels on Heart, Labs, timed exams and report; room send button name; slow view load cannot overwrite the current route; Try again reloads exams, diagnostics and OSCE after failed content loads; a failed OSCE station is not counted as an answer; Clear saved progress removes v2; malformed saved sessions are ignored; double-click on End practice stays on the hub; lounge filters match their tabs; lesson completion records the real result; 320-390 px overflow checks on five routes. |
+| 15. Polish round 1 | 34 | Skip link and per-route titles; route focus moves to the page heading; heading hierarchy on home, hubs, exam runner/report; complete Lounge and Lab tab ARIA with arrow keys; aria-pressed on every chip group; labelled search landmarks; one name per surface; focus following options, Check, Next, timed navigation, flag, diagnostics, lesson checks, planner filters and review reveal/rating/summary. |
+| 16. Polish round 2 | 9 | 390 px touch targets for timed question buttons, language select, planner select and summary rows, case summary and links, lesson TOC, lab sliders; immediate 2 px focus rings on exam and diagnostic options; lab guided scroll uses smooth motion only when the user has not asked for reduced motion. |
+| 17. Polish round 3 | 11 | First load is 14 resources or fewer and 260 KB or less of code and styles; room, exams and lab engines are not downloaded on first load and load on demand; lazy lesson, plan and case routes render; manifest has id, lang, dir and categories; head has colour-scheme and link preview metadata; an offline cold start to a deep link boots from the cached shell, shows the offline pill and runs an assessment. |
 
 ## 5. Latest results
 
 | Run | Result |
 |---|---|
-| `npm run test:unit` | All suites pass. Core 126 checks, labs 185, lounge 128, heart, AI core, content OK (40 questions, 15 diagnostics, 6 OSCE; 1 warning), assets OK (103 entries, 42 modules). |
-| `TMPDIR=/tmp python3 scripts/ui_test.py` | 272/272 checks passed in 116 s. Console errors: none. Exit code 0. The total varies between 272 and 275 because two practice-paper checks only run when the randomly drawn paper happens to put an option-based question in that slot. |
-| `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai` | 274/274 checks passed in 155 s against the real AI proxy on the local server. Console errors: none. Exit code 0. |
+| `npm run test:unit` | All suites pass. Core 141 checks, labs 185, lounge 128, heart, AI core, content OK (40 questions, 15 diagnostics, 6 OSCE; 1 warning), assets OK (103 entries, 42 modules). |
+| `TMPDIR=/tmp python3 scripts/ui_test.py` | 370/370 checks passed in 158 s. Console errors: none. Exit code 0. The total varies slightly (368 to 371) because a few practice-paper checks only run when the randomly drawn paper happens to put an option-based question in that slot. |
+| `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai` | 370/370 checks passed in 215 s against the real AI proxy on the local server. Console errors: none. Exit code 0. |
 
 ## 6. Known warnings and gaps
 
@@ -74,16 +78,41 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 
 ## 7. Live AI run
 
-The server reads `NVIDIA_API_KEY` from its environment (or `~/.hermes/.env`); the key is never present in the repository, the client bundle, or this report. The `--live-ai` run repeats the same 13 blocks with the real proxy enabled; its result is recorded here after the final pre-submission run:
+The server reads `NVIDIA_API_KEY` from its environment (or `~/.hermes/.env`); the key is never present in the repository, the client bundle, or this report. The `--live-ai` run repeats the same 17 blocks with the real proxy enabled; its result is recorded here after the final pre-submission run:
 
-- Result: 274/274 checks passed in 154.6 s against the real NVIDIA NIM proxy (local server, key read from the server environment only). Console errors: none. The AI modes (patient role-play, tutor, debrief, viva, Heart Lab explainer) answered within the timeout budget, and guarded or failed calls fell back to labelled scripted replies.
+- Result (after the bug sweep and three polish rounds): 370/370 checks passed in 215 s against the real NVIDIA NIM proxy (local server, key read from the server environment only). Console errors: none. Exit code 0. The AI modes (patient role-play, tutor, debrief, viva, Heart Lab explainer) answered within the timeout budget, and guarded or failed calls fell back to labelled scripted replies. The suite ignores `net::ERR_FAILED` only where the test itself aborts a request on purpose (the /api/ai abort in no-AI mode, the offline block, the deliberately failed content loads in the sweep block, and a client-side /api/ai timeout abort in live mode) and logs the URL of anything else.
 
 ## 8. Final regression log
 
 Recorded on 27 December 2026 immediately before the deploy handoff:
 
 - Unit suites: all pass (see section 5).
-- No-AI Playwright suite: 272/272, zero console errors.
+- No-AI Playwright suite: 370/370, zero console errors.
+- Live-AI Playwright suite: 370/370, zero console errors.
 - Working tree committed; `git status` clean apart from ignored archives (`*.zip`).
 
 Commands for a fresh machine are in section 2 and in `README.md`.
+
+
+## 9. Audit, bug sweep and polish rounds (27 December 2026)
+
+After Phase 9, three independent read-only audits were run against the codebase and the live app, guided by the installed skills (bug-hunter, code-review-excellence, accessibility audit, screen-reader testing, progressive-web-app, frontend-design, design-taste-frontend, performance-profiling, testing-qa, verification-before-completion):
+
+1. Core logic audit: routing, state, escaping, grading, SRS, store, service worker.
+2. Live Playwright edge-case hunt: content fetch failures, reloads mid-session, double clicks, injection in search inputs, keyboard-only flows, corrupt localStorage, narrow widths, offline deep links.
+3. Cross-cutting audit: WCAG quick scan and contrast math, focus management, touch targets, PWA manifest and offline, first-load weight, copy consistency.
+
+Every reported finding was reproduced independently before fixing. Commit `0c5d755` fixed 24 verified defects and added regression block 14 (41 checks) plus 15 new unit checks. Three polish rounds followed, each committed separately with the full suites green:
+
+- `4e0d2a7` Round 1: clarity, keyboard focus, headings, ARIA (block 15, 34 checks).
+- `bd7ff34` Round 2: focus visibility, touch targets, reduced motion (block 16, 9 checks).
+- Round 3: lazy-loaded routes, first-load weight cut from 45 requests / 611 KB to 10 resources / 189 KB, service worker navigation-first with stale-while-revalidate content, per-asset install tolerance, manifest and meta completion (block 17, 11 checks).
+
+Final state after the rounds: unit suites all pass (core 141, labs 185, lounge 128, heart, AI core, content OK, assets OK); no-AI Playwright 370/370 in 158 s with zero console errors; live-AI Playwright 370/370 with zero console errors (section 7).
+
+### Verification log (final, 27 December 2026)
+
+- `npm run test:unit`: heart, AI core, core (141), labs (185), content (40/15/6, 1 expected warning), lounge (128), assets (103 entries, 42 modules). All green.
+- `TMPDIR=/tmp python3 scripts/ui_test.py`: 370/370, zero console errors, exit 0.
+- `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai`: 370/370, zero console errors, exit 0.
+- `git status`: clean apart from ignored archives.

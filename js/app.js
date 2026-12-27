@@ -1,22 +1,7 @@
+// Only the shell and the home page load on first paint. Every other view (and its simulation modules)
+// is imported on demand, which keeps the first visit small; the service worker still caches everything
+// so all routes work offline after the first load.
 import { renderHome } from './views/home.js';
-import { renderIntro } from './views/intro.js';
-import { renderRoom } from './views/room.js';
-import { renderScore } from './views/score.js';
-import { renderLearn } from './views/learn.js';
-import { renderHeart } from './views/heart.js';
-import { renderProgress } from './views/progress.js';
-import { renderLabs } from './views/labs.js';
-import { renderLabShell } from './views/labShell.js';
-import { renderLounge } from './views/lounge.js';
-import { renderLesson } from './views/lesson.js';
-import { renderDiagnostics } from './views/diagnostics.js';
-import { renderOsce } from './views/osce.js';
-import { renderExams } from './views/exams.js';
-import { renderPlan } from './views/plan.js';
-import { renderCases } from './views/cases.js';
-import * as RespLab from './sim/respiratory.js';
-import * as RenalLab from './sim/renal.js';
-import { getLabMeta } from './data/labs.js';
 import { initPWA } from './ui/pwa.js';
 import { getData, setData, esc, clearToasts } from './utils.js';
 import { migrate } from './core/store.js';
@@ -71,13 +56,26 @@ function setActiveNav(name) {
   });
 }
 
-const LAB_MODELS = { resp: RespLab.LAB, renal: RenalLab.LAB };
+const SIM_MODULES = {
+  resp: () => import('./sim/respiratory.js'),
+  renal: () => import('./sim/renal.js')
+};
 
-function renderLab(view, id) {
-  if (id === 'heart') return renderHeart(view);
+async function renderLab(view, id) {
+  const myHash = location.hash;
+  if (id === 'heart') {
+    const m = await import('./views/heart.js');
+    if (location.hash !== myHash) return;
+    return m.renderHeart(view);
+  }
+  const { getLabMeta } = await import('./data/labs.js');
+  if (location.hash !== myHash) return;
   const meta = getLabMeta(id);
-  const model = LAB_MODELS[id];
-  if (meta && meta.status === 'available' && model) return renderLabShell(view, model);
+  if (meta && meta.status === 'available' && SIM_MODULES[id]) {
+    const [sim, shell] = await Promise.all([SIM_MODULES[id](), import('./views/labShell.js')]);
+    if (location.hash !== myHash) return;
+    return shell.renderLabShell(view, sim.LAB);
+  }
   if (meta) {
     view.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>${esc(meta.title)} is not built yet</h2><p class="muted" style="margin:8px 0 14px">This lab is planned. It will appear in the Lab Library when it works, not as an empty page before that.</p><a class="btn btn-primary" href="#/labs">Open Lab Library</a></div>`;
     return;
@@ -98,21 +96,25 @@ function pageTitle(first, sub) {
 }
 let hadRoute = false;
 
+// Each route lazily imports its view module, then calls the matching render function.
 const ROUTES = {
-  case: (view, id) => renderIntro(view, id),
-  room: (view, id) => renderRoom(view, id),
-  score: (view, id) => renderScore(view, id),
-  learn: (view, id) => renderLearn(view, id),
-  heart: (view) => renderHeart(view),
-  labs: (view) => renderLabs(view),
-  lab: (view, id) => renderLab(view, id),
-  lounge: (view, sub, parts) => (sub === 'lesson' && parts[2] ? renderLesson(view, parts[2]) : renderLounge(view)),
-  diagnostics: (view, id) => renderDiagnostics(view, id),
-  osce: (view, id) => renderOsce(view, id),
-  exams: (view) => renderExams(view),
-  plan: (view, sub) => renderPlan(view, sub),
-  cases: (view) => renderCases(view),
-  progress: (view) => renderProgress(view)
+  case: { load: () => import('./views/intro.js'), run: (m, view, id) => m.renderIntro(view, id) },
+  room: { load: () => import('./views/room.js'), run: (m, view, id) => m.renderRoom(view, id) },
+  score: { load: () => import('./views/score.js'), run: (m, view, id) => m.renderScore(view, id) },
+  learn: { load: () => import('./views/learn.js'), run: (m, view, id) => m.renderLearn(view, id) },
+  heart: { load: () => import('./views/heart.js'), run: (m, view) => m.renderHeart(view) },
+  labs: { load: () => import('./views/labs.js'), run: (m, view) => m.renderLabs(view) },
+  lab: { load: null, run: (m, view, id) => renderLab(view, id) },
+  lounge: {
+    load: (parts) => (parts[1] === 'lesson' && parts[2] ? import('./views/lesson.js') : import('./views/lounge.js')),
+    run: (m, view, id, parts) => (parts[1] === 'lesson' && parts[2] ? m.renderLesson(view, parts[2]) : m.renderLounge(view))
+  },
+  diagnostics: { load: () => import('./views/diagnostics.js'), run: (m, view, id) => m.renderDiagnostics(view, id) },
+  osce: { load: () => import('./views/osce.js'), run: (m, view, id) => m.renderOsce(view, id) },
+  exams: { load: () => import('./views/exams.js'), run: (m, view) => m.renderExams(view) },
+  plan: { load: () => import('./views/plan.js'), run: (m, view, sub) => m.renderPlan(view, sub) },
+  cases: { load: () => import('./views/cases.js'), run: (m, view) => m.renderCases(view) },
+  progress: { load: () => import('./views/progress.js'), run: (m, view) => m.renderProgress(view) }
 };
 
 function route() {
@@ -129,8 +131,8 @@ function route() {
   window.scrollTo(0, 0);
   let nav = null;
   const first = parts[0] || '';
-  const handler = first ? ROUTES[first] : null;
-  if (!handler) nav = 'home';
+  const entry = first ? ROUTES[first] : null;
+  if (!entry) nav = 'home';
   document.title = pageTitle(first, parts[1]);
 
   const showError = (err) => {
@@ -138,7 +140,19 @@ function route() {
   };
 
   try {
-    const result = handler ? handler(view, parts[1], parts) : renderHome(view);
+    let result;
+    if (!entry) {
+      result = renderHome(view);
+    } else if (entry.load) {
+      view.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading...</p></div>';
+      result = entry.load(parts).then((mod) => {
+        if (location.hash !== hashAtRoute) return;
+        view.innerHTML = '';
+        return entry.run(mod, view, parts[1], parts);
+      });
+    } else {
+      result = entry.run(null, view, parts[1], parts);
+    }
     // Async views: surface unexpected failures, ignore results that arrive after the route changed,
     // and move focus to the rendered heading once the content is actually in place.
     if (result && typeof result.catch === 'function') {

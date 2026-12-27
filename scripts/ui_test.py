@@ -30,18 +30,31 @@ def shot(page, name):
     page.screenshot(path=f"{OUT}/{name}.png")
 
 
-def watch(page, tag="desktop", allow_offline=False):
+def watch(page, tag="desktop", allow_offline=False, allow_abort=False):
     # In no-AI mode the suite aborts /api/ai on purpose and goes offline on purpose; the browser
     # logs those deliberate failures as console errors. The offline block disconnects the network
-    # on purpose in live-AI mode too. Anything else is a real error.
+    # on purpose in live-AI mode too, and the sweep block aborts content routes on purpose to test
+    # the error states. Anything else is a real error.
     ignore = []
     if allow_offline or not LIVE:
         ignore.append("net::ERR_INTERNET_DISCONNECTED")
-    if not LIVE:
+    if not LIVE or allow_abort:
         ignore.append("net::ERR_FAILED")
     def on_console(m):
-        if m.type == "error" and not any(x in m.text for x in ignore):
-            CONSOLE.append(f"{tag} console: {m.text}")
+        if m.type != "error":
+            return
+        loc = ""
+        try:
+            loc = (m.location or {}).get("url", "") if m.location else ""
+        except Exception:
+            loc = ""
+        if any(x in m.text for x in ignore):
+            return
+        # In live-AI mode the client aborts its own /api/ai call after the 26 s timeout and falls back to a
+        # labelled scripted reply. The browser logs that deliberate abort as ERR_FAILED; it is not an app error.
+        if LIVE and "net::ERR_FAILED" in m.text and loc.endswith("/api/ai"):
+            return
+        CONSOLE.append(f"{tag} console: {m.text}" + (f" [{loc}]" if loc else ""))
     page.on("console", on_console)
     page.on("pageerror", lambda e: CONSOLE.append(f"{tag} pageerror: {e}"))
 
@@ -1316,7 +1329,7 @@ def block_sweep(browser):
     # ---- Try again on failed content loads actually retries
     ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
     page = ctx.new_page()
-    watch(page)
+    watch(page, "sweep-retry", allow_abort=True)
     no_ai(page)
     for route, sel, want in [("/#/exams", ".ex-config", None), ("/#/diagnostics", ".dx-card", 15), ("/#/osce", ".dx-card", 6)]:
         page.route("**/content/manifest.json", lambda r: r.abort())
@@ -1703,6 +1716,74 @@ def block_polish2(browser):
         ctx.close()
 
 
+def block_polish3(browser):
+    print("\n== 17. Polish round 3: first-load weight, lazy routes, PWA ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/", wait_until="networkidle")
+    page.wait_for_selector(".hero-title")
+    page.wait_for_timeout(250)
+    res = page.evaluate("performance.getEntriesByType('resource').map(e => [e.name, e.encodedBodySize])")
+    total = sum(x[1] for x in res)
+    names = [x[0] for x in res]
+    check("first load stays under 14 resources and 260 KB of code and styles", len(res) <= 14 and total <= 260000, f"{len(res)} resources, {total} bytes")
+    check("first load does not download the room, exams or lab engines", not any("views/room.js" in n for n in names) and not any("views/exams.js" in n for n in names) and not any("sim/respiratory.js" in n for n in names))
+    page.evaluate("location.hash = '#/room/dka'")
+    page.wait_for_selector(".vitals-grid .vital", timeout=8000)
+    names = page.evaluate("performance.getEntriesByType('resource').map(e => e.name)")
+    check("opening the room loads its view on demand", any("views/room.js" in n for n in names) and page.locator(".vitals-grid .vital").count() >= 1)
+    page.evaluate("location.hash = '#/lab/resp'")
+    page.wait_for_selector("#labMetrics", timeout=8000)
+    names = page.evaluate("performance.getEntriesByType('resource').map(e => e.name)")
+    check("opening a lab loads its simulation module on demand", any("sim/respiratory.js" in n for n in names) and any("views/labShell.js" in n for n in names))
+    page.evaluate("location.hash = '#/exams'")
+    page.wait_for_selector(".ex-config", timeout=8000)
+    page.evaluate("location.hash = '#/lounge'")
+    page.wait_for_selector(".lo-card", timeout=8000)
+    page.evaluate("location.hash = '#/lounge/lesson/resp-alveolar-ventilation'")
+    page.wait_for_selector(".lesson-article h1", timeout=8000)
+    check("lazy routes including the lesson view render after navigation", page.locator(".lesson-article h1").count() == 1)
+    page.evaluate("location.hash = '#/plan'")
+    page.wait_for_selector(".pl-mrow", timeout=8000)
+    page.evaluate("location.hash = '#/cases'")
+    page.wait_for_selector(".cs-card", timeout=8000)
+    check("lazy plan and case routes render after navigation", page.locator(".cs-card").count() == 2)
+    ctx.close()
+
+    # ---- manifest and page metadata
+    here = os.path.dirname(os.path.abspath(__file__))
+    manifest = json.loads(open(os.path.join(here, "..", "manifest.webmanifest"), encoding="utf-8").read())
+    check("manifest carries id, language, direction and categories", manifest.get("id") == "./" and manifest.get("lang") == "en" and manifest.get("dir") == "ltr" and "education" in manifest.get("categories", []) and len(manifest.get("icons", [])) == 4)
+    html = open(os.path.join(here, "..", "index.html"), encoding="utf-8").read()
+    check("page head declares a dark colour scheme and link preview metadata", 'name="color-scheme" content="dark"' in html and 'property="og:title"' in html and 'rel="manifest"' in html)
+
+    # ---- service worker: full offline navigation to a deep route falls back to the cached shell
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page, "polish3-sw", allow_offline=True)
+    no_ai(page)
+    page.goto(BASE, wait_until="networkidle")
+    page.wait_for_selector(".hero-title")
+    page.evaluate("navigator.serviceWorker.ready")
+    try:
+        page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=8000)
+    except Exception:
+        page.reload(wait_until="networkidle")
+        page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=8000)
+    ctx.set_offline(True)
+    page.goto(BASE + "/#/exams", wait_until="domcontentloaded")
+    page.wait_for_selector(".ex-config", timeout=12000)
+    check("offline full navigation to a deep route boots the app from the cached shell", page.locator(".ex-config").count() == 1 and page.locator("#installBtn").is_hidden())
+    check("offline pill appears after an offline page load", page.locator("#offlinePill").is_visible())
+    page.click("#exStart")
+    page.wait_for_selector(".ex-q[data-qid]", timeout=8000)
+    check("an assessment runs after the offline cold start", page.locator("#exCheck, #exAnswer .quiz-opt, #exNum, #exText").count() >= 1)
+    ctx.set_offline(False)
+    ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -1768,6 +1849,10 @@ def main():
             block_polish2(browser)
         except Exception as e:
             check("block 16 polish2 completed", False, repr(e))
+        try:
+            block_polish3(browser)
+        except Exception as e:
+            check("block 17 polish3 completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

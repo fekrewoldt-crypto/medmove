@@ -1,7 +1,11 @@
 {
+  "id": "./",
   "name": "MedMove — Interactive Medical Cases",
   "short_name": "MedMove",
-  "description": "Virtual patients, animated body simulations, and an AI tutor for medical students.",
+  "description": "Virtual patients, physiology labs, diagnostic and OSCE practice, assessments and a study planner for medical students. Works offline.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education", "medical"],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

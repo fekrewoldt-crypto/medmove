@@ -1,5 +1,5 @@
 // MedMove service worker: shell + assets cached for offline study.
-const CACHE = 'medmove-v14';
+const CACHE = 'medmove-v15';
 const ASSETS = [
   './', './index.html', './css/styles.css', './icon.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',
@@ -27,26 +27,60 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // Cache each asset on its own: one transient failure must not leave the app with no offline support.
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.allSettled(ASSETS.map((url) => c.add(url))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('medmove-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('medmove-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
+
+function putInCache(request, response) {
+  if (response && response.ok) {
+    const copy = response.clone();
+    caches.open(CACHE).then((c) => c.put(request, copy));
+  }
+  return response;
+}
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
+  const sameOrigin = url.origin === self.location.origin;
+
+  // Pages: network first so a deploy is picked up, falling back to the cached shell when offline.
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => putInCache(e.request, res))
+        .catch(() => caches.match(e.request).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Content JSON: serve the cached copy immediately and refresh it in the background when online.
+  if (sameOrigin && /\/content\/.*\.json$/.test(url.pathname)) {
+    const refresh = fetch(e.request).then((res) => putInCache(e.request, res)).catch(() => null);
+    e.waitUntil(refresh);
+    e.respondWith(caches.match(e.request).then((hit) => hit || refresh.then((res) => res || Response.error())));
+    return;
+  }
+
+  // Static assets: cache first; anything not cached yet is fetched and stored for next time.
   e.respondWith(
     caches.match(e.request).then((hit) => {
       if (hit) return hit;
-      return fetch(e.request).then((res) => {
-        if (res.ok && url.origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      }).catch(() => (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()));
+      return fetch(e.request)
+        .then((res) => putInCache(e.request, res))
+        .catch(() => Response.error());
     })
   );
 });
