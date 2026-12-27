@@ -61,3 +61,20 @@ Baseline at audit time: `npm run test:unit` passes, `scripts/ui_test.py` 83/83 (
 - The E2E suite waits on `.msg.tutor .msg-name:has-text(...)`; any new chat surface must use distinct containers.
 - Adding items to `CASES` changes `home` (hard-coded two case cards) and `progress` (`Object.values(CASES)`), and `sw.js` imports nothing new. New cases must be added deliberately.
 - localStorage writes can throw in private mode; all new storage code must keep the existing try/catch pattern.
+
+## 6. Status after Phase 9
+
+Every gap in section 3 is now closed:
+
+| Area | Now |
+|---|---|
+| Lab Library | Hub with search and filters (`#/labs`); Heart, Respiratory and Renal & Fluid labs on the shared lab contract; three planned labs labelled "in development" and not linked. |
+| Learning Lounge | Hub with search, 7 lessons, 26 diagrams, glossary, pathway and references (`#/lounge`); content under `content/lounge/`. |
+| Case Library | Directory with metadata, concepts and sources (`#/cases`); case engines and room untouched. |
+| OSCE Studio | 6 scripted stations with weighted checklists and rubric feedback (`#/osce`). |
+| Diagnostic Studio | 15 exercises over 5 modalities with deterministic step grading (`#/diagnostics`). |
+| Assessment Centre | 40-question bank, practice and timed modes, reports and review (`#/exams`). |
+| Study Planner | Event-sourced dashboard, recommendations with reasons, spaced review queue, mastery by concept (`#/plan`). |
+| Cross-feature IDs | 26 concepts and typed resources shared by every view through `js/core/concepts.js` and `js/core/store.js`. |
+
+Item 7 in section 2 is resolved: the home page source note no longer cites unverifiable figures and now states the draft content governance and disclaimer. Item 8 is enforced by `scripts/check_assets.mjs` on every run (cache `medmove-v11`).

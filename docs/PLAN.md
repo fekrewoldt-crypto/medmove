@@ -92,17 +92,17 @@ Priority = 0.30 weakness + 0.25 overdue + 0.20 prereq + 0.15 confidence + 0.10 g
 
 ## 8. Phases and exit criteria
 
-| Phase | Content | Exit criteria |
-|---|---|---|
-| 0 | Audit + plan (this document) | Committed, baseline tests green |
-| 1 | concepts, store, srs, mastery, recommend, lab contract; unit tests; router/nav hooks | Unit tests for pure logic; existing E2E unchanged and green |
-| 2 | Labs hub, Heart integration, Respiratory Lab, Renal Lab | New E2E blocks for hub + both labs; offline verified; assets cached |
-| 3 | Learning Lounge: knowledge library, lessons, glossary, search, offline packs | Lounge E2E; search works offline; content has metadata + references |
-| 4 | Case Library directory + case-definition metadata over existing engine | Case directory E2E; existing room untouched |
-| 5 | Diagnostic Studio: ABG, ECG, CBC, electrolytes, urinalysis (imaging deferred, labelled) | Diagnostic E2E per interpreter; deterministic grading |
-| 6 | OSCE Studio (history-taking + examination stations with checklist rubrics) | OSCE E2E: station flow, rubric scoring, feedback, retry |
-| 7 | Assessment Centre: question bank, practice + timed exams, reports | Exam E2E: navigate, flag, submit, report |
-| 8 | Study Planner: dashboard, reviews, recommendations, mastery | Planner E2E; recommendations cite real events |
-| 9 | Visual refinement, final regression, docs | Full suite green, README + technical docs updated |
+| Phase | Content | Exit criteria | Status |
+|---|---|---|---|
+| 0 | Audit + plan (this document) | Committed, baseline tests green | Done |
+| 1 | concepts, store, srs, mastery, recommend, lab contract; unit tests; router/nav hooks | Unit tests for pure logic; existing E2E unchanged and green | Done (`74bd0b3`) |
+| 2 | Labs hub, Heart integration, Respiratory Lab, Renal Lab | New E2E blocks for hub + both labs; offline verified; assets cached | Done (`74bd0b3`, `63cec7e`) |
+| 3 | Learning Lounge: knowledge library, lessons, glossary, search, offline packs | Lounge E2E; search works offline; content has metadata + references | Done (`70152fc`) |
+| 4 | Case Library directory + case-definition metadata over existing engine | Case directory E2E; existing room untouched | Done (`547b6f3`) |
+| 5 | Diagnostic Studio: ABG, ECG, CBC, electrolytes, urinalysis (imaging deferred, labelled) | Diagnostic E2E per interpreter; deterministic grading | Done (`b998bb6`) |
+| 6 | OSCE Studio (history-taking + examination stations with checklist rubrics) | OSCE E2E: station flow, rubric scoring, feedback, retry | Done (`dfae805`) |
+| 7 | Assessment Centre: question bank, practice + timed exams, reports | Exam E2E: navigate, flag, submit, report | Done (`73f124a`) |
+| 8 | Study Planner: dashboard, reviews, recommendations, mastery | Planner E2E; recommendations cite real events | Done (`a853e3b`) |
+| 9 | Visual refinement, final regression, docs | Full suite green, README + technical docs updated | Done |
 
 Content governance: every content item carries `review: { status: 'draft' | 'awaiting_review' | 'clinically_reviewed' | 'needs_updating' | 'retired', reviewer: null, date: null }` and `refs: [{ org, title, year, url }]`. No item is marked reviewed without a named reviewer and date. Reference ranges in new content cite the source used in our own words; no copied textbook or question-bank text.

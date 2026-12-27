@@ -2,7 +2,7 @@
 // Run: node scripts/core_test.mjs
 import assert from 'node:assert/strict';
 import {
-  SYSTEMS, SUBJECTS, CONCEPTS, RESOURCES, getConcept, resourcesForConcept, dependantsOf, validateConceptGraph
+  SYSTEMS, SUBJECTS, CONCEPTS, RESOURCES, getConcept, conceptTitle, resourcesForConcept, dependantsOf, validateConceptGraph
 } from '../js/core/concepts.js';
 import {
   V1_KEY, V2_KEY, MAX_EVENTS, blankStore, normalizeStore, getStore, saveStore, updateStore, importV1, migrate, logEvent, getEvents
@@ -14,7 +14,7 @@ import { clamp, applyInputs, stateFrom, createSession, optionOrder, inputDef } f
 import { gradeStep, stepFeedback, dataRows, dataNotes, filterDiagnostics, MODALITIES } from '../js/core/diagnostics.js';
 import { matchFact, scoreStation, suggestedQuestion, ratingBand, filterStations, normalize, STATION_TYPES, patientFallbackText } from '../js/core/osce.js';
 import { seededShuffle, buildSession, timeLimitSeconds, optionOrderFor, gradeQuestion, correctAnswerText, answerText, optionFeedback, summarizeSession, filterQuestions, QUESTION_TYPES, EXAM_MODES } from '../js/core/exams.js';
-import { cardFromQuestion, buildCardRegistry, scheduleMissedQuestion, applyReview, upcomingReviews, reviewSummary, dueLabel } from '../js/core/cards.js';
+import { cardFromQuestion, cardTitle, buildCardRegistry, scheduleMissedQuestion, applyReview, upcomingReviews, reviewSummary, dueLabel } from '../js/core/cards.js';
 import { CASE_LIBRARY, getCaseMeta, caseSystems, filterCases } from '../js/data/caseLibrary.js';
 import { CASES } from '../js/data/cases.js';
 import fs from 'node:fs';
@@ -242,11 +242,12 @@ const missItem = { id: 'q.miss.1', type: 'single_best_answer', system: 'resp', d
 const missCard = cardFromQuestion(missItem);
 ok('a review card is built from a missed question', missCard.cardId === 'q:q.miss.1' && missCard.title === 'Oxygen transport' && missCard.conceptId === 'oxygen_transport' && missCard.refId === 'q.miss.1' && missCard.href === '#/plan/review');
 const reg = buildCardRegistry([missItem, qSingle]);
-ok('card registry is keyed by card id and falls back to the question text', Object.keys(reg).length === 2 && reg['q:q.one'].title === 'Which?' && reg['q:q.miss.1'].concepts.join() === 'oxygen_transport');
+ok('card registry is keyed by card id and uses readable concept titles', Object.keys(reg).length === 2 && reg['q:q.one'].title === conceptTitle('alveolar_ventilation') && reg['q:q.miss.1'].title === 'Oxygen transport' && reg['q:q.miss.1'].concepts.join() === 'oxygen_transport');
 const dst = memStorage();
 const c1 = scheduleMissedQuestion(missItem, now, dst);
 let pst = getStore(dst);
 ok('a missed question becomes a card due now', Boolean(c1) && pst.reviews['q:q.miss.1'].due === now && pst.reviews['q:q.miss.1'].ease === 2.5 && pst.reviews['q:q.miss.1'].reps === 0 && pst.reviews['q:q.miss.1'].title === 'Oxygen transport');
+ok('card titles fall back to a humanised topic and then the question text', cardTitle({ concepts: ['not_a_concept'], topic: 'adh_water_balance', question: 'Q' }) === 'Adh Water Balance' && cardTitle({ concepts: [], topic: '', question: 'Will this work?' }) === 'Will this work?');
 ok('the first miss logs review_scheduled once', pst.events.filter((e) => e.type === 'review_scheduled' && e.objectId === 'card:q:q.miss.1').length === 1 && pst.events[0].concepts.includes('oxygen_transport'));
 const firstGood = applyReview(pst.reviews['q:q.miss.1'], 2, now, dst);
 pst = getStore(dst);

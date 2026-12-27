@@ -940,7 +940,7 @@ def block_exams(browser):
             check(f"practice Q{i + 1} correct feedback shows the explanation", "correct" in res and len(page.locator(".ex-explain").inner_text()) > 80, res)
         else:
             check(f"practice Q{i + 1} wrong feedback reveals the correct answer", "not quite" in res and len(item["explanation"]["correct"].split(".")[0]) > 5, res)
-        if i == 1 and item["options"]:
+        if i == 1 and item.get("options"):
             check("practice feedback explains every option", page.locator(".dx-fb-list .dx-fb").count() >= 2, page.locator(".dx-fb-list .dx-fb").count())
         if i == 2:
             st = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")

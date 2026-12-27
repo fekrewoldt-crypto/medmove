@@ -13,3 +13,7 @@ SUBMISSION.md
 *.log
 __pycache__
 test-results
+
+*.zip
+docs
+content/README-content-package.md

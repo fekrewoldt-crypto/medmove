@@ -162,7 +162,7 @@ export async function renderExams(container) {
       }).join('')}</div>`;
       if (multi && !locked) html += '<p class="muted lo-side-note">Select every correct option.</p>';
       if (session.checked && fb) {
-        html += `<div class="dx-fb-list">${fb.filter((f) => f.state !== 'neutral' || item.type === 'single_best_answer').map((f) => `<div class="dx-fb ${f.state}"><b>${f.state === 'correct' ? 'Correct' : f.state === 'missed' ? 'Also correct, not chosen' : f.state === 'wrong' ? 'Not this one' : 'Option'}:</b> ${esc(f.text)}. ${esc(f.explain || '')}</div>`).join('')}</div>`;
+        html += `<div class="dx-fb-list">${fb.filter((f) => f.state !== 'neutral' || item.type === 'single_best_answer').map((f) => `<div class="dx-fb ${f.state}"><b>${f.state === 'correct' ? 'Correct' : f.state === 'missed' ? 'Also correct, not chosen' : f.state === 'wrong' ? 'Not this one' : 'Why not'}:</b> ${esc(f.text)}. ${esc(f.explain || '')}</div>`).join('')}</div>`;
       }
     } else if (item.type === 'calculation') {
       html += `<div class="dx-num-row"><label class="sr-only" for="exNum">Your numerical answer</label>
@@ -427,7 +427,7 @@ export async function renderExams(container) {
           <p class="ex-question">${esc(item.question)}</p>
           <p><b>Your answer:</b> ${esc(answerText(item, r.response))}</p>
           <p><b>Correct answer:</b> ${esc(correctAnswerText(item))}</p>
-          ${fb.length ? `<div class="dx-fb-list">${fb.filter((f) => f.state !== 'neutral' || item.type === 'single_best_answer').map((f) => `<div class="dx-fb ${f.state}"><b>${f.state === 'correct' ? 'Correct' : f.state === 'missed' ? 'Also correct' : f.state === 'wrong' ? 'Your choice' : 'Option'}:</b> ${esc(f.text)}. ${esc(f.explain || '')}</div>`).join('')}</div>` : ''}
+          ${fb.length ? `<div class="dx-fb-list">${fb.filter((f) => f.state !== 'neutral' || item.type === 'single_best_answer').map((f) => `<div class="dx-fb ${f.state}"><b>${f.state === 'correct' ? 'Correct' : f.state === 'missed' ? 'Also correct' : f.state === 'wrong' ? 'Your choice' : 'Why not'}:</b> ${esc(f.text)}. ${esc(f.explain || '')}</div>`).join('')}</div>` : ''}
           <div class="gexp-explain"><b>Why</b><p>${esc((item.explanation || {}).correct || '')}</p></div>
           <div class="gexp-explain"><b>Common misconception</b><p>${esc((item.explanation || {}).misconception || '')}</p></div>
         </div>

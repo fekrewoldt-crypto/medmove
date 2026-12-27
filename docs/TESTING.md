@@ -1,0 +1,89 @@
+# MedMove — Testing Report
+
+Last full regression: 27 December 2026, the day before the AIGEN Hackathon submission deadline.
+
+## 1. Strategy
+
+MedMove is tested at three layers. Every phase of the platform expansion had to pass all three before it was committed, and the original DKA, anaphylaxis and Heart Lab suites were kept unchanged throughout.
+
+1. **Pure unit tests (Node, no browser).** The learning core is plain functions: concept graph, event store, SRS scheduler, mastery levels, recommender, lab physics, diagnostic grading, OSCE scoring, assessment grading, review cards, case library. These are tested directly with fixed timestamps and seeds.
+2. **Content validators (Node).** Every JSON package under `content/` is checked for structure, question-type rules, answer keys, references and review metadata. The offline cache list is checked against the modules the app actually imports.
+3. **Browser end-to-end (Playwright, Chromium).** The app is served locally by `node server.mjs`. The default run aborts `/api/ai` on purpose so every assertion is deterministic and runs offline-safe; a separate `--live-ai` run exercises the real AI proxy. Every console error or page error fails the run.
+
+## 2. How to run
+
+```
+# terminal 1
+node server.mjs
+
+# terminal 2
+npm run test:unit                                 # every unit and content suite
+TMPDIR=/tmp python3 scripts/ui_test.py            # full Playwright suite, AI aborted (about 105-115 s)
+TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy (server needs a key)
+MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same suite against a deployed URL
+```
+
+`TMPDIR=/tmp` is needed on macOS because the default temp path is long and Playwright's socket path has a length limit.
+
+## 3. Unit and content suites
+
+| Suite | Checks | What it covers |
+|---|---|---|
+| `scripts/heart_check.mjs` | pass | No Heart Lab challenge is pre-solved or solved by one action; 16 slider-extreme states stay physiologically plausible. |
+| `scripts/ai_core_test.mjs` | pass | AI gateway validation, language rules, prompt grounding, viva grading and output normalisation, retry after an upstream error, timeout budget, tutor next-step leak guard. |
+| `scripts/core_test.mjs` | 126 | Concept graph integrity (26 concepts, typed resources, planned resources never linked); v2 store normalisation, event clamping, v1 migration and idempotence; SRS intervals, ease floor, due queue; mastery levels and weakness; recommender weights, reasons, priority arithmetic, review recommendations; lab contract helpers; diagnostic grading and data rows; OSCE trigger matching, scoring, penalties and rating bands; assessment shuffling, grading for all four types, summaries, and self-grading of the real 40-question bank; review cards, scheduling and due labels; case library metadata, filters and sources. |
+| `scripts/labs_check.mjs` | 185 | Respiratory and Renal lab physics against hand-computed values, guided experiment checks and predicted answers, challenge solutions and windows, mastery answer keys. |
+| `scripts/content_check.mjs` | 40 questions, 15 diagnostics, 6 OSCE stations | Package schema, ids, answer keys, option explanations, refs (org, title, year, link) and draft review metadata. One warning (see section 6). |
+| `scripts/lounge_check.mjs` | 128 | Lesson structure, section ids, knowledge checks and distractor explanations, glossary, pathway steps, diagram index against files on disk, references. |
+| `scripts/check_assets.mjs` | 103 cached entries, 42 app modules | Every module reachable from `js/app.js` through static imports is listed in `sw.js`, and every listed asset exists. Fails if a new module is missing from the cache list. |
+
+## 4. Browser suite (13 blocks)
+
+| Block | Checks | What it covers |
+|---|---|---|
+| 1. DKA loop | 26 | Chip question, exams, tests, body overlay, harm card and rewind, delta panel, stabilisation, decision modal keyboard behaviour, score, viva, quiz. |
+| 2. Persistence | 2 | Score card survives a reload in a new tab; empty state on a fresh device. |
+| 3. Anaphylaxis | 6 | Wrong-route versus correct-path runs and their outcomes. |
+| 4. Heart Lab | 9 | Predict-first counters, challenges, explainer, reduced motion. |
+| 5. Mobile layout | 34 | 390x844 and 360x800: headline and CTAs above the fold, room tabs and sticky vitals strip, body overlay, horizontal-scroll checks on room, decoder, Heart Lab, Progress and score; Heart Lab controls collapsed below the stage. |
+| 6. Offline | 16 | Service worker controls the page and fills the cache; with the network cut: room loads, scripted reply, time advances, Respiratory Lab, Lab Library, Lounge, diagrams, lesson, Diagnostic Studio, OSCE Studio, Assessment Centre, Study Planner and Case Library all load; offline pill shows and hides. |
+| 7. Lab Library and Respiratory Lab | 26 | Hub search, system chips and status filter; guided experiment with prediction, challenges with hints, mastery test, reset; event logging. |
+| 8. Learning Lounge | 18 | Search, system and level filters, tabs (lessons, visuals, glossary, references, pathway), lesson checks, completion, related resources. |
+| 9. Diagnostic Studio | 14 | Modality filter, search, structured report, wrong-step feedback, final score, progress store, logged events, retry, hub state. |
+| 10. OSCE Studio | 18 | Station listing and filters, brief, opening line, suggested and typed questions, auto-ticked checklist, fallback reply, scoring, domain feedback, critical steps, model approach, sources, retry, attempt saved. |
+| 11. Assessment Centre | 48-50 | Hub stats and question-type counts, mode and pool limits, practice flow for every question type with hint, confidence logging, feedback and explanations, report with score, by-system rows, review items; session and events saved; timed exam countdown, no feedback controls, submit confirmation, flagging, navigation, state restore, report; 390 px layout on hub, practice and timed runner. |
+| 12. Study Planner | 38 | Empty states, creating review cards by missing 10 exam questions, recommendations with reasons and priority arithmetic, ranking order, queue rows, mastery levels and evidence, level and system filters, full review session (reveal, four ratings, reschedule, logged events), next-due labels, planner refresh, Progress link, 390 px layout. |
+| 13. Case Library | 17 | Both live cases with metadata, objectives, skills, concepts, draft labels, system filter, search, empty state, sources panel, opening the intro and entering the room from the library, 390 px layout with sources open. |
+
+## 5. Latest results
+
+| Run | Result |
+|---|---|
+| `npm run test:unit` | All suites pass. Core 126 checks, labs 185, lounge 128, heart, AI core, content OK (40 questions, 15 diagnostics, 6 OSCE; 1 warning), assets OK (103 entries, 42 modules). |
+| `TMPDIR=/tmp python3 scripts/ui_test.py` | 272/272 checks passed in 116 s. Console errors: none. Exit code 0. The total varies between 272 and 275 because two practice-paper checks only run when the randomly drawn paper happens to put an option-based question in that slot. |
+| `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai` | 274/274 checks passed in 155 s against the real AI proxy on the local server. Console errors: none. Exit code 0. |
+
+## 6. Known warnings and gaps
+
+- **One content warning is expected and kept.** In `content/questions/immune-clinical.json`, `q.anaphylaxismonitoring.008` has its correct answer in position a four times in a row within its file. The Assessment Centre shuffles the display order of options deterministically per question id (`optionOrderFor`), so the stored position is never shown to the student. The warning stays visible so the content file can be reordered when it is next reviewed.
+- **No clinical review yet.** Every item is `review.status: "draft"` with no reviewer. This is asserted in the content validators and shown in the interface; it is not a bug to be silenced.
+- **No student user testing yet.** Mastery thresholds and recommendation weights are documented engineering defaults; they have not been validated in a learning study.
+- **Live AI is best-effort.** Timeouts, rate limits and model failures are handled by one retry and a labelled scripted fallback; the live run cannot assert exact wording, only that a reply arrives, is labelled, and the mode guards hold.
+- **No automated accessibility audit.** Focus outlines, focus-trapped dialogs, Escape to close, live regions and 40 px touch targets are covered by targeted checks and manual review, not by a full WCAG audit.
+- **Screenshots are not committed.** `scripts/ui_test.py` writes them to `/tmp/medmove`.
+
+## 7. Live AI run
+
+The server reads `NVIDIA_API_KEY` from its environment (or `~/.hermes/.env`); the key is never present in the repository, the client bundle, or this report. The `--live-ai` run repeats the same 13 blocks with the real proxy enabled; its result is recorded here after the final pre-submission run:
+
+- Result: 274/274 checks passed in 154.6 s against the real NVIDIA NIM proxy (local server, key read from the server environment only). Console errors: none. The AI modes (patient role-play, tutor, debrief, viva, Heart Lab explainer) answered within the timeout budget, and guarded or failed calls fell back to labelled scripted replies.
+
+## 8. Final regression log
+
+Recorded on 27 December 2026 immediately before the deploy handoff:
+
+- Unit suites: all pass (see section 5).
+- No-AI Playwright suite: 272/272, zero console errors.
+- Working tree committed; `git status` clean apart from ignored archives (`*.zip`).
+
+Commands for a fresh machine are in section 2 and in `README.md`.

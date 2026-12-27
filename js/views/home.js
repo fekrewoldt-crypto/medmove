@@ -118,7 +118,7 @@ export function renderHome(container) {
         <div>
           <div class="eyebrow" style="color:var(--blue)">Lab Library</div>
           <h3>Labs you can change, predict and explain</h3>
-          <p>In Heart Lab, change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss, and watch the ECG, the pressure wave and the numbers respond. In the new Respiratory Lab, set rate, tidal volume, dead space, resistance, compliance, oxygen and shunt, then read alveolar ventilation, blood gases and the oxygen dissociation curve. Each lab has guided experiments, challenges and a mastery test. Three more labs are listed as in development.</p>
+          <p>In Heart Lab, change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss, and watch the ECG, the pressure wave and the numbers respond. In the Respiratory Lab, set rate, tidal volume, dead space, resistance, compliance, oxygen and shunt, then read alveolar ventilation, blood gases and the oxygen dissociation curve. In the Renal &amp; Fluid Lab, adjust GFR, ADH, aldosterone and solute load, then follow sodium, potassium and water. Each lab has guided experiments, challenges and a mastery test. Three more labs are listed as in development.</p>
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-primary" href="#/labs">Open Lab Library ${icon('arrow', 16)}</a><a class="btn btn-ghost" href="#/heart">${icon('heart', 16)} Heart Lab</a></div>
         </div>
         <div class="heart-promo-art">
@@ -129,7 +129,7 @@ export function renderHome(container) {
       </div>
     </section>
 
-    <p class="sources-note">Sources: World Bank, Public Workforce Performance and Prosperity (2026) and Ethiopia health workforce assessment, as reported September 2026; national exit exam review, 2016 to 2017 E.C.; 2019 report on health licensing exams. MedMove is an educational simulation. It is not medical advice and must never be used for real patient care.</p>
+    <p class="sources-note">MedMove is an educational simulation. Every case, lesson, question and station is draft study material with cited sources where it makes factual claims; none has been clinically reviewed. It is not medical advice and must never be used for real patient care.</p>
   `;
 }
 

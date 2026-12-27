@@ -86,14 +86,18 @@ async function renderPlanner(container) {
       const card = registry[r.cardId] || r;
       return card.title || r.title || r.cardId;
     };
+    const subLine = (r, title) => {
+      const ct = conceptTitle(r.conceptId || (r.concepts || [])[0] || '');
+      return ct && ct.toLowerCase() !== String(title).toLowerCase() ? ct : '';
+    };
     const queueHtml = due.length || upcoming.length ? `
       ${due.length ? `<div class="pl-queue-head"><span><b>${due.length} card${due.length === 1 ? '' : 's'} due now</b></span><a class="btn btn-primary btn-sm" href="#/plan/review">Start review ${icon('arrow', 14)}</a></div>
         <div class="pl-qlist">${due.map((r) => `<div class="pl-qrow" data-card="${esc(r.cardId)}">
-          <div><b>${esc(queueTitle(r))}</b><div class="muted">${esc(conceptTitle(r.conceptId || (r.concepts || [])[0] || ''))} · ${esc(dueLabel(r.due, now))}</div></div>
+          <div><b>${esc(queueTitle(r))}</b><div class="muted">${subLine(r, queueTitle(r)) ? esc(subLine(r, queueTitle(r))) + ' · ' : ''}${esc(dueLabel(r.due, now))}</div></div>
           <span class="pill pill-amber">due</span></div>`).join('')}</div>` : '<p class="muted lo-side-note">Nothing due right now.</p>'}
       ${upcoming.length ? `<div class="pl-up-head muted">Scheduled later (${upcoming.length})</div>
         <div class="pl-qlist pl-upcoming">${upcoming.slice(0, 8).map((r) => `<div class="pl-qrow pl-uprow" data-card="${esc(r.cardId)}">
-          <div><b>${esc(queueTitle(r))}</b><div class="muted">${esc(conceptTitle(r.conceptId || (r.concepts || [])[0] || ''))}</div></div>
+          <div><b>${esc(queueTitle(r))}</b>${subLine(r, queueTitle(r)) ? `<div class="muted">${esc(subLine(r, queueTitle(r)))}</div>` : ''}</div>
           <span class="pill">${esc(dueLabel(r.due, now))}</span></div>`).join('')}${upcoming.length > 8 ? `<p class="muted lo-side-note">and ${upcoming.length - 8} more</p>` : ''}</div>` : ''}` : `
       <div class="panel labs-empty pl-empty" id="plEmptyQueue">
         <b>Your review queue is empty.</b>
@@ -214,7 +218,7 @@ async function renderReview(container) {
     shell(`<div class="panel labs-empty pl-empty" id="plNothingDue">
       <b>Nothing is due for review right now.</b>
       <p class="muted">${upcoming.length ? `${upcoming.length} card${upcoming.length === 1 ? ' is' : 's are'} scheduled for later.` : 'Miss a question in the Assessment Centre and it lands in this queue.'}</p>
-      ${upcoming.length ? `<div class="pl-qlist pl-upcoming" style="margin-top:10px;text-align:left">${upcoming.slice(0, 10).map((r) => `<div class="pl-qrow pl-uprow"><div><b>${esc(r.title || r.cardId)}</b><div class="muted">${esc(conceptTitle(r.conceptId || (r.concepts || [])[0] || ''))}</div></div><span class="pill">${esc(dueLabel(r.due))}</span></div>`).join('')}</div>` : ''}
+      ${upcoming.length ? `<div class="pl-qlist pl-upcoming" style="margin-top:10px;text-align:left">${upcoming.slice(0, 10).map((r) => { const ct = conceptTitle(r.conceptId || (r.concepts || [])[0] || ''); const st = ct && ct.toLowerCase() !== String(r.title || '').toLowerCase() ? ct : ''; return `<div class="pl-qrow pl-uprow"><div><b>${esc(r.title || r.cardId)}</b>${st ? `<div class="muted">${esc(st)}</div>` : ''}</div><span class="pill">${esc(dueLabel(r.due))}</span></div>`; }).join('')}</div>` : ''}
       <div class="gexp-foot"><a class="btn btn-primary btn-sm" href="#/exams">Open Assessment Centre</a><a class="btn btn-ghost btn-sm" href="#/plan">Back to planner</a></div>
     </div>`);
   }
@@ -277,7 +281,7 @@ async function renderReview(container) {
     shell(`<div class="panel pl-done" id="plDone">
       <h2 class="page-title" style="margin:0 0 6px">Review session complete</h2>
       <p class="muted">You reviewed ${done} card${done === 1 ? '' : 's'}${again.length ? `. ${again.length} will come back in about 10 minutes.` : '. Nothing comes back immediately.'}</p>
-      <div class="pl-qlist pl-upcoming" style="margin-top:12px">${reviewed.map((r) => `<div class="pl-qrow pl-uprow"><div><b>${esc(r.title || r.cardId)}</b><div class="muted">${esc(conceptTitle(r.conceptId || (r.concepts || [])[0] || ''))}</div></div><span class="pill">next ${esc(dueLabel(r.due))}</span></div>`).join('')}</div>
+      <div class="pl-qlist pl-upcoming" style="margin-top:12px">${reviewed.map((r) => { const ct = conceptTitle(r.conceptId || (r.concepts || [])[0] || ''); const st = ct && ct.toLowerCase() !== String(r.title || '').toLowerCase() ? ct : ''; return `<div class="pl-qrow pl-uprow"><div><b>${esc(r.title || r.cardId)}</b>${st ? `<div class="muted">${esc(st)}</div>` : ''}</div><span class="pill">next ${esc(dueLabel(r.due))}</span></div>`; }).join('')}</div>
       <div class="gexp-foot" style="margin-top:14px"><a class="btn btn-primary btn-sm" href="#/plan">Back to Study Planner</a><a class="btn btn-ghost btn-sm" href="#/exams">Assessment Centre</a></div>
     </div>`);
   }

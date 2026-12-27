@@ -2,15 +2,24 @@
 // A question missed in the Assessment Centre becomes a review card due now. Self-ratings reschedule it
 // with the SRS scheduler in srs.js. All state lives in medmove.v2 (reviews map) and the event log.
 import { schedule, dueQueue, describeInterval } from './srs.js';
+import { getConcept, conceptTitle } from './concepts.js';
 import { updateStore, logEvent } from './store.js';
 
 export function cardIdForQuestion(item) { return 'q:' + (item && item.id ? item.id : ''); }
+
+const humanTopic = (s) => String(s || '').replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).trim();
+
+// Card title: the concept's readable title, falling back to a humanised topic, then the question text.
+export function cardTitle(item) {
+  const cid = (item.concepts || [])[0];
+  return (cid && getConcept(cid) ? conceptTitle(cid) : '') || humanTopic(item.topic) || String(item.question || '').slice(0, 60);
+}
 
 // Card registry entry: the fields the planner and recommender need, independent of the bank file format.
 export function cardFromQuestion(item) {
   return {
     cardId: cardIdForQuestion(item), kind: 'question', refId: item.id,
-    title: item.topic || String(item.question || '').slice(0, 60),
+    title: cardTitle(item),
     conceptId: (item.concepts || [])[0] || null,
     concepts: (item.concepts || []).slice(),
     href: '#/plan/review'
