@@ -1,0 +1,314 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "diagnostics",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "dx.urinalysis.001",
+      "modality": "urinalysis",
+      "title": "Glucose and ketones on a urine dipstick",
+      "system": "endocrine",
+      "subject": "diagnostics",
+      "concepts": [
+        "glucose_homeostasis",
+        "insulin_signalling",
+        "acid_base_balance"
+      ],
+      "objectives": [
+        "dipstick_pattern",
+        "ketone_interpretation"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adolescent has thirst, frequent urination and vomiting. A synthetic urine sample is provided as part of a teaching case.",
+      "data": {
+        "appearance": "clear amber",
+        "protein": "trace",
+        "glucose": "3+",
+        "ketones": "3+",
+        "blood": "negative",
+        "leukocyte_esterase": "negative",
+        "nitrites": "negative",
+        "specific_gravity": 1.03,
+        "ph": 5.5,
+        "microscopy": {
+          "rbc_per_hpf": 0,
+          "wbc_per_hpf": 1,
+          "casts": [],
+          "crystals": [],
+          "bacteria": []
+        }
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which two dipstick findings are most prominent in this sample?",
+          "kind": "multi_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Glucose 3+",
+              "explain": "Correct. Glucose is strongly detected in this synthetic sample."
+            },
+            {
+              "id": "b",
+              "text": "Ketones 3+",
+              "explain": "Correct. Ketones are strongly detected in this synthetic sample."
+            },
+            {
+              "id": "c",
+              "text": "Nitrites positive",
+              "explain": "Nitrites are negative."
+            },
+            {
+              "id": "d",
+              "text": "Blood 3+",
+              "explain": "Blood is negative."
+            }
+          ],
+          "answer": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "What does the combination of glycosuria and ketonuria suggest in the supplied clinical context?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "A possible state of marked glucose dysregulation with ketone production",
+              "explain": "Correct. The findings are compatible with a hyperglycaemic ketotic state, but diagnosis requires blood tests and clinical assessment."
+            },
+            {
+              "id": "b",
+              "text": "A confirmed urinary tract infection",
+              "explain": "The dipstick does not show the typical leukocyte esterase/nitrite pattern described here."
+            },
+            {
+              "id": "c",
+              "text": "A definitive diagnosis based on urine alone",
+              "explain": "Urine findings do not replace blood glucose, blood ketone and acid-base assessment."
+            },
+            {
+              "id": "d",
+              "text": "Normal findings that need no correlation",
+              "explain": "The marked glucose and ketone signals are abnormal and require contextual interpretation."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which additional assessment is essential to evaluate a suspected acute ketotic metabolic disturbance?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Blood glucose, blood ketones and acid-base assessment",
+              "explain": "Correct. These tests help characterize the biochemical state; urine dipstick alone is insufficient."
+            },
+            {
+              "id": "b",
+              "text": "Hair colour and height",
+              "explain": "These do not assess the metabolic disturbance."
+            },
+            {
+              "id": "c",
+              "text": "A repeat urine colour assessment only",
+              "explain": "Colour cannot quantify systemic glucose or acid-base status."
+            },
+            {
+              "id": "d",
+              "text": "A platelet aggregation test as the only follow-up",
+              "explain": "This does not evaluate the suspected metabolic pattern."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "Glycosuria and ketonuria are present. In the supplied context, the pattern raises concern for significant glucose dysregulation with ketone production, but urine alone cannot confirm an acute metabolic diagnosis.",
+        "pattern": "Glucose 3+ and ketones 3+ with no leukocyte esterase or nitrites.",
+        "nextStep": "Correlate with blood glucose, blood ketones, electrolytes and acid-base status; interpret the urine result as one part of the clinical picture."
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Urinalysis",
+          "year": 2024,
+          "url": "https://medlineplus.gov/urinalysis.html"
+        },
+        {
+          "org": "MSD Manual Professional Edition",
+          "title": "Acid-Base Disorders",
+          "year": 2026,
+          "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "urinalysis",
+        "glucose",
+        "ketones",
+        "synthetic"
+      ]
+    },
+    {
+      "id": "dx.urinalysis.002",
+      "modality": "urinalysis",
+      "title": "Very dilute urine in a water-balance exercise",
+      "system": "renal",
+      "subject": "diagnostics",
+      "concepts": [
+        "adh_water_balance"
+      ],
+      "objectives": [
+        "urine_concentration",
+        "adh_water_balance"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adult reports drinking unusually large amounts of water during the evening. A synthetic urine sample is provided for learning about urine concentration.",
+      "data": {
+        "appearance": "very pale and clear",
+        "protein": "negative",
+        "glucose": "negative",
+        "ketones": "negative",
+        "blood": "negative",
+        "leukocyte_esterase": "negative",
+        "nitrites": "negative",
+        "specific_gravity": 1.002,
+        "ph": 6.0,
+        "microscopy": {
+          "rbc_per_hpf": 0,
+          "wbc_per_hpf": 0,
+          "casts": [],
+          "crystals": [],
+          "bacteria": []
+        },
+        "note": "A single urine specific-gravity result cannot establish an endocrine or renal diagnosis."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which finding most directly indicates that this urine sample is very dilute?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Specific gravity 1.002",
+              "explain": "Correct. This is a very low specific gravity and indicates dilute urine in this synthetic exercise."
+            },
+            {
+              "id": "b",
+              "text": "Negative glucose",
+              "explain": "This is a normal dipstick result and does not measure urine concentration by itself."
+            },
+            {
+              "id": "c",
+              "text": "Negative blood",
+              "explain": "This does not measure urine concentration."
+            },
+            {
+              "id": "d",
+              "text": "pH 6.0",
+              "explain": "Urine pH is not the main indicator of concentration in this case."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which physiological signal is important in adjusting collecting-duct water permeability?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Antidiuretic hormone",
+              "explain": "Correct. ADH promotes water reabsorption by increasing collecting-duct water permeability."
+            },
+            {
+              "id": "b",
+              "text": "Troponin",
+              "explain": "Troponin is a cardiac biomarker and is not the regulator of collecting-duct water permeability."
+            },
+            {
+              "id": "c",
+              "text": "Haemoglobin",
+              "explain": "Haemoglobin transports oxygen and does not directly regulate urine concentration."
+            },
+            {
+              "id": "d",
+              "text": "Insulin alone",
+              "explain": "Insulin is not the principal direct regulator of collecting-duct water permeability."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which conclusion is most appropriate from this single sample?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "The sample is dilute, but the result alone does not establish a disorder",
+              "explain": "Correct. Fluid intake, timing, repeat measurements and serum/urine osmolality may be needed for clinical interpretation."
+            },
+            {
+              "id": "b",
+              "text": "A specific pituitary disorder is confirmed",
+              "explain": "A single low specific gravity cannot establish a specific endocrine diagnosis."
+            },
+            {
+              "id": "c",
+              "text": "A urinary tract infection is confirmed",
+              "explain": "The supplied findings do not demonstrate pyuria or bacteriuria."
+            },
+            {
+              "id": "d",
+              "text": "Kidney function is normal in every respect",
+              "explain": "A urine sample alone cannot establish overall renal function."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The urine is very dilute by the supplied specific-gravity value. A single sample cannot establish why it is dilute.",
+        "pattern": "Very low specific gravity with otherwise negative dipstick findings and no reported inflammatory sediment.",
+        "nextStep": "Correlate with recent fluid intake, timing, symptoms and repeat testing where appropriate; urine and serum osmolality can help evaluate water-balance physiology."
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Urinalysis",
+          "year": 2024,
+          "url": "https://medlineplus.gov/urinalysis.html"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 25.8: Endocrine Regulation of Kidney Function",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "urinalysis",
+        "specific_gravity",
+        "water_balance"
+      ]
+    }
+  ]
+}

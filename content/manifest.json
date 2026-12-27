@@ -1,0 +1,37 @@
+{
+  "schema": "medmove.content/1",
+  "version": "2026.12.27.1",
+  "generatedAt": "2026-12-27",
+  "packages": {
+    "questions": {
+      "files": [
+        "questions/resp.json",
+        "questions/renal.json",
+        "questions/cardio.json",
+        "questions/endocrine.json",
+        "questions/neuro.json",
+        "questions/heme.json",
+        "questions/immune-clinical.json"
+      ],
+      "items": 40
+    },
+    "diagnostics": {
+      "files": [
+        "diagnostics/abg.json",
+        "diagnostics/ecg.json",
+        "diagnostics/cbc.json",
+        "diagnostics/electrolytes.json",
+        "diagnostics/urinalysis.json"
+      ],
+      "items": 15
+    },
+    "osce": {
+      "files": [
+        "osce/history.json",
+        "osce/examination.json",
+        "osce/communication.json"
+      ],
+      "items": 6
+    }
+  }
+}

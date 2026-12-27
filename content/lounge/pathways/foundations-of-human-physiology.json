@@ -1,0 +1,59 @@
+{
+  "id": "foundations-of-human-physiology",
+  "title": "Foundations of Human Physiology",
+  "description": "A starter pathway linking foundational concepts across major organ systems.",
+  "level": "introductory-to-intermediate",
+  "estimatedMinutes": 123,
+  "steps": [
+    {
+      "id": "step-resp-ventilation",
+      "lessonId": "resp-alveolar-ventilation",
+      "title": "Alveolar ventilation",
+      "prerequisites": []
+    },
+    {
+      "id": "step-resp-gas",
+      "lessonId": "resp-gas-exchange",
+      "title": "Pulmonary gas exchange",
+      "prerequisites": [
+        "resp-alveolar-ventilation"
+      ]
+    },
+    {
+      "id": "step-renal-nephron",
+      "lessonId": "renal-nephron",
+      "title": "Nephron function",
+      "prerequisites": []
+    },
+    {
+      "id": "step-renal-gfr",
+      "lessonId": "renal-gfr",
+      "title": "Glomerular filtration",
+      "prerequisites": [
+        "renal-nephron"
+      ]
+    },
+    {
+      "id": "step-endo-glucose",
+      "lessonId": "endo-glucose-homeostasis",
+      "title": "Glucose homeostasis",
+      "prerequisites": []
+    },
+    {
+      "id": "step-neuro-ap",
+      "lessonId": "neuro-action-potential",
+      "title": "Neuronal action potential",
+      "prerequisites": []
+    },
+    {
+      "id": "step-card-output",
+      "lessonId": "cardiac-output-basics",
+      "title": "Cardiac output",
+      "prerequisites": []
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "notes": "Suggested learning sequence; have educators review prerequisites and curriculum alignment."
+  }
+}

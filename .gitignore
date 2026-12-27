@@ -26,3 +26,6 @@ test-results/
 playwright-report/
 __pycache__/
 *.pyc
+
+# drop-in packages and generated media (integrated copies live in content/, assets/, js/)
+*.zip

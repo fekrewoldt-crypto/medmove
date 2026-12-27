@@ -1,0 +1,221 @@
+[
+  {
+    "id": "alveolar-ventilation",
+    "term": "Alveolar ventilation",
+    "definition": "The volume of fresh air reaching gas-exchanging alveoli per minute.",
+    "explanation": "It can be estimated in a simplified model as (tidal volume − dead-space volume) × respiratory frequency, using consistent units.",
+    "subject": "Physiology",
+    "system": "Respiratory",
+    "tags": [
+      "ventilation",
+      "lungs"
+    ]
+  },
+  {
+    "id": "anatomical-dead-space",
+    "term": "Anatomical dead space",
+    "definition": "The volume of inspired air occupying conducting airways where gas exchange does not occur.",
+    "explanation": "It is subtracted from tidal volume when calculating a simplified alveolar ventilation value.",
+    "subject": "Physiology",
+    "system": "Respiratory",
+    "tags": [
+      "ventilation"
+    ]
+  },
+  {
+    "id": "tidal-volume",
+    "term": "Tidal volume",
+    "definition": "The volume of air inhaled or exhaled in one ordinary breath.",
+    "subject": "Physiology",
+    "system": "Respiratory",
+    "tags": [
+      "lung volumes"
+    ]
+  },
+  {
+    "id": "partial-pressure",
+    "term": "Partial pressure",
+    "definition": "The pressure contribution of an individual gas within a mixture of gases.",
+    "explanation": "Differences in partial pressure provide a driving force for diffusion.",
+    "subject": "Physiology",
+    "system": "Respiratory",
+    "tags": [
+      "diffusion",
+      "gas exchange"
+    ]
+  },
+  {
+    "id": "diffusion",
+    "term": "Diffusion",
+    "definition": "Net movement of particles down a concentration or partial-pressure gradient.",
+    "subject": "Physiology",
+    "system": "Respiratory",
+    "tags": [
+      "transport"
+    ]
+  },
+  {
+    "id": "nephron",
+    "term": "Nephron",
+    "definition": "The functional unit of the kidney, consisting of a renal corpuscle and tubular segments.",
+    "subject": "Physiology",
+    "system": "Renal",
+    "tags": [
+      "kidney"
+    ]
+  },
+  {
+    "id": "glomerular-filtration-rate",
+    "term": "Glomerular filtration rate (GFR)",
+    "definition": "The volume of fluid filtered from glomerular capillaries into Bowman’s space per unit time.",
+    "subject": "Physiology",
+    "system": "Renal",
+    "tags": [
+      "filtration",
+      "kidney"
+    ]
+  },
+  {
+    "id": "reabsorption",
+    "term": "Reabsorption",
+    "definition": "Movement of a substance from tubular fluid back into the blood.",
+    "subject": "Physiology",
+    "system": "Renal",
+    "tags": [
+      "nephron",
+      "transport"
+    ]
+  },
+  {
+    "id": "secretion",
+    "term": "Tubular secretion",
+    "definition": "Movement of a substance from blood into tubular fluid.",
+    "subject": "Physiology",
+    "system": "Renal",
+    "tags": [
+      "nephron",
+      "transport"
+    ]
+  },
+  {
+    "id": "insulin",
+    "term": "Insulin",
+    "definition": "A hormone secreted by pancreatic beta cells that helps regulate nutrient metabolism and blood glucose.",
+    "subject": "Physiology",
+    "system": "Endocrine",
+    "tags": [
+      "pancreas",
+      "glucose"
+    ]
+  },
+  {
+    "id": "glucagon",
+    "term": "Glucagon",
+    "definition": "A hormone secreted by pancreatic alpha cells that supports blood glucose maintenance, especially during fasting.",
+    "subject": "Physiology",
+    "system": "Endocrine",
+    "tags": [
+      "pancreas",
+      "glucose"
+    ]
+  },
+  {
+    "id": "negative-feedback",
+    "term": "Negative feedback",
+    "definition": "A regulatory process in which a change triggers responses that oppose or reduce the original change.",
+    "subject": "Physiology",
+    "system": "Endocrine",
+    "tags": [
+      "homeostasis",
+      "regulation"
+    ]
+  },
+  {
+    "id": "action-potential",
+    "term": "Action potential",
+    "definition": "A rapid, transient change in membrane potential that can propagate along an excitable cell membrane.",
+    "subject": "Physiology",
+    "system": "Neurological",
+    "tags": [
+      "neuron",
+      "electrophysiology"
+    ]
+  },
+  {
+    "id": "depolarization",
+    "term": "Depolarization",
+    "definition": "A change in membrane potential that makes the inside of a cell less negative relative to the outside.",
+    "subject": "Physiology",
+    "system": "Neurological",
+    "tags": [
+      "neuron",
+      "membrane"
+    ]
+  },
+  {
+    "id": "refractory-period",
+    "term": "Refractory period",
+    "definition": "A period after an action potential during which initiating another action potential is impossible or more difficult.",
+    "subject": "Physiology",
+    "system": "Neurological",
+    "tags": [
+      "action potential"
+    ]
+  },
+  {
+    "id": "stroke-volume",
+    "term": "Stroke volume",
+    "definition": "The volume of blood ejected by a ventricle with each heartbeat.",
+    "subject": "Physiology",
+    "system": "Cardiovascular",
+    "tags": [
+      "heart",
+      "cardiac output"
+    ]
+  },
+  {
+    "id": "cardiac-output",
+    "term": "Cardiac output",
+    "definition": "The volume of blood pumped by one ventricle per minute.",
+    "explanation": "In a simplified relationship, cardiac output equals heart rate multiplied by stroke volume.",
+    "subject": "Physiology",
+    "system": "Cardiovascular",
+    "tags": [
+      "heart",
+      "stroke volume"
+    ]
+  },
+  {
+    "id": "hematocrit",
+    "term": "Hematocrit",
+    "definition": "The proportion of blood volume occupied by red blood cells.",
+    "subject": "Physiology",
+    "system": "Hematology",
+    "tags": [
+      "CBC",
+      "red blood cells"
+    ]
+  },
+  {
+    "id": "hemoglobin",
+    "term": "Hemoglobin",
+    "definition": "The oxygen-binding protein in red blood cells that contributes to oxygen transport.",
+    "subject": "Physiology",
+    "system": "Hematology",
+    "tags": [
+      "oxygen",
+      "red blood cells"
+    ]
+  },
+  {
+    "id": "mean-corpuscular-volume",
+    "term": "Mean corpuscular volume (MCV)",
+    "definition": "A calculated red-cell index representing the average volume of red blood cells.",
+    "subject": "Physiology",
+    "system": "Hematology",
+    "tags": [
+      "CBC",
+      "red blood cells"
+    ]
+  }
+]

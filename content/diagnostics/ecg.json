@@ -1,0 +1,454 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "diagnostics",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "dx.ecg.001",
+      "modality": "ecg",
+      "title": "Sudden regular narrow-complex tachycardia",
+      "system": "cardio",
+      "subject": "diagnostics",
+      "concepts": [
+        "ecg_basics",
+        "cardiac_output"
+      ],
+      "objectives": [
+        "rate_rhythm_qrs",
+        "clinical_context"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adult reports sudden-onset palpitations. The following is a verbal description of a synthetic 12-lead ECG tracing.",
+      "data": {
+        "rate_bpm": 188,
+        "rhythm_description": "Regular narrow-complex tachycardia; P waves are not clearly visible before each QRS complex.",
+        "pr_ms": null,
+        "qrs_ms": 84,
+        "qt_ms": 300,
+        "axis_deg": 55,
+        "p_waves": "absent",
+        "rhythm_regularity": "regular",
+        "st_segments": "No diagnostic ST-segment elevation or depression described.",
+        "t_waves": "No specific T-wave abnormality described.",
+        "leads_affected": [],
+        "note": "The rate is the ventricular rate. No image is supplied; this is a described educational tracing."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which tracing features are present? Select two.",
+          "kind": "multi_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "A regular rhythm",
+              "explain": "Correct. The RR pattern is described as regular."
+            },
+            {
+              "id": "b",
+              "text": "A broad QRS complex",
+              "explain": "The QRS duration is 84 ms, which is narrow."
+            },
+            {
+              "id": "c",
+              "text": "A narrow QRS complex",
+              "explain": "Correct. The QRS duration is less than 120 ms."
+            },
+            {
+              "id": "d",
+              "text": "Clearly visible sinus P waves before every QRS",
+              "explain": "P waves are not clearly visible before each QRS."
+            }
+          ],
+          "answer": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "Which rhythm category best fits the described tracing?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Re-entrant supraventricular tachycardia pattern",
+              "explain": "Correct. Sudden rapid regular tachycardia with a narrow QRS and no clearly visible preceding P waves is compatible with a re-entrant SVT pattern."
+            },
+            {
+              "id": "b",
+              "text": "Atrial fibrillation",
+              "explain": "Atrial fibrillation is typically irregularly irregular."
+            },
+            {
+              "id": "c",
+              "text": "Complete atrioventricular block",
+              "explain": "Complete AV block has atrioventricular dissociation and a slow escape rhythm."
+            },
+            {
+              "id": "d",
+              "text": "Sinus bradycardia",
+              "explain": "The rate is rapid, not slow."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "What additional clinical information is important when interpreting this tracing?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Symptoms, haemodynamic status, onset and prior cardiac history",
+              "explain": "Correct. The ECG pattern must be interpreted with the patient's clinical state and history."
+            },
+            {
+              "id": "b",
+              "text": "Only the patient's shoe size",
+              "explain": "This is not relevant to rhythm interpretation."
+            },
+            {
+              "id": "c",
+              "text": "Assume the rhythm is harmless because the QRS is narrow",
+              "explain": "A narrow QRS does not establish clinical safety."
+            },
+            {
+              "id": "d",
+              "text": "Ignore the recorded rate",
+              "explain": "Rate is a core component of ECG interpretation."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The described tracing is compatible with a regular narrow-complex supraventricular tachycardia pattern. The ECG description alone does not identify a specific re-entry mechanism.",
+        "pattern": "Rapid regular rhythm, narrow QRS, no clearly visible preceding P waves.",
+        "nextStep": "Correlate with symptoms, blood pressure, perfusion and onset. A described tracing is an educational exercise and not a substitute for review of a real ECG."
+      },
+      "refs": [
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Reentrant (Paroxysmal) Supraventricular Tachycardias",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/reentrant-paroxysmal-supraventricular-tachycardias-svt"
+        },
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Electrocardiography",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "ecg",
+        "svt",
+        "synthetic"
+      ]
+    },
+    {
+      "id": "dx.ecg.002",
+      "modality": "ecg",
+      "title": "Independent atrial and ventricular activity",
+      "system": "cardio",
+      "subject": "diagnostics",
+      "concepts": [
+        "ecg_basics",
+        "cardiac_output"
+      ],
+      "objectives": [
+        "av_dissociation",
+        "escape_rhythm"
+      ],
+      "difficulty": 3,
+      "brief": "A fictional older adult has episodic light-headedness. The following is a verbal description of a synthetic ECG tracing.",
+      "data": {
+        "rate_bpm": 36,
+        "rhythm_description": "Regular atrial activity and a slower regular ventricular escape rhythm; P waves and QRS complexes occur independently without a fixed PR relationship.",
+        "pr_ms": null,
+        "qrs_ms": 142,
+        "qt_ms": 480,
+        "axis_deg": -15,
+        "p_waves": "present",
+        "rhythm_regularity": "regular",
+        "st_segments": "No specific acute ST-segment change described.",
+        "t_waves": "No specific T-wave abnormality described.",
+        "leads_affected": [],
+        "note": "rate_bpm represents the ventricular rate; atrial activity is faster and dissociated."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which atrioventricular relationship is described?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Every P wave is followed by a QRS with a fixed PR interval",
+              "explain": "A fixed P-to-QRS relationship is explicitly absent."
+            },
+            {
+              "id": "b",
+              "text": "P waves and QRS complexes have no fixed relationship",
+              "explain": "Correct. The description states independent atrial and ventricular activity."
+            },
+            {
+              "id": "c",
+              "text": "There are no atrial depolarizations",
+              "explain": "P waves are present."
+            },
+            {
+              "id": "d",
+              "text": "The rhythm is irregularly irregular",
+              "explain": "Both atrial and ventricular rhythms are described as regular."
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which conduction pattern does this description support?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Complete atrioventricular block",
+              "explain": "Correct. Independent atrial and ventricular rhythms without a fixed relationship are characteristic of complete AV block."
+            },
+            {
+              "id": "b",
+              "text": "Sinus tachycardia",
+              "explain": "The ventricular rate is slow and AV dissociation is present."
+            },
+            {
+              "id": "c",
+              "text": "Atrial fibrillation",
+              "explain": "Atrial fibrillation lacks organized P waves and is typically irregularly irregular."
+            },
+            {
+              "id": "d",
+              "text": "First-degree AV block",
+              "explain": "First-degree block has a prolonged but fixed PR interval with conducted P waves."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Why is the ventricular rate clinically important in this tracing?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "A slow escape rhythm may provide inadequate cardiac output and cause symptoms",
+              "explain": "Correct. A slow ventricular escape rhythm can impair perfusion, so symptoms and haemodynamic status matter."
+            },
+            {
+              "id": "b",
+              "text": "A slow rate always increases cardiac output",
+              "explain": "Cardiac output depends on heart rate and stroke volume; very slow rates may reduce output."
+            },
+            {
+              "id": "c",
+              "text": "The QRS duration has no role in rhythm description",
+              "explain": "QRS width helps characterize ventricular activation."
+            },
+            {
+              "id": "d",
+              "text": "The atrial rate alone determines systemic perfusion",
+              "explain": "Ventricular rate and effective stroke volume determine forward output."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The description supports complete atrioventricular block with a slow ventricular escape rhythm. Clinical significance depends on symptoms, haemodynamics, underlying cause and context.",
+        "pattern": "Regular but independent atrial and ventricular activity, with a slow ventricular rate and a relatively wide QRS.",
+        "nextStep": "Correlate the tracing with symptoms and haemodynamic assessment. The package provides an educational rhythm description, not a treatment recommendation."
+      },
+      "refs": [
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Atrioventricular Block",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block"
+        },
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Electrocardiography",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "ecg",
+        "av_block",
+        "synthetic"
+      ]
+    },
+    {
+      "id": "dx.ecg.003",
+      "modality": "ecg",
+      "title": "Irregularly irregular rhythm without visible P waves",
+      "system": "cardio",
+      "subject": "diagnostics",
+      "concepts": [
+        "ecg_basics",
+        "cardiac_output"
+      ],
+      "objectives": [
+        "af_pattern_recognition",
+        "clinical_context"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adult reports intermittent palpitations. A synthetic ECG description is provided for pattern-recognition practice.",
+      "data": {
+        "rate_bpm": 112,
+        "rhythm_description": "Irregularly irregular narrow-complex rhythm with no consistent visible P waves before QRS complexes.",
+        "pr_ms": null,
+        "qrs_ms": 88,
+        "qt_ms": 360,
+        "axis_deg": 40,
+        "p_waves": "absent",
+        "rhythm_regularity": "irregularly irregular",
+        "st_segments": "No focal ST-segment change described.",
+        "t_waves": "No specific T-wave abnormality described.",
+        "leads_affected": [],
+        "note": "This is a synthetic written description, not an ECG image."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which two findings are most important in describing the rhythm?",
+          "kind": "multi_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Irregularly irregular RR pattern",
+              "explain": "Correct. This is a characteristic feature of atrial fibrillation."
+            },
+            {
+              "id": "b",
+              "text": "Consistent P waves before each QRS",
+              "explain": "No consistent P waves are described."
+            },
+            {
+              "id": "c",
+              "text": "No consistent visible P waves",
+              "explain": "Correct. Organized P waves are absent in the described tracing."
+            },
+            {
+              "id": "d",
+              "text": "Wide QRS complexes above 120 ms",
+              "explain": "The measured QRS is 88 ms and therefore narrow."
+            }
+          ],
+          "answer": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "Which rhythm best fits this description?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Atrial fibrillation",
+              "explain": "Correct. An irregularly irregular rhythm without consistent P waves is characteristic of atrial fibrillation."
+            },
+            {
+              "id": "b",
+              "text": "Regular re-entrant SVT",
+              "explain": "Re-entrant SVT is generally regular."
+            },
+            {
+              "id": "c",
+              "text": "Complete AV block",
+              "explain": "Complete AV block has independent, usually regular atrial and ventricular activity."
+            },
+            {
+              "id": "d",
+              "text": "Sinus rhythm with first-degree AV block",
+              "explain": "That would retain P waves with a prolonged PR interval."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which additional assessment is especially relevant to this rhythm?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Symptoms, haemodynamic status and stroke-risk context",
+              "explain": "Correct. Clinical assessment is essential; ECG pattern recognition alone does not provide a complete management decision."
+            },
+            {
+              "id": "b",
+              "text": "Only the patient's height",
+              "explain": "Height alone does not establish clinical significance."
+            },
+            {
+              "id": "c",
+              "text": "Assume no risk because the QRS is narrow",
+              "explain": "A narrow QRS does not remove the need for clinical assessment."
+            },
+            {
+              "id": "d",
+              "text": "Ignore the ventricular rate",
+              "explain": "Rate is relevant to symptoms and haemodynamic effect."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The described tracing is consistent with atrial fibrillation. Atrial fibrillation is characterized by disorganized atrial activation and an irregularly irregular ventricular rhythm.",
+        "pattern": "Irregularly irregular narrow-complex rhythm with no consistent P waves.",
+        "nextStep": "Interpret with symptoms, clinical context and appropriate stroke-risk assessment. Do not use an isolated educational tracing to make a real-patient diagnosis."
+      },
+      "refs": [
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Atrial Fibrillation",
+          "year": 2024,
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrial-fibrillation"
+        },
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Electrocardiography",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "ecg",
+        "atrial_fibrillation",
+        "synthetic"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "id": "resp-alveolar-ventilation",
+  "title": "Alveolar Ventilation",
+  "subject": "Physiology",
+  "system": "Respiratory",
+  "topic": "Ventilation",
+  "summary": "Understand how breathing rate, tidal volume and dead space determine the volume of fresh air reaching the alveoli each minute.",
+  "level": "introductory",
+  "estimatedMinutes": 15,
+  "language": "en",
+  "tags": [
+    "respiratory",
+    "ventilation",
+    "dead space",
+    "tidal volume"
+  ],
+  "prerequisites": [],
+  "learningObjectives": [
+    {
+      "id": "resp-alveolar-ventilation-obj-1",
+      "text": "Explain the difference between minute ventilation and alveolar ventilation."
+    },
+    {
+      "id": "resp-alveolar-ventilation-obj-2",
+      "text": "Use the alveolar ventilation equation with consistent units."
+    },
+    {
+      "id": "resp-alveolar-ventilation-obj-3",
+      "text": "Predict how changes in tidal volume, respiratory rate and dead space affect alveolar ventilation."
+    }
+  ],
+  "sections": [
+    {
+      "id": "definition",
+      "heading": "1. Two measures of ventilation",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Minute ventilation",
+          "text": "The total volume of air moved into or out of the respiratory system each minute."
+        },
+        {
+          "type": "equation",
+          "expression": "Minute ventilation = tidal volume × respiratory rate",
+          "caption": "Use litres per minute when tidal volume is in litres per breath and rate is in breaths per minute."
+        },
+        {
+          "type": "paragraph",
+          "text": "Not all inspired air reaches gas-exchanging alveoli. Some remains in conducting airways or enters alveoli that do not participate effectively in gas exchange. This portion is described as dead-space ventilation."
+        },
+        {
+          "type": "definition",
+          "term": "Alveolar ventilation",
+          "text": "The volume of fresh air reaching gas-exchanging regions of the lungs each minute."
+        }
+      ]
+    },
+    {
+      "id": "equation",
+      "heading": "2. The alveolar ventilation equation",
+      "blocks": [
+        {
+          "type": "equation",
+          "expression": "VA = (VT − VD) × f",
+          "caption": "VA: alveolar ventilation; VT: tidal volume; VD: dead-space volume per breath; f: respiratory frequency."
+        },
+        {
+          "type": "paragraph",
+          "text": "All volume terms must use the same units. If VT and VD are entered in millilitres per breath and f is breaths per minute, the result is millilitres per minute. Divide by 1,000 to express it in litres per minute."
+        },
+        {
+          "type": "callout",
+          "title": "Worked example",
+          "text": "Assume VT = 500 mL/breath, VD = 150 mL/breath and f = 12 breaths/min. VA = (500 − 150) × 12 = 4,200 mL/min, or 4.2 L/min. These are illustrative teaching values, not an individual reference target.",
+          "tone": "info"
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "heading": "3. Predicting changes",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Change (others held constant)",
+            "Expected effect on VA",
+            "Reason"
+          ],
+          "rows": [
+            [
+              "Increase respiratory rate",
+              "Increases",
+              "More effective fresh-air volume is delivered each minute."
+            ],
+            [
+              "Increase tidal volume",
+              "Increases",
+              "More air remains after subtracting dead space."
+            ],
+            [
+              "Increase dead space",
+              "Decreases",
+              "A greater part of each breath does not reach effective gas-exchanging regions."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The phrase “others held constant” matters. In a real person, respiratory rate, tidal volume, dead space and metabolic demand can change together. A one-variable experiment isolates one relationship; it does not describe every clinical situation."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "heading": "4. Interpretation and limitations",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Alveolar ventilation is an important determinant of carbon dioxide elimination, but actual arterial carbon dioxide also depends on carbon dioxide production, perfusion and the physiological conditions of the individual."
+        },
+        {
+          "type": "callout",
+          "title": "Common misconception",
+          "text": "A faster respiratory rate does not guarantee greater alveolar ventilation. If breaths become very shallow, a larger proportion of each breath may ventilate dead space.",
+          "tone": "warning"
+        }
+      ]
+    }
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "resp-va-q1",
+      "type": "single-best-answer",
+      "prompt": "Using the worked example, what is alveolar ventilation when VT = 500 mL, VD = 150 mL and f = 12/min?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4.2 L/min"
+        },
+        {
+          "id": "b",
+          "text": "6.0 L/min"
+        },
+        {
+          "id": "c",
+          "text": "7.8 L/min"
+        },
+        {
+          "id": "d",
+          "text": "0.35 L/min"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "VA = (500 − 150) × 12 = 4,200 mL/min = 4.2 L/min.",
+      "distractorExplanations": {
+        "b": "This is minute ventilation: 500 × 12 = 6,000 mL/min.",
+        "c": "This incorrectly adds dead space rather than subtracting it.",
+        "d": "This is the fresh-air volume per breath before multiplying by frequency."
+      }
+    },
+    {
+      "id": "resp-va-q2",
+      "type": "single-best-answer",
+      "prompt": "If dead-space volume increases while tidal volume and respiratory rate remain constant, what happens to alveolar ventilation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It increases"
+        },
+        {
+          "id": "b",
+          "text": "It decreases"
+        },
+        {
+          "id": "c",
+          "text": "It remains unchanged"
+        },
+        {
+          "id": "d",
+          "text": "It becomes equal to minute ventilation"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A larger dead-space volume reduces the effective volume per breath: (VT − VD).",
+      "distractorExplanations": {}
+    }
+  ],
+  "relatedLessonIds": [],
+  "relatedLabIds": [],
+  "relatedCaseIds": [],
+  "references": [],
+  "review": {
+    "status": "draft",
+    "lastReviewedAt": null,
+    "reviewer": null,
+    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+  }
+}

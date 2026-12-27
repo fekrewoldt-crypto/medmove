@@ -28,14 +28,15 @@ export const LABS = [
   },
   {
     id: 'renal', resourceId: 'lab:renal', title: 'Renal & Fluid Lab', system: 'renal',
-    blurb: 'Adjust ADH, aldosterone, filtration and fluid intake. Follow filtered, reabsorbed and excreted loads for water, sodium and potassium.',
+    blurb: 'Adjust GFR, ADH, aldosterone, sodium reabsorption, solute load and plasma electrolytes. Follow filtered, reabsorbed and excreted loads for sodium, potassium and water.',
     objectives: [
       'Apply excretion = filtration - reabsorption + secretion to sodium, potassium and water.',
       'Predict how ADH changes urine volume and concentration.',
-      'Predict how aldosterone moves sodium and potassium.'
+      'Predict how aldosterone moves sodium and potassium in opposite directions.',
+      'Explain why this steady-state model is not a predictor of serum sodium.'
     ],
-    difficulty: 'Intermediate', minutes: 25, status: 'planned', href: null,
-    guidedCount: 0, challengeCount: 0, shell: true
+    difficulty: 'Intermediate', minutes: 25, status: 'available', href: '#/lab/renal',
+    guidedCount: 6, challengeCount: 3, shell: true
   },
   {
     id: 'endocrine', resourceId: 'lab:endocrine', title: 'Endocrine Lab', system: 'endocrine',

@@ -1,0 +1,125 @@
+{
+  "id": "neuro-action-potential",
+  "title": "The Neuronal Action Potential",
+  "subject": "Physiology",
+  "system": "Neurological",
+  "topic": "Membrane electrophysiology",
+  "summary": "Explore how voltage-gated ion channels generate and propagate an action potential in a neuron.",
+  "level": "intermediate",
+  "estimatedMinutes": 20,
+  "language": "en",
+  "tags": [
+    "neurology",
+    "neuron",
+    "action potential",
+    "sodium",
+    "potassium"
+  ],
+  "prerequisites": [],
+  "learningObjectives": [
+    {
+      "id": "neuro-action-potential-obj-1",
+      "text": "Describe the main phases of a neuronal action potential."
+    },
+    {
+      "id": "neuro-action-potential-obj-2",
+      "text": "Explain the roles of voltage-gated sodium and potassium channels."
+    },
+    {
+      "id": "neuro-action-potential-obj-3",
+      "text": "Distinguish threshold from stimulus intensity above threshold in a simplified model."
+    }
+  ],
+  "sections": [
+    {
+      "id": "resting",
+      "heading": "1. Resting membrane potential",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A neuron at rest has a voltage difference across its membrane. This reflects ion concentration gradients and selective membrane permeability, maintained over time by transport processes including the sodium-potassium ATPase. The resting value varies by cell type and physiological conditions."
+        }
+      ]
+    },
+    {
+      "id": "depolarization",
+      "heading": "2. Depolarization",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When membrane depolarization reaches threshold, voltage-gated sodium channels open rapidly. Sodium ions move into the cell down their electrochemical gradient, producing a rapid depolarizing upstroke in the typical neuronal action potential."
+        }
+      ]
+    },
+    {
+      "id": "repolarization",
+      "heading": "3. Repolarization and after-hyperpolarization",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Sodium channels then inactivate, while voltage-gated potassium channels contribute to potassium efflux. The membrane potential returns toward its resting level and may briefly become more negative than the resting level before stabilizing."
+        }
+      ]
+    },
+    {
+      "id": "refractory",
+      "heading": "4. Refractory periods",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Absolute refractory period",
+          "text": "A period during which another conventional action potential cannot be initiated because many sodium channels are inactivated."
+        },
+        {
+          "type": "definition",
+          "term": "Relative refractory period",
+          "text": "A period during which a stronger-than-usual stimulus may be required to initiate another action potential."
+        },
+        {
+          "type": "callout",
+          "title": "Model limitation",
+          "text": "A simplified action-potential diagram is useful for learning phases, but it does not capture every channel subtype, neuronal geometry or synaptic influence.",
+          "tone": "warning"
+        }
+      ]
+    }
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "neuro-ap-q1",
+      "type": "single-best-answer",
+      "prompt": "Which ion movement is most directly associated with the rapid upstroke of a typical neuronal action potential?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sodium entering the cell"
+        },
+        {
+          "id": "b",
+          "text": "Potassium entering the cell"
+        },
+        {
+          "id": "c",
+          "text": "Chloride leaving the cell"
+        },
+        {
+          "id": "d",
+          "text": "Calcium leaving the nucleus"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Rapid opening of voltage-gated sodium channels allows sodium influx and depolarization.",
+      "distractorExplanations": {}
+    }
+  ],
+  "relatedLessonIds": [],
+  "relatedLabIds": [],
+  "relatedCaseIds": [],
+  "references": [],
+  "review": {
+    "status": "draft",
+    "lastReviewedAt": null,
+    "reviewer": null,
+    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+  }
+}

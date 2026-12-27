@@ -1,0 +1,155 @@
+{
+  "id": "renal-nephron",
+  "title": "The Nephron: Filtration, Reabsorption and Secretion",
+  "subject": "Physiology",
+  "system": "Renal",
+  "topic": "Nephron function",
+  "summary": "Understand how the nephron forms urine through filtration, tubular reabsorption and tubular secretion.",
+  "level": "introductory",
+  "estimatedMinutes": 20,
+  "language": "en",
+  "tags": [
+    "renal",
+    "nephron",
+    "filtration",
+    "reabsorption",
+    "secretion"
+  ],
+  "prerequisites": [],
+  "learningObjectives": [
+    {
+      "id": "renal-nephron-obj-1",
+      "text": "Identify the major functional regions of a nephron."
+    },
+    {
+      "id": "renal-nephron-obj-2",
+      "text": "Distinguish filtration, reabsorption and secretion."
+    },
+    {
+      "id": "renal-nephron-obj-3",
+      "text": "Use the renal excretion relationship conceptually."
+    }
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "heading": "1. The nephron as a functional unit",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The nephron is the functional unit of the kidney. It includes a renal corpuscle, where filtration begins, and a tubular system where the filtrate is modified. Different nephron segments have different transport properties and regulatory influences."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Renal corpuscle: glomerular capillaries and Bowman’s capsule.",
+            "Proximal tubule: extensive reabsorption of filtered water and solutes.",
+            "Loop of Henle: contributes to the medullary concentration gradient.",
+            "Distal tubule and collecting system: regulated adjustment of electrolyte and water handling."
+          ],
+          "ordered": false
+        }
+      ]
+    },
+    {
+      "id": "processes",
+      "heading": "2. Three processes",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Filtration",
+          "text": "Movement of water and small solutes from glomerular capillary blood into Bowman’s space across the filtration barrier."
+        },
+        {
+          "type": "definition",
+          "term": "Reabsorption",
+          "text": "Movement of substances from tubular fluid back into the blood."
+        },
+        {
+          "type": "definition",
+          "term": "Secretion",
+          "text": "Movement of substances from blood into tubular fluid."
+        },
+        {
+          "type": "paragraph",
+          "text": "These processes work together. A substance can be filtered, partly reabsorbed and also secreted. The final amount excreted depends on the net result."
+        }
+      ]
+    },
+    {
+      "id": "balance",
+      "heading": "3. Mass balance",
+      "blocks": [
+        {
+          "type": "equation",
+          "expression": "Excretion rate = filtered load − reabsorbed rate + secreted rate",
+          "caption": "Use consistent mass-per-time units for all terms."
+        },
+        {
+          "type": "paragraph",
+          "text": "This relationship is a bookkeeping identity for the amount of a substance handled by the nephron. It does not by itself specify the transport mechanism or whether a particular value is normal."
+        },
+        {
+          "type": "callout",
+          "title": "Example",
+          "text": "If 100 units per minute are filtered, 80 are reabsorbed and 5 are secreted, the excretion rate is 25 units per minute.",
+          "tone": "info"
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "heading": "4. Why regulation matters",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The kidneys contribute to extracellular-fluid volume, electrolyte balance, acid-base regulation and waste elimination. Hormones and local mechanisms influence transport in specific nephron segments."
+        },
+        {
+          "type": "callout",
+          "title": "Common misconception",
+          "text": "Filtration and urine output are not the same thing. Most filtered water is normally reabsorbed before urine is excreted.",
+          "tone": "warning"
+        }
+      ]
+    }
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "renal-nephron-q1",
+      "type": "single-best-answer",
+      "prompt": "Which process moves a substance from tubular fluid back into the blood?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Filtration"
+        },
+        {
+          "id": "b",
+          "text": "Reabsorption"
+        },
+        {
+          "id": "c",
+          "text": "Secretion"
+        },
+        {
+          "id": "d",
+          "text": "Excretion"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Reabsorption returns a substance from the tubular lumen to the blood.",
+      "distractorExplanations": {}
+    }
+  ],
+  "relatedLessonIds": [],
+  "relatedLabIds": [],
+  "relatedCaseIds": [],
+  "references": [],
+  "review": {
+    "status": "draft",
+    "lastReviewedAt": null,
+    "reviewer": null,
+    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+  }
+}

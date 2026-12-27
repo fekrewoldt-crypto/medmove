@@ -8,6 +8,7 @@ import { renderProgress } from './views/progress.js';
 import { renderLabs } from './views/labs.js';
 import { renderLabShell } from './views/labShell.js';
 import * as RespLab from './sim/respiratory.js';
+import * as RenalLab from './sim/renal.js';
 import { getLabMeta } from './data/labs.js';
 import { initPWA } from './ui/pwa.js';
 import { getData, setData, esc, clearToasts } from './utils.js';
@@ -55,7 +56,7 @@ function setActiveNav(name) {
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
 }
 
-const LAB_MODELS = { resp: RespLab.LAB };
+const LAB_MODELS = { resp: RespLab.LAB, renal: RenalLab.LAB };
 
 function renderLab(view, id) {
   if (id === 'heart') return renderHeart(view);

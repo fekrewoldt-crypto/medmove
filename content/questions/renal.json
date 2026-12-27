@@ -1,0 +1,447 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "questions",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "q.glomerularfiltration.001",
+      "type": "single_best_answer",
+      "system": "renal",
+      "subject": "physiology",
+      "topic": "glomerular_filtration",
+      "concepts": [
+        "glomerular_filtration"
+      ],
+      "objectives": [
+        "afferent_arteriole_gfr"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A physiology student studies the pressure forces across the glomerular filtration barrier.",
+      "question": "What is the expected immediate effect of dilating the afferent arteriole, with other conditions held constant?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Glomerular capillary hydrostatic pressure tends to rise, supporting filtration",
+          "explain": "Correct. Afferent dilation generally increases blood flow into the glomerulus and can raise glomerular capillary pressure."
+        },
+        {
+          "id": "b",
+          "text": "Glomerular capillary pressure must fall to zero",
+          "explain": "Afferent dilation does not stop glomerular perfusion."
+        },
+        {
+          "id": "c",
+          "text": "The filtration barrier becomes impermeable",
+          "explain": "Arteriolar tone and barrier permeability are distinct factors."
+        },
+        {
+          "id": "d",
+          "text": "Urine production stops immediately",
+          "explain": "Afferent dilation does not directly stop filtration."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Afferent arteriolar dilation generally increases glomerular blood flow and glomerular capillary hydrostatic pressure, tending to increase GFR within physiological limits.",
+        "concept": "GFR depends on net filtration pressure and the filtration coefficient.",
+        "misconception": "Do not confuse the effect of afferent dilation with efferent dilation or with changes in the filtration barrier."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "renal-gfr",
+          "renal-nephron"
+        ],
+        "labs": [
+          "lab:renal"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 25.5: Physiology of Urine Formation",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-5-physiology-of-urine-formation"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "gfr"
+      ]
+    },
+    {
+      "id": "q.filteredload.002",
+      "type": "calculation",
+      "system": "renal",
+      "subject": "physiology",
+      "topic": "glomerular_filtration",
+      "concepts": [
+        "glomerular_filtration"
+      ],
+      "objectives": [
+        "filtered_load_calculation"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A simplified renal model has a GFR of 125 mL/min and a freely filtered plasma solute concentration of 1.2 mg/mL.",
+      "question": "Calculate the filtered load of the solute in mg/min. Use filtered load = GFR × plasma concentration.",
+      "answer": {
+        "value": 150,
+        "unit": "mg/min",
+        "tolerance": 0.5
+      },
+      "explanation": {
+        "correct": "Filtered load = 125 mL/min × 1.2 mg/mL = 150 mg/min. The mL units cancel, leaving mg/min.",
+        "concept": "Use the stated equation, retain consistent units and show the arithmetic.",
+        "misconception": "A common error is mixing units or omitting one term from the equation."
+      },
+      "hints": [
+        "Write the formula first, then substitute the values."
+      ],
+      "related": {
+        "lessons": [
+          "renal-gfr"
+        ],
+        "labs": [
+          "lab:renal"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 25.5: Physiology of Urine Formation",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-5-physiology-of-urine-formation"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "calculation",
+        "filtered_load"
+      ]
+    },
+    {
+      "id": "q.adhwater.003",
+      "type": "single_best_answer",
+      "system": "renal",
+      "subject": "physiology",
+      "topic": "adh_water_balance",
+      "concepts": [
+        "adh_water_balance"
+      ],
+      "objectives": [
+        "adh_collecting_duct"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A person has increased plasma osmolality after limited water intake.",
+      "question": "Which renal effect is most directly promoted by increased antidiuretic hormone activity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reduced water permeability of collecting ducts",
+          "explain": "ADH increases water permeability by promoting aquaporin insertion."
+        },
+        {
+          "id": "b",
+          "text": "Increased water reabsorption in collecting ducts",
+          "explain": "Correct. ADH promotes aquaporin-2 insertion in collecting-duct principal cells, increasing water reabsorption."
+        },
+        {
+          "id": "c",
+          "text": "Complete inhibition of glomerular filtration",
+          "explain": "ADH does not switch off filtration."
+        },
+        {
+          "id": "d",
+          "text": "Increased sodium loss by blocking aldosterone receptors",
+          "explain": "That is not the principal action of ADH."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "ADH increases collecting-duct water permeability through aquaporin channels, helping conserve water and concentrate urine.",
+        "concept": "ADH regulates water reabsorption and contributes to plasma osmolality control.",
+        "misconception": "ADH is not the same hormone as aldosterone; their renal actions differ."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "renal-nephron"
+        ],
+        "labs": [
+          "lab:renal"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 25.8: Endocrine Regulation of Kidney Function",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "adh",
+        "water"
+      ]
+    },
+    {
+      "id": "q.aldosterone.004",
+      "type": "single_best_answer",
+      "system": "renal",
+      "subject": "physiology",
+      "topic": "aldosterone_sodium",
+      "concepts": [
+        "aldosterone_sodium",
+        "potassium_homeostasis"
+      ],
+      "objectives": [
+        "aldosterone_effects"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A student examines the effect of aldosterone on the distal nephron.",
+      "question": "Which combination is most consistent with aldosterone activity in principal cells?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Less sodium reabsorption and less potassium secretion",
+          "explain": "Aldosterone generally promotes sodium reabsorption and potassium secretion."
+        },
+        {
+          "id": "b",
+          "text": "More sodium reabsorption and more potassium secretion",
+          "explain": "Correct. Aldosterone increases distal sodium reabsorption and potassium secretion."
+        },
+        {
+          "id": "c",
+          "text": "More glucose filtration and no electrolyte effects",
+          "explain": "Aldosterone primarily affects sodium and potassium handling, not glucose filtration."
+        },
+        {
+          "id": "d",
+          "text": "More water secretion into the tubular lumen",
+          "explain": "Aldosterone promotes sodium retention; water handling is influenced by osmotic forces and ADH."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "Aldosterone promotes sodium reabsorption and potassium secretion in the distal nephron. Water may follow retained sodium depending on other physiological conditions.",
+        "concept": "Aldosterone is a mineralocorticoid important in sodium and potassium balance.",
+        "misconception": "Aldosterone does not directly function as the collecting-duct water channel signal; that is a major role of ADH."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "renal-nephron"
+        ],
+        "labs": [
+          "lab:renal"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 25.8: Endocrine Regulation of Kidney Function",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 26.3: Electrolyte Balance",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/26-3-electrolyte-balance"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "aldosterone"
+      ]
+    },
+    {
+      "id": "q.potassium.005",
+      "type": "multiple_select",
+      "system": "renal",
+      "subject": "physiology",
+      "topic": "potassium_homeostasis",
+      "concepts": [
+        "potassium_homeostasis",
+        "aldosterone_sodium"
+      ],
+      "objectives": [
+        "k_shift_and_excretion"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional learner is asked to identify mechanisms that lower extracellular potassium concentration.",
+      "question": "Select two mechanisms that can lower extracellular potassium.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increased aldosterone effect promoting renal potassium secretion",
+          "explain": "Correct. Aldosterone increases potassium secretion in the distal nephron."
+        },
+        {
+          "id": "b",
+          "text": "Insulin-stimulated movement of potassium into cells",
+          "explain": "Correct. Insulin promotes cellular uptake of potassium, lowering extracellular concentration."
+        },
+        {
+          "id": "c",
+          "text": "Cell lysis releasing intracellular potassium",
+          "explain": "Cell injury can raise extracellular potassium."
+        },
+        {
+          "id": "d",
+          "text": "Reduced renal potassium excretion",
+          "explain": "Reduced excretion can increase extracellular potassium."
+        },
+        {
+          "id": "e",
+          "text": "Acidosis always drives potassium into cells",
+          "explain": "Acid-base effects vary by mechanism; this statement is overly absolute and is not a reliable general rule."
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "correct": "Aldosterone can increase renal potassium excretion, while insulin stimulates cellular potassium uptake. These are distinct mechanisms that can lower extracellular potassium.",
+        "concept": "Potassium homeostasis depends on both transcellular shifts and renal excretion.",
+        "misconception": "A learner should not attribute all potassium changes to the kidneys; rapid shifts between intracellular and extracellular compartments also matter."
+      },
+      "hints": [
+        "Evaluate each statement independently; select the number requested."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:renal",
+          "lab:endocrine"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 25.8: Endocrine Regulation of Kidney Function",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-8-endocrine-regulation-of-kidney-function"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 26.3: Electrolyte Balance",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/26-3-electrolyte-balance"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "potassium",
+        "aldosterone"
+      ]
+    },
+    {
+      "id": "q.tubularbalance.006",
+      "type": "calculation",
+      "system": "renal",
+      "subject": "physiology",
+      "topic": "glomerular_filtration",
+      "concepts": [
+        "glomerular_filtration"
+      ],
+      "objectives": [
+        "tubular_mass_balance"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A simplified nephron model filters 720 mg/min of a substance and secretes 35 mg/min. The measured excretion rate is 155 mg/min.",
+      "question": "Calculate the reabsorbed quantity in mg/min. Use excretion = filtration − reabsorption + secretion.",
+      "answer": {
+        "value": 600,
+        "unit": "mg/min",
+        "tolerance": 0.5
+      },
+      "explanation": {
+        "correct": "Using the mass-balance equation: reabsorption = filtration + secretion − excretion = 720 + 35 − 155 = 600 mg/min.",
+        "concept": "Use the stated equation, retain consistent units and show the arithmetic.",
+        "misconception": "A common error is mixing units or omitting one term from the equation."
+      },
+      "hints": [
+        "Write the formula first, then substitute the values."
+      ],
+      "related": {
+        "lessons": [
+          "renal-gfr"
+        ],
+        "labs": [
+          "lab:renal"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 25.5: Physiology of Urine Formation",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-5-physiology-of-urine-formation"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "calculation",
+        "mass_balance"
+      ]
+    }
+  ]
+}

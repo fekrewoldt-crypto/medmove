@@ -1,0 +1,379 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "questions",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "q.hemoglobinoxygen.001",
+      "type": "single_best_answer",
+      "system": "heme",
+      "subject": "physiology",
+      "topic": "hemoglobin_oxygen",
+      "concepts": [
+        "hemoglobin_oxygen",
+        "oxygen_transport"
+      ],
+      "objectives": [
+        "haemoglobin_binding"
+      ],
+      "difficulty": 1,
+      "estimatedSeconds": 75,
+      "vignette": "A student compares oxygen transport in plasma and red blood cells.",
+      "question": "Which statement about haemoglobin is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each haemoglobin molecule can reversibly bind up to four oxygen molecules",
+          "explain": "Correct. Adult haemoglobin has four heme groups, each capable of binding one oxygen molecule."
+        },
+        {
+          "id": "b",
+          "text": "Haemoglobin is found only in platelets",
+          "explain": "Haemoglobin is the major oxygen-binding protein inside red blood cells."
+        },
+        {
+          "id": "c",
+          "text": "Haemoglobin carries oxygen by converting it to bicarbonate",
+          "explain": "Bicarbonate is a major transport form for carbon dioxide."
+        },
+        {
+          "id": "d",
+          "text": "Haemoglobin cannot release oxygen in peripheral tissues",
+          "explain": "Oxygen binding is reversible, allowing delivery to tissues."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Haemoglobin contains four heme groups and can reversibly bind up to four oxygen molecules. Oxygen is loaded in the lungs and released according to tissue conditions.",
+        "concept": "Haemoglobin is central to blood oxygen content and transport.",
+        "misconception": "Oxygen content is not determined by PaO2 alone; haemoglobin concentration and saturation are also important."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heme",
+          "lab:resp"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 22.5: Transport of Gases",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "haemoglobin",
+        "oxygen"
+      ]
+    },
+    {
+      "id": "q.anemiapatterns.002",
+      "type": "single_best_answer",
+      "system": "heme",
+      "subject": "pathology",
+      "topic": "anemia_patterns",
+      "concepts": [
+        "anemia_patterns"
+      ],
+      "objectives": [
+        "mcv_classification"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional adult has a low haemoglobin concentration and an MCV of 68 fL on a complete blood count.",
+      "question": "How is this red-cell size pattern classified?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Macrocytic",
+          "explain": "Macrocytosis refers to an increased MCV."
+        },
+        {
+          "id": "b",
+          "text": "Microcytic",
+          "explain": "Correct. A reduced MCV indicates smaller-than-usual red cells; the cause requires further assessment."
+        },
+        {
+          "id": "c",
+          "text": "Normocytic",
+          "explain": "Normocytic anaemia has an MCV within the laboratory's reference interval."
+        },
+        {
+          "id": "d",
+          "text": "Thrombocytopenic",
+          "explain": "This term describes a low platelet count, not red-cell size."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "An MCV of 68 fL is a microcytic pattern in a typical adult context. MCV classifies cell size but does not, by itself, establish the cause.",
+        "concept": "MCV helps classify anaemia by average red-cell volume.",
+        "misconception": "A low MCV does not prove a single cause; iron deficiency and thalassaemia are among possible causes requiring context and further tests."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heme"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Complete Blood Count (CBC): Medical Test",
+          "year": 2024,
+          "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+        },
+        {
+          "org": "World Health Organization",
+          "title": "Guideline on haemoglobin cutoffs to define anaemia in individuals and populations",
+          "year": 2024,
+          "url": "https://www.who.int/publications/i/item/9789240088542"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "mcv",
+        "microcytosis"
+      ]
+    },
+    {
+      "id": "q.hemostasis.003",
+      "type": "single_best_answer",
+      "system": "heme",
+      "subject": "physiology",
+      "topic": "hemostasis",
+      "concepts": [
+        "hemostasis"
+      ],
+      "objectives": [
+        "primary_hemostasis"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A small blood vessel is damaged and the body begins limiting blood loss.",
+      "question": "Which event is part of primary haemostasis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Formation of a platelet plug at the site of vessel injury",
+          "explain": "Correct. Platelet adhesion and aggregation form a temporary platelet plug."
+        },
+        {
+          "id": "b",
+          "text": "Breakdown of all fibrin in circulation",
+          "explain": "Fibrinolysis breaks down fibrin and is distinct from initial plug formation."
+        },
+        {
+          "id": "c",
+          "text": "Production of red blood cells in the spleen",
+          "explain": "Erythropoiesis is not a primary haemostatic step."
+        },
+        {
+          "id": "d",
+          "text": "Dissolution of the vessel wall",
+          "explain": "Vessel injury triggers haemostatic mechanisms; wall dissolution is not a normal step."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Primary haemostasis includes platelet adhesion, activation and aggregation to form a platelet plug. Coagulation subsequently stabilizes the plug with fibrin.",
+        "concept": "Haemostasis includes vascular response, platelet plug formation and coagulation.",
+        "misconception": "A platelet plug is not identical to a fully stabilized fibrin clot."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heme"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 18.5: Hemostasis",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "platelets",
+        "clotting"
+      ]
+    },
+    {
+      "id": "q.oxygencontent.004",
+      "type": "calculation",
+      "system": "heme",
+      "subject": "physiology",
+      "topic": "hemoglobin_oxygen",
+      "concepts": [
+        "hemoglobin_oxygen",
+        "oxygen_transport"
+      ],
+      "objectives": [
+        "arterial_oxygen_content"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A simplified arterial sample has haemoglobin 15 g/dL, oxygen saturation 98% and PaO2 100 mmHg. Use CaO2 = (1.34 × Hb × SaO2 as a fraction) + (0.003 × PaO2).",
+      "question": "Calculate arterial oxygen content in mL O2/dL, rounding to one decimal place.",
+      "answer": {
+        "value": 20.0,
+        "unit": "mL O2/dL",
+        "tolerance": 0.15
+      },
+      "explanation": {
+        "correct": "CaO2 = (1.34 × 15 g/dL × 0.98) + (0.003 × 100 mmHg) = 19.698 + 0.300 = 19.998, approximately 20.0 mL O2/dL.",
+        "concept": "Use the stated equation, retain consistent units and show the arithmetic.",
+        "misconception": "A common error is mixing units or omitting one term from the equation."
+      },
+      "hints": [
+        "Write the formula first, then substitute the values."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heme",
+          "lab:resp"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 22.5: Transport of Gases",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases"
+        },
+        {
+          "org": "StatPearls Publishing",
+          "title": "StatPearls: Hypoxia and Hypoxemia",
+          "year": 2026,
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK482316/",
+          "note": "Supports the arterial oxygen content equation."
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "calculation",
+        "oxygen_content"
+      ]
+    },
+    {
+      "id": "q.platelets.005",
+      "type": "multiple_select",
+      "system": "heme",
+      "subject": "physiology",
+      "topic": "hemostasis",
+      "concepts": [
+        "hemostasis"
+      ],
+      "objectives": [
+        "hemostasis_sequence"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A learner reviews the sequence of normal haemostasis after a small vessel injury.",
+      "question": "Select two events that occur during haemostasis.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Platelets adhere and aggregate to form a temporary plug",
+          "explain": "Correct. Platelet plug formation is part of primary haemostasis."
+        },
+        {
+          "id": "b",
+          "text": "Thrombin converts fibrinogen to fibrin",
+          "explain": "Correct. Fibrin formation helps stabilize the developing clot."
+        },
+        {
+          "id": "c",
+          "text": "Red cells synthesize clotting factors after injury",
+          "explain": "Red cells do not synthesize the principal plasma coagulation factors."
+        },
+        {
+          "id": "d",
+          "text": "The clotting process permanently blocks all vessels",
+          "explain": "Normal haemostasis is localized and regulated; it does not intentionally block all vessels."
+        }
+      ],
+      "answer": [
+        "a",
+        "b"
+      ],
+      "explanation": {
+        "correct": "Platelet plug formation and fibrin generation are two complementary stages in the haemostatic response.",
+        "concept": "Primary haemostasis forms the platelet plug; coagulation generates fibrin to stabilize it.",
+        "misconception": "Do not confuse controlled local haemostasis with widespread thrombosis."
+      },
+      "hints": [
+        "Evaluate each statement independently; select the number requested."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heme"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 18.5: Hemostasis",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/18-5-hemostasis"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "platelets",
+        "fibrin"
+      ]
+    }
+  ]
+}

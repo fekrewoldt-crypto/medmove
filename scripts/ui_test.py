@@ -496,7 +496,7 @@ def block_labs(browser):
     check("lab hub empty state", page.locator(".labs-empty").count() == 1)
     page.fill("#labSearch", "")
     page.select_option("#labStatus", "planned")
-    check("planned labs are labelled, not linked", page.locator(".lab-card").count() == 4 and page.locator(".lab-card a.btn").count() == 0)
+    check("planned labs are labelled, not linked", page.locator(".lab-card").count() == 3 and page.locator(".lab-card a.btn").count() == 0)
     page.select_option("#labStatus", "all")
     shot(page, "22_labs_hub")
 
@@ -562,8 +562,25 @@ def block_labs(browser):
     card = page.locator(".lab-card", has_text="Respiratory Lab").inner_text().lower()
     check("hub shows lab progress after return", "1/6 guided" in card and "mastery 6" in card, card[:120])
 
-    page.goto(BASE + "/#/lab/renal", wait_until="networkidle")
+    page.goto(BASE + "/#/lab/endocrine", wait_until="networkidle")
     check("planned lab route is honest about not being built", "not built yet" in page.locator("#view").inner_text())
+
+    # --- Renal & Fluid Lab on the shared shell
+    page.goto(BASE + "/#/lab/renal", wait_until="networkidle")
+    page.wait_for_selector("#labMetrics")
+    check("renal lab opens with ten live metrics", page.locator(".lab-metric").count() == 10 and page.locator(".lab-flag.good").count() == 1)
+    page.evaluate("() => { const i = document.getElementById('in-adh'); i.value = '0.9'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    page.wait_for_timeout(100)
+    check("renal ADH slider concentrates urine and lowers volume", "1085" in page.locator(".lab-metric", has_text="Urine osmolality").inner_text() and "0.55" in page.locator(".lab-metric", has_text="Urine volume").inner_text())
+    page.click("[data-mode=challenge]")
+    page.wait_for_selector("[data-challenge]")
+    check("renal challenges listed", page.locator("[data-challenge]").count() == 3)
+    page.click("[data-challenge=diabetes_insipidus]")
+    page.wait_for_selector("#cHint")
+    page.evaluate("() => { const i = document.getElementById('in-adh'); i.value = '0.3'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    page.wait_for_timeout(120)
+    check("renal challenge solves when ADH reaches the goal", "Solved." in page.locator(".gexp-result").inner_text(), page.locator(".gexp-result").inner_text())
+    shot(page, "25_renal_challenge")
 
     m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     mp = m.new_page()

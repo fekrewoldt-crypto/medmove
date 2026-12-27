@@ -1,0 +1,133 @@
+{
+  "id": "endo-glucose-homeostasis",
+  "title": "Glucose Homeostasis: Insulin and Glucagon",
+  "subject": "Physiology",
+  "system": "Endocrine",
+  "topic": "Glucose regulation",
+  "summary": "Understand how insulin and glucagon contribute to regulation of blood glucose across feeding and fasting states.",
+  "level": "introductory",
+  "estimatedMinutes": 19,
+  "language": "en",
+  "tags": [
+    "endocrine",
+    "insulin",
+    "glucagon",
+    "glucose",
+    "pancreas"
+  ],
+  "prerequisites": [],
+  "learningObjectives": [
+    {
+      "id": "endo-glucose-homeostasis-obj-1",
+      "text": "Describe the pancreatic sources of insulin and glucagon."
+    },
+    {
+      "id": "endo-glucose-homeostasis-obj-2",
+      "text": "Explain the broad effects of insulin and glucagon on glucose homeostasis."
+    },
+    {
+      "id": "endo-glucose-homeostasis-obj-3",
+      "text": "Describe negative feedback in the regulation of blood glucose."
+    }
+  ],
+  "sections": [
+    {
+      "id": "islets",
+      "heading": "1. Pancreatic endocrine cells",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The pancreatic islets contain several endocrine cell types. Beta cells secrete insulin and alpha cells secrete glucagon. These hormones have complementary roles in coordinating fuel availability, especially during transitions between feeding and fasting."
+        }
+      ]
+    },
+    {
+      "id": "insulin",
+      "heading": "2. Insulin after nutrient intake",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "After carbohydrate-containing food is absorbed, rising blood glucose is one stimulus for insulin secretion. Insulin promotes glucose uptake in insulin-sensitive tissues and supports storage and use of nutrients. Its effects also influence hepatic glucose production and other metabolic pathways."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Insulin supports glucose uptake in skeletal muscle and adipose tissue through regulated glucose transporter activity.",
+            "Insulin promotes glycogen synthesis in liver and muscle.",
+            "Insulin suppresses hepatic glucose output in the fed state."
+          ],
+          "ordered": false
+        }
+      ]
+    },
+    {
+      "id": "glucagon",
+      "heading": "3. Glucagon during fasting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Glucagon is secreted by pancreatic alpha cells and acts importantly on the liver. It supports maintenance of blood glucose during fasting by promoting hepatic glycogen breakdown and gluconeogenesis, within the wider hormonal and metabolic context."
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "heading": "4. Negative feedback",
+      "blocks": [
+        {
+          "type": "equation",
+          "expression": "Rising blood glucose → increased insulin effect → glucose tends to fall toward its regulated range",
+          "caption": "Simplified conceptual sequence; the real response involves multiple hormones, organs and time scales."
+        },
+        {
+          "type": "paragraph",
+          "text": "As glucose availability changes, hormone secretion changes. This is a feedback system, not a fixed one-way switch. Exercise, illness, food intake and many other factors can alter the response."
+        },
+        {
+          "type": "callout",
+          "title": "Clinical connection",
+          "text": "The DKA case in MedMove can connect this physiology to insulin deficiency, altered metabolism, ketone production and fluid-electrolyte disturbance. The simulation should teach mechanisms, not provide treatment instructions for real patients.",
+          "tone": "info"
+        }
+      ]
+    }
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "endo-glucose-q1",
+      "type": "single-best-answer",
+      "prompt": "Which pancreatic cell type secretes insulin?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Alpha cell"
+        },
+        {
+          "id": "b",
+          "text": "Beta cell"
+        },
+        {
+          "id": "c",
+          "text": "Delta cell"
+        },
+        {
+          "id": "d",
+          "text": "Acinar cell"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Pancreatic beta cells secrete insulin.",
+      "distractorExplanations": {}
+    }
+  ],
+  "relatedLessonIds": [],
+  "relatedLabIds": [],
+  "relatedCaseIds": [],
+  "references": [],
+  "review": {
+    "status": "draft",
+    "lastReviewedAt": null,
+    "reviewer": null,
+    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+  }
+}

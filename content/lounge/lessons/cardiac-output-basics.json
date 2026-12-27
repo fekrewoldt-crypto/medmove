@@ -1,0 +1,124 @@
+{
+  "id": "cardiac-output-basics",
+  "title": "Cardiac Output and Stroke Volume",
+  "subject": "Physiology",
+  "system": "Cardiovascular",
+  "topic": "Cardiac performance",
+  "summary": "Understand the relationship between heart rate, stroke volume and cardiac output.",
+  "level": "introductory",
+  "estimatedMinutes": 14,
+  "language": "en",
+  "tags": [
+    "cardiovascular",
+    "heart",
+    "cardiac output",
+    "stroke volume"
+  ],
+  "prerequisites": [],
+  "learningObjectives": [
+    {
+      "id": "cardiac-output-basics-obj-1",
+      "text": "Define heart rate, stroke volume and cardiac output."
+    },
+    {
+      "id": "cardiac-output-basics-obj-2",
+      "text": "Calculate cardiac output using consistent units."
+    },
+    {
+      "id": "cardiac-output-basics-obj-3",
+      "text": "Explain why heart rate alone does not determine cardiac output."
+    }
+  ],
+  "sections": [
+    {
+      "id": "definitions",
+      "heading": "1. Core variables",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Heart rate (HR)",
+          "text": "Number of heart beats per minute."
+        },
+        {
+          "type": "definition",
+          "term": "Stroke volume (SV)",
+          "text": "Volume of blood ejected by a ventricle with each beat."
+        },
+        {
+          "type": "definition",
+          "term": "Cardiac output (CO)",
+          "text": "Volume of blood pumped by one ventricle per minute."
+        }
+      ]
+    },
+    {
+      "id": "equation",
+      "heading": "2. Cardiac output equation",
+      "blocks": [
+        {
+          "type": "equation",
+          "expression": "CO = HR × SV",
+          "caption": "If HR is beats/min and SV is mL/beat, CO is mL/min. Divide by 1,000 to express L/min."
+        },
+        {
+          "type": "paragraph",
+          "text": "For an illustrative example, HR = 70 beats/min and SV = 70 mL/beat gives CO = 4,900 mL/min, or 4.9 L/min. This arithmetic example is not a universal normal value."
+        }
+      ]
+    },
+    {
+      "id": "interpret",
+      "heading": "3. Interpreting changes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "If stroke volume falls while heart rate remains unchanged, cardiac output falls. If heart rate rises, the effect on cardiac output depends on what happens to stroke volume and on the context. At very high rates, reduced filling time can limit stroke volume."
+        },
+        {
+          "type": "callout",
+          "title": "Connect to Heart Lab",
+          "text": "Use the Heart Lab to change heart rate and contractility separately, then compare the model’s stroke volume and cardiac output.",
+          "tone": "info"
+        }
+      ]
+    }
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "card-co-q1",
+      "type": "single-best-answer",
+      "prompt": "A model uses HR = 80 beats/min and SV = 60 mL/beat. What is cardiac output?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3.2 L/min"
+        },
+        {
+          "id": "b",
+          "text": "4.8 L/min"
+        },
+        {
+          "id": "c",
+          "text": "6.0 L/min"
+        },
+        {
+          "id": "d",
+          "text": "8.0 L/min"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "80 × 60 = 4,800 mL/min = 4.8 L/min.",
+      "distractorExplanations": {}
+    }
+  ],
+  "relatedLessonIds": [],
+  "relatedLabIds": [],
+  "relatedCaseIds": [],
+  "references": [],
+  "review": {
+    "status": "draft",
+    "lastReviewedAt": null,
+    "reviewer": null,
+    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+  }
+}

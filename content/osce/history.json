@@ -1,0 +1,686 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "osce",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "osce.history.001",
+      "type": "history_taking",
+      "title": "Focused history: an adolescent with thirst and vomiting",
+      "system": "endocrine",
+      "subject": "skills",
+      "concepts": [
+        "glucose_homeostasis",
+        "insulin_signalling"
+      ],
+      "objectives": [
+        "focused_history",
+        "adolescent_communication"
+      ],
+      "difficulty": 2,
+      "minutes": 8,
+      "instructions": "You are a medical student in an emergency department. Take a focused history from a 15-year-old patient accompanied by a parent. Explore the presenting symptoms, relevant background and immediate concerns. Do not perform a physical examination. At the end, summarize the information to the examiner.",
+      "patientContext": "A fictional 15-year-old student from Gondar is seated with a parent. The patient is tired but able to answer short questions.",
+      "openingLine": "Hello doctor. I feel very thirsty and tired.",
+      "learningObjectives": [
+        "Introduces self, confirms identity and asks what matters most to the patient and parent",
+        "Explores the onset, duration and progression of thirst and frequent urination",
+        "Explores vomiting, oral intake, abdominal symptoms, breathing and alertness",
+        "Asks relevant medical, medication, allergy and family history",
+        "Summarizes key positives and checks whether the patient wants to add anything"
+      ],
+      "patientFacts": [
+        {
+          "id": "p1",
+          "topic": "thirst",
+          "fact": "I have been very thirsty for about three days. I keep asking for water, even at night.",
+          "triggers": [
+            "very thirsty",
+            "water intake",
+            "night drinks"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p2",
+          "topic": "urination",
+          "fact": "I have been passing urine more often than usual, including during the night.",
+          "triggers": [
+            "frequent urination",
+            "passing urine",
+            "night toilet"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p3",
+          "topic": "vomiting",
+          "fact": "I have had repeated vomiting since yesterday and struggle to keep meals down.",
+          "triggers": [
+            "repeated vomiting",
+            "keeping meals",
+            "nausea episodes"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p4",
+          "topic": "weight",
+          "fact": "My clothes have become loose over the past few weeks.",
+          "triggers": [
+            "loose clothes",
+            "weight change",
+            "weight loss"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p5",
+          "topic": "breathing",
+          "fact": "My breathing feels deep and fast today.",
+          "triggers": [
+            "deep breathing",
+            "breathless feeling",
+            "breathing pattern"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p6",
+          "topic": "alertness",
+          "fact": "My mother says I was unusually sleepy and difficult to wake this morning.",
+          "triggers": [
+            "excessive sleepiness",
+            "hard to wake",
+            "alertness change"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p7",
+          "topic": "pain",
+          "fact": "I have some discomfort in my stomach, but I cannot point to one exact place.",
+          "triggers": [
+            "stomach discomfort",
+            "tummy ache",
+            "abdominal discomfort"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p8",
+          "topic": "family",
+          "fact": "I do not know of anyone in my close family who has diabetes.",
+          "triggers": [
+            "family diabetes",
+            "relative with diabetes",
+            "diabetes in relatives"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p9",
+          "topic": "medicines",
+          "fact": "I have not taken any regular medicines.",
+          "triggers": [
+            "regular medicines",
+            "daily tablets",
+            "medicine use"
+          ],
+          "critical": false
+        }
+      ],
+      "requiredTasks": [
+        {
+          "id": "t1",
+          "text": "Introduces self, confirms identity and asks what matters most to the patient and parent",
+          "weight": 1
+        },
+        {
+          "id": "t2",
+          "text": "Explores the onset, duration and progression of thirst and frequent urination",
+          "weight": 2
+        },
+        {
+          "id": "t3",
+          "text": "Explores vomiting, oral intake, abdominal symptoms, breathing and alertness",
+          "weight": 2
+        },
+        {
+          "id": "t4",
+          "text": "Asks relevant medical, medication, allergy and family history",
+          "weight": 1
+        },
+        {
+          "id": "t5",
+          "text": "Summarizes key positives and checks whether the patient wants to add anything",
+          "weight": 1
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "domain": "comm",
+          "item": "Introduces self and role and confirms the patient's preferred name",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c2",
+          "domain": "comm",
+          "item": "Uses an open question to invite the patient's account before focused questions",
+          "weight": 2,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c3",
+          "domain": "history",
+          "item": "Asks about increased thirst and its duration",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p1"
+          ]
+        },
+        {
+          "id": "c4",
+          "domain": "history",
+          "item": "Asks about frequency and timing of urination",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p2"
+          ]
+        },
+        {
+          "id": "c5",
+          "domain": "history",
+          "item": "Asks about vomiting and ability to keep food or fluid down",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p3"
+          ]
+        },
+        {
+          "id": "c6",
+          "domain": "history",
+          "item": "Asks about recent weight change",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p4"
+          ]
+        },
+        {
+          "id": "c7",
+          "domain": "history",
+          "item": "Asks about breathing pattern and onset",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p5"
+          ]
+        },
+        {
+          "id": "c8",
+          "domain": "history",
+          "item": "Clarifies the change in alertness reported by the parent",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p6"
+          ]
+        },
+        {
+          "id": "c9",
+          "domain": "history",
+          "item": "Asks about abdominal discomfort and its characteristics",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p7"
+          ]
+        },
+        {
+          "id": "c10",
+          "domain": "history",
+          "item": "Asks about relevant family history",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p8"
+          ]
+        },
+        {
+          "id": "c11",
+          "domain": "history",
+          "item": "Asks about current medicines and relevant allergies",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p9"
+          ]
+        },
+        {
+          "id": "c12",
+          "domain": "organisation",
+          "item": "Summarizes the history and invites correction or additional concerns",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        }
+      ],
+      "criticalErrors": [
+        {
+          "id": "e1",
+          "text": "Dismisses reported altered alertness or deep rapid breathing without acknowledging their importance",
+          "penalty": 2
+        }
+      ],
+      "rubric": {
+        "globalRating": [
+          {
+            "score": 1,
+            "label": "Needs development",
+            "descriptor": "The approach is disorganized, omits important steps and requires substantial prompting."
+          },
+          {
+            "score": 2,
+            "label": "Approaching",
+            "descriptor": "Some relevant steps are completed, but important elements or clear communication are inconsistent."
+          },
+          {
+            "score": 3,
+            "label": "Competent",
+            "descriptor": "The learner completes the key steps in a logical, safe and understandable manner."
+          },
+          {
+            "score": 4,
+            "label": "Strong",
+            "descriptor": "The learner is systematic, respectful, efficient and responsive to the patient's needs."
+          }
+        ],
+        "passPercent": 70
+      },
+      "modelApproach": [
+        "Introduces self, confirms the patient's identity and asks what is most worrying them.",
+        "Begins with an open invitation such as 'Can you tell me what has been happening?'",
+        "Clarifies thirst and urinary frequency, including onset, duration, progression and night-time symptoms.",
+        "Explores vomiting, intake, abdominal discomfort, breathing and the reported change in alertness.",
+        "Asks about relevant past history, medicines, allergies and family history.",
+        "Summarizes the positive and negative findings in a concise problem representation.",
+        "Closes by checking whether the patient or parent wishes to add anything and communicates any concerning features to the supervising clinician."
+      ],
+      "feedback": {
+        "byDomain": {
+          "history": "Prioritize symptom chronology and associated features; avoid jumping to a label before the history is complete.",
+          "comm": "Use open questions first, then focused clarification; include the adolescent in the conversation while respecting the parent's role.",
+          "organisation": "Summarize the high-value positives and danger features before presenting the history."
+        }
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Clinical Nursing Skills, Section 4.2: Data Collection and Documentation",
+          "year": 2023,
+          "url": "https://openstax.org/books/clinical-nursing-skills/pages/4-2-data-collection-and-documentation"
+        },
+        {
+          "org": "World Health Organization",
+          "title": "Pocket book of hospital care for children: Guidelines for the management of common childhood illnesses",
+          "year": 2013,
+          "edition": "2nd ed.",
+          "url": "https://www.who.int/publications/i/item/9789241548373"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Patient and facts are fictional. Not clinically reviewed."
+      },
+      "tags": [
+        "history",
+        "endocrine",
+        "fictional"
+      ]
+    },
+    {
+      "id": "osce.history.002",
+      "type": "history_taking",
+      "title": "Focused history: urinary symptoms and flank discomfort",
+      "system": "renal",
+      "subject": "skills",
+      "concepts": [
+        "glomerular_filtration",
+        "adh_water_balance"
+      ],
+      "objectives": [
+        "focused_history",
+        "urinary_symptoms"
+      ],
+      "difficulty": 2,
+      "minutes": 8,
+      "instructions": "You are a medical student in an outpatient assessment area. Take a focused history from a 24-year-old adult with urinary symptoms and discomfort near the back. Explore the symptoms, relevant background and associated features. Do not examine the patient. Finish with a concise summary.",
+      "patientContext": "A fictional 24-year-old adult from Amhara attends with urinary discomfort and intermittent pain in the side of the back.",
+      "openingLine": "It stings when I pass urine, and my side has been hurting.",
+      "learningObjectives": [
+        "Establishes the main symptom, onset and location of discomfort",
+        "Explores urinary symptoms and associated systemic features",
+        "Asks relevant reproductive, medication and allergy history where appropriate",
+        "Summarizes the findings and checks the patient's concerns"
+      ],
+      "patientFacts": [
+        {
+          "id": "p1",
+          "topic": "flank_pain",
+          "fact": "The ache is mostly on my right side, around the back below the ribs.",
+          "triggers": [
+            "side pain",
+            "back near ribs",
+            "one-sided ache"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p2",
+          "topic": "dysuria",
+          "fact": "It burns when I pass urine, especially near the end.",
+          "triggers": [
+            "burning on urination",
+            "pain while passing",
+            "stinging during voiding"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p3",
+          "topic": "frequency",
+          "fact": "I have been going to the toilet much more often than usual.",
+          "triggers": [
+            "frequent toilet trips",
+            "urinate more often",
+            "increased voiding frequency"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p4",
+          "topic": "fever",
+          "fact": "I felt hot and had shivering last night, but I did not measure my temperature.",
+          "triggers": [
+            "feverish feeling",
+            "shivering episodes",
+            "temperature measurement"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p5",
+          "topic": "nausea",
+          "fact": "I have felt nauseated and vomited once today.",
+          "triggers": [
+            "nauseated spells",
+            "being sick today",
+            "vomiting episodes"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p6",
+          "topic": "menstrual",
+          "fact": "My last menstrual period began about three weeks ago.",
+          "triggers": [
+            "last period date",
+            "menstrual cycle timing",
+            "pregnancy possibility"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p7",
+          "topic": "medicines",
+          "fact": "I took a pain tablet from a family member yesterday, but I do not know its name.",
+          "triggers": [
+            "recent tablets",
+            "pain medicine use",
+            "unknown medicine name"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p8",
+          "topic": "allergies",
+          "fact": "I have never had a known reaction to a medicine.",
+          "triggers": [
+            "known medicine reaction",
+            "drug allergy history",
+            "previous medicine allergy"
+          ],
+          "critical": false
+        }
+      ],
+      "requiredTasks": [
+        {
+          "id": "t1",
+          "text": "Establishes the main symptom, onset and location of discomfort",
+          "weight": 2
+        },
+        {
+          "id": "t2",
+          "text": "Explores urinary symptoms and associated systemic features",
+          "weight": 2
+        },
+        {
+          "id": "t3",
+          "text": "Asks relevant reproductive, medication and allergy history where appropriate",
+          "weight": 1
+        },
+        {
+          "id": "t4",
+          "text": "Summarizes the findings and checks the patient's concerns",
+          "weight": 1
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "domain": "comm",
+          "item": "Introduces self, confirms identity and obtains permission to begin",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c2",
+          "domain": "history",
+          "item": "Clarifies onset, location, character and progression of the side or back pain",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p1"
+          ]
+        },
+        {
+          "id": "c3",
+          "domain": "history",
+          "item": "Asks about painful or burning urination",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p2"
+          ]
+        },
+        {
+          "id": "c4",
+          "domain": "history",
+          "item": "Asks about urinary frequency and changes from baseline",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p3"
+          ]
+        },
+        {
+          "id": "c5",
+          "domain": "history",
+          "item": "Asks about feverishness or rigors",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p4"
+          ]
+        },
+        {
+          "id": "c6",
+          "domain": "history",
+          "item": "Asks about nausea and vomiting",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p5"
+          ]
+        },
+        {
+          "id": "c7",
+          "domain": "history",
+          "item": "Establishes relevant menstrual and pregnancy possibility history sensitively",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p6"
+          ]
+        },
+        {
+          "id": "c8",
+          "domain": "history",
+          "item": "Clarifies recent medicines and self-medication",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p7"
+          ]
+        },
+        {
+          "id": "c9",
+          "domain": "history",
+          "item": "Checks known medicine allergies or prior reactions",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p8"
+          ]
+        },
+        {
+          "id": "c10",
+          "domain": "organisation",
+          "item": "Summarizes the symptom chronology and associated features",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c11",
+          "domain": "comm",
+          "item": "Invites the patient to add concerns or correct the summary",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        }
+      ],
+      "criticalErrors": [
+        {
+          "id": "e1",
+          "text": "Fails to acknowledge feverishness or flank pain as potentially important associated features",
+          "penalty": 2
+        }
+      ],
+      "rubric": {
+        "globalRating": [
+          {
+            "score": 1,
+            "label": "Needs development",
+            "descriptor": "The approach is disorganized, omits important steps and requires substantial prompting."
+          },
+          {
+            "score": 2,
+            "label": "Approaching",
+            "descriptor": "Some relevant steps are completed, but important elements or clear communication are inconsistent."
+          },
+          {
+            "score": 3,
+            "label": "Competent",
+            "descriptor": "The learner completes the key steps in a logical, safe and understandable manner."
+          },
+          {
+            "score": 4,
+            "label": "Strong",
+            "descriptor": "The learner is systematic, respectful, efficient and responsive to the patient's needs."
+          }
+        ],
+        "passPercent": 70
+      },
+      "modelApproach": [
+        "Introduces self, confirms identity and asks the patient to describe the problem in their own words.",
+        "Clarifies the side pain using onset, location, character, radiation, severity and progression.",
+        "Explores dysuria, frequency, urgency, visible urine changes and relevant urinary history.",
+        "Asks about fever, rigors, nausea and vomiting.",
+        "Asks relevant menstrual or pregnancy history sensitively and explains why it may matter.",
+        "Reviews current and recent medicines, self-medication and allergies.",
+        "Summarizes the findings and checks the patient's main concerns before closing."
+      ],
+      "feedback": {
+        "byDomain": {
+          "history": "Include both urinary symptoms and systemic features; a focused history should not become a checklist without chronology.",
+          "comm": "Ask sensitive reproductive questions respectfully and explain their relevance.",
+          "organisation": "End with a concise timeline and a clear list of important associated features."
+        }
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Clinical Nursing Skills, Section 4.2: Data Collection and Documentation",
+          "year": 2023,
+          "url": "https://openstax.org/books/clinical-nursing-skills/pages/4-2-data-collection-and-documentation"
+        },
+        {
+          "org": "MedlinePlus",
+          "title": "Urinalysis",
+          "year": 2024,
+          "url": "https://medlineplus.gov/urinalysis.html"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Patient and facts are fictional. Not clinically reviewed."
+      },
+      "tags": [
+        "history",
+        "renal",
+        "fictional"
+      ]
+    }
+  ]
+}

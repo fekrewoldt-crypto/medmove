@@ -1,0 +1,361 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "questions",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "q.actionpotential.001",
+      "type": "single_best_answer",
+      "system": "neuro",
+      "subject": "physiology",
+      "topic": "action_potential",
+      "concepts": [
+        "action_potential"
+      ],
+      "objectives": [
+        "action_potential_phases"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A neuron receives a depolarizing stimulus that brings its membrane to threshold.",
+      "question": "Which event most directly produces the rapid rising phase of a typical neuronal action potential?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Opening of voltage-gated sodium channels and sodium influx",
+          "explain": "Correct. Rapid sodium entry depolarizes the membrane during the rising phase."
+        },
+        {
+          "id": "b",
+          "text": "Opening of chloride channels and chloride influx",
+          "explain": "This would generally oppose depolarization in many neuronal contexts."
+        },
+        {
+          "id": "c",
+          "text": "Permanent closure of all ion channels",
+          "explain": "Action potentials depend on regulated channel opening and closing."
+        },
+        {
+          "id": "d",
+          "text": "Potassium influx through voltage-gated sodium channels",
+          "explain": "The channels are selective; sodium influx drives the rising phase."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Threshold depolarization opens voltage-gated sodium channels. Sodium influx produces the rapid depolarizing upstroke, followed by sodium-channel inactivation and potassium-mediated repolarization.",
+        "concept": "An action potential is a regenerative electrical event produced by voltage-dependent ion-channel activity.",
+        "misconception": "Do not confuse the sodium-driven depolarizing phase with potassium-driven repolarization."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "neuro-action-potential"
+        ],
+        "labs": [
+          "lab:neuro"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 12.4: The Action Potential",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "neuron",
+        "sodium"
+      ]
+    },
+    {
+      "id": "q.synaptictransmission.002",
+      "type": "single_best_answer",
+      "system": "neuro",
+      "subject": "physiology",
+      "topic": "synaptic_transmission",
+      "concepts": [
+        "synaptic_transmission"
+      ],
+      "objectives": [
+        "calcium_triggered_release"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "An action potential reaches the presynaptic terminal of a chemical synapse.",
+      "question": "Which event most directly triggers neurotransmitter vesicle release?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Calcium enters the presynaptic terminal through voltage-gated channels",
+          "explain": "Correct. Calcium entry triggers synaptic vesicle fusion with the presynaptic membrane."
+        },
+        {
+          "id": "b",
+          "text": "Sodium leaves the postsynaptic cell through hemoglobin",
+          "explain": "Haemoglobin is not involved in synaptic vesicle release."
+        },
+        {
+          "id": "c",
+          "text": "The postsynaptic nucleus releases neurotransmitter into the cleft",
+          "explain": "Chemical transmitter is released from the presynaptic terminal."
+        },
+        {
+          "id": "d",
+          "text": "Myelin dissolves at the synapse",
+          "explain": "Myelin is not the trigger for vesicle fusion."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Depolarization of the presynaptic terminal opens voltage-gated calcium channels. Calcium entry promotes synaptic vesicle fusion and neurotransmitter release.",
+        "concept": "Chemical synaptic transmission links presynaptic electrical activity to transmitter release and postsynaptic responses.",
+        "misconception": "The calcium trigger occurs in the presynaptic terminal, not the postsynaptic nucleus."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:neuro"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 12.5: Communication Between Neurons",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-5-communication-between-neurons"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "synapse",
+        "calcium"
+      ]
+    },
+    {
+      "id": "q.reflexarc.003",
+      "type": "single_best_answer",
+      "system": "neuro",
+      "subject": "physiology",
+      "topic": "reflex_arc",
+      "concepts": [
+        "reflex_arc"
+      ],
+      "objectives": [
+        "reflex_arc_sequence"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A learner traces the pathway involved when a person quickly withdraws a hand from a painful stimulus.",
+      "question": "Which sequence best represents a basic somatic reflex arc?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Effector → sensory neuron → receptor → motor neuron",
+          "explain": "This reverses the usual direction of information flow."
+        },
+        {
+          "id": "b",
+          "text": "Receptor → sensory neuron → integration centre → motor neuron → effector",
+          "explain": "Correct. This sequence carries the stimulus inward and the motor response outward."
+        },
+        {
+          "id": "c",
+          "text": "Motor neuron → receptor → integration centre → sensory neuron → effector",
+          "explain": "The sensory limb normally precedes the motor response."
+        },
+        {
+          "id": "d",
+          "text": "Receptor → effector → sensory neuron → spinal cord",
+          "explain": "The receptor does not directly activate the effector without neural processing."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "A basic reflex arc includes a receptor, an afferent sensory pathway, an integration centre, an efferent motor pathway and an effector.",
+        "concept": "Reflexes can produce rapid responses through spinal or cranial pathways without requiring a deliberate voluntary command.",
+        "misconception": "The sensory (afferent) limb carries information toward the central nervous system; the motor (efferent) limb carries output away."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:neuro"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 14.3: Motor Responses",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/14-3-motor-responses"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "reflex"
+      ]
+    },
+    {
+      "id": "q.refractory.004",
+      "type": "single_best_answer",
+      "system": "neuro",
+      "subject": "physiology",
+      "topic": "action_potential",
+      "concepts": [
+        "action_potential"
+      ],
+      "objectives": [
+        "absolute_refractory_period"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A neuron has just generated an action potential and its voltage-gated sodium channels are inactivated.",
+      "question": "Why is a second action potential difficult or impossible to generate during the absolute refractory period?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The sodium channels are inactivated and cannot immediately reopen",
+          "explain": "Correct. Inactivated voltage-gated sodium channels must recover before another action potential can be initiated."
+        },
+        {
+          "id": "b",
+          "text": "All extracellular sodium disappears",
+          "explain": "The refractory period is not caused by depletion of extracellular sodium."
+        },
+        {
+          "id": "c",
+          "text": "The axon has permanently lost its membrane potential",
+          "explain": "The membrane potential changes transiently; it is not permanently lost."
+        },
+        {
+          "id": "d",
+          "text": "Neurotransmitter vesicles have all moved into the nucleus",
+          "explain": "Vesicle location does not explain the absolute refractory period."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "During the absolute refractory period, many voltage-gated sodium channels are inactivated. They must recover from inactivation before another action potential can occur.",
+        "concept": "Refractory periods help limit the maximum firing frequency and support one-way propagation under usual conditions.",
+        "misconception": "The absolute refractory period reflects channel state, not depletion of the neuron's sodium supply."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "neuro-action-potential"
+        ],
+        "labs": [
+          "lab:neuro"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 12.4: The Action Potential",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "refractory"
+      ]
+    },
+    {
+      "id": "q.synapticintegration.005",
+      "type": "short_answer",
+      "system": "neuro",
+      "subject": "physiology",
+      "topic": "synaptic_transmission",
+      "concepts": [
+        "synaptic_transmission"
+      ],
+      "objectives": [
+        "postsynaptic_summation"
+      ],
+      "difficulty": 1,
+      "estimatedSeconds": 75,
+      "vignette": "A postsynaptic neuron receives several small excitatory and inhibitory graded potentials.",
+      "question": "What is the term for the combined effect of these incoming potentials at the neuron?",
+      "answer": {
+        "accepted": [
+          "summation",
+          "synaptic summation"
+        ]
+      },
+      "explanation": {
+        "correct": "Summation is the integration of multiple postsynaptic potentials over time and/or across locations, helping determine whether the neuron reaches threshold.",
+        "concept": "The accepted responses express the same core concept in concise language.",
+        "misconception": "A response that names an associated structure without describing its role may be incomplete."
+      },
+      "hints": [
+        "Use the specific physiological term and its defining role."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:neuro"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 12.5: Communication Between Neurons",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-5-communication-between-neurons"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "graded_potential"
+      ]
+    }
+  ]
+}

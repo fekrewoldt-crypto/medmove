@@ -94,7 +94,7 @@ export const RESOURCES = {
     concepts: ['cardiac_output', 'frank_starling', 'preload_afterload', 'shock', 'ecg_basics'] },
   'lab:resp': { kind: 'lab', title: 'Respiratory Lab', href: '#/lab/resp', available: true,
     concepts: ['pulmonary_ventilation', 'alveolar_ventilation', 'airway_resistance', 'lung_compliance', 'gas_exchange', 'oxygen_transport', 'acid_base_balance'] },
-  'lab:renal': { kind: 'lab', title: 'Renal & Fluid Lab', href: null, available: false,
+  'lab:renal': { kind: 'lab', title: 'Renal & Fluid Lab', href: '#/lab/renal', available: true,
     concepts: ['glomerular_filtration', 'adh_water_balance', 'aldosterone_sodium', 'potassium_homeostasis', 'acid_base_balance'] },
   'lab:endocrine': { kind: 'lab', title: 'Endocrine Lab', href: null, available: false,
     concepts: ['glucose_homeostasis', 'insulin_signalling', 'negative_feedback'] },

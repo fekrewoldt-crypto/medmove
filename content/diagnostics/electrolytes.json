@@ -1,0 +1,289 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "diagnostics",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "dx.electrolytes.001",
+      "modality": "electrolytes",
+      "title": "Elevated potassium with a near-normal sodium",
+      "system": "renal",
+      "subject": "diagnostics",
+      "concepts": [
+        "potassium_homeostasis",
+        "aldosterone_sodium"
+      ],
+      "objectives": [
+        "potassium_pattern",
+        "sample_quality"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adult has weakness and a synthetic serum chemistry panel. The specimen quality and ECG findings are not supplied.",
+      "data": {
+        "sodium_mmolL": 139,
+        "potassium_mmolL": 6.1,
+        "chloride_mmolL": 104,
+        "bicarbonate_mmolL": 23,
+        "urea_mmolL": 6.8,
+        "creatinine_umolL": 105,
+        "glucose_mg_dL": 104,
+        "calcium_mmolL": 2.25,
+        "anionGap_mmolL": 18.1,
+        "osmolality_mOsmKg": 292
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which measured electrolyte is clearly elevated in this synthetic panel?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Potassium 6.1 mmol/L",
+              "explain": "Correct. This is above common adult reference intervals; local laboratory ranges apply."
+            },
+            {
+              "id": "b",
+              "text": "Sodium 139 mmol/L",
+              "explain": "This is within a typical adult interval."
+            },
+            {
+              "id": "c",
+              "text": "Chloride 104 mmol/L",
+              "explain": "This is within a typical adult interval."
+            },
+            {
+              "id": "d",
+              "text": "Calcium 2.25 mmol/L",
+              "explain": "This is within a typical total calcium interval in many laboratories."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which physiological system is particularly important for longer-term potassium balance?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Renal potassium secretion and excretion",
+              "explain": "Correct. The kidneys regulate potassium balance through filtration, reabsorption and distal secretion."
+            },
+            {
+              "id": "b",
+              "text": "Pulmonary surfactant production",
+              "explain": "This does not regulate serum potassium."
+            },
+            {
+              "id": "c",
+              "text": "Bile pigment metabolism",
+              "explain": "This is unrelated to potassium regulation."
+            },
+            {
+              "id": "d",
+              "text": "Platelet aggregation",
+              "explain": "Platelets do not provide the main mechanism for potassium balance."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which interpretive caution is appropriate before attributing the result to a persistent physiological abnormality?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Consider sample haemolysis and confirm the result in the clinical context",
+              "explain": "Correct. Haemolysis can release intracellular potassium into the sample and produce a spurious elevation."
+            },
+            {
+              "id": "b",
+              "text": "Assume every elevated potassium result is caused by renal failure",
+              "explain": "There are multiple possible causes and artefacts."
+            },
+            {
+              "id": "c",
+              "text": "Ignore the value if the patient has no symptoms",
+              "explain": "An elevated potassium value can be important even when symptoms are absent."
+            },
+            {
+              "id": "d",
+              "text": "Use sodium alone to infer the potassium level",
+              "explain": "The two electrolytes must be measured separately."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The panel shows an elevated potassium concentration. The cause cannot be established from this panel alone, and specimen artefact should be considered.",
+        "pattern": "Potassium is elevated; sodium and chloride are within common adult intervals.",
+        "nextStep": "Interpret with ECG findings, kidney function, medication history and specimen quality; this synthetic exercise is not a real-patient management guide."
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Electrolyte Panel: Medical Test",
+          "year": 2024,
+          "url": "https://medlineplus.gov/lab-tests/electrolyte-panel/"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 26.3: Electrolyte Balance",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/26-3-electrolyte-balance"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "electrolytes",
+        "synthetic"
+      ]
+    },
+    {
+      "id": "dx.electrolytes.002",
+      "modality": "electrolytes",
+      "title": "Low sodium with otherwise interpretable chemistry",
+      "system": "renal",
+      "subject": "diagnostics",
+      "concepts": [
+        "adh_water_balance",
+        "aldosterone_sodium"
+      ],
+      "objectives": [
+        "hyponatremia_classification",
+        "serum_tonicity"
+      ],
+      "difficulty": 3,
+      "brief": "A fictional adult presents with nausea and headache. A synthetic serum chemistry panel is supplied; serum osmolality and volume status are not yet known.",
+      "data": {
+        "sodium_mmolL": 124,
+        "potassium_mmolL": 4.2,
+        "chloride_mmolL": 91,
+        "bicarbonate_mmolL": 23,
+        "urea_mmolL": 4.8,
+        "creatinine_umolL": 74,
+        "glucose_mg_dL": 102,
+        "calcium_mmolL": 2.3,
+        "anionGap_mmolL": 14.2
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which measured value is the principal abnormality?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sodium 124 mmol/L",
+              "explain": "Correct. This is a low sodium concentration in a typical adult reference framework."
+            },
+            {
+              "id": "b",
+              "text": "Potassium 4.2 mmol/L",
+              "explain": "This is within many adult reference intervals."
+            },
+            {
+              "id": "c",
+              "text": "Bicarbonate 23 mmol/L",
+              "explain": "This is within a typical adult interval."
+            },
+            {
+              "id": "d",
+              "text": "Creatinine 74 umol/L",
+              "explain": "This value is not the main abnormality in this panel."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s2",
+          "prompt": "What additional measurement is central to classifying the type of hyponatraemia?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Measured serum osmolality",
+              "explain": "Correct. Serum osmolality helps distinguish hypotonic from isotonic or hypertonic hyponatraemia."
+            },
+            {
+              "id": "b",
+              "text": "Red-cell MCV",
+              "explain": "MCV does not classify serum sodium disorders."
+            },
+            {
+              "id": "c",
+              "text": "ECG axis alone",
+              "explain": "ECG axis does not determine serum tonicity."
+            },
+            {
+              "id": "d",
+              "text": "Urine colour alone",
+              "explain": "Urine colour cannot establish serum tonicity."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Why is the sodium result not sufficient by itself to establish the underlying mechanism?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Interpretation also depends on tonicity, volume status, glucose and clinical context",
+              "explain": "Correct. The same sodium concentration can arise through different mechanisms."
+            },
+            {
+              "id": "b",
+              "text": "All low sodium results have one identical cause",
+              "explain": "Hyponatraemia has multiple mechanisms."
+            },
+            {
+              "id": "c",
+              "text": "Potassium determines sodium concentration in every patient",
+              "explain": "The relationship is not that simple."
+            },
+            {
+              "id": "d",
+              "text": "A single sodium measurement proves chronicity",
+              "explain": "The duration is not established by one measurement."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The panel shows hyponatraemia. Serum osmolality, volume status, medication history, glucose and timing are needed to classify the mechanism.",
+        "pattern": "Low sodium with no clear major potassium or bicarbonate abnormality in the supplied panel.",
+        "nextStep": "Classify tonicity first and interpret with volume status and clinical timeline; the sodium value alone does not identify the cause."
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Electrolyte Panel: Medical Test",
+          "year": 2024,
+          "url": "https://medlineplus.gov/lab-tests/electrolyte-panel/"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "electrolytes",
+        "hyponatremia",
+        "synthetic"
+      ]
+    }
+  ]
+}

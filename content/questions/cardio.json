@@ -1,0 +1,370 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "questions",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "q.frankstarling.001",
+      "type": "single_best_answer",
+      "system": "cardio",
+      "subject": "physiology",
+      "topic": "frank_starling",
+      "concepts": [
+        "frank_starling"
+      ],
+      "objectives": [
+        "frank_starling_response"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A healthy volunteer receives a modest increase in venous return during a controlled physiological experiment.",
+      "question": "Within the normal operating range, what is the expected effect of increased ventricular filling?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reduced initial myocardial fibre length and reduced stroke volume",
+          "explain": "Increased filling stretches myocardial fibres rather than shortening them before contraction."
+        },
+        {
+          "id": "b",
+          "text": "Increased initial fibre stretch and a stronger contraction, tending to raise stroke volume",
+          "explain": "Correct. This describes the Frank–Starling mechanism within physiological limits."
+        },
+        {
+          "id": "c",
+          "text": "No relationship between filling and stroke volume",
+          "explain": "Ventricular filling is an important determinant of stroke volume."
+        },
+        {
+          "id": "d",
+          "text": "A guaranteed increase in heart rate",
+          "explain": "The Frank–Starling mechanism concerns filling and force; it does not require a heart-rate increase."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "Within physiological limits, greater end-diastolic filling stretches cardiac muscle fibres and increases contraction force, tending to increase stroke volume.",
+        "concept": "The Frank–Starling mechanism links ventricular filling to the force of contraction.",
+        "misconception": "Preload-related increases in stroke volume should not be confused with a direct chronotropic effect."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "cardiac-output-basics"
+        ],
+        "labs": [
+          "lab:heart"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 19.4: Cardiac Physiology",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "frank_starling"
+      ]
+    },
+    {
+      "id": "q.preloadafterload.002",
+      "type": "single_best_answer",
+      "system": "cardio",
+      "subject": "physiology",
+      "topic": "preload_afterload",
+      "concepts": [
+        "preload_afterload"
+      ],
+      "objectives": [
+        "afterload_stroke_volume"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A simplified ventricular model increases aortic pressure while preload and contractility are held constant.",
+      "question": "What is the expected immediate effect of increased afterload on stroke volume?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stroke volume tends to decrease",
+          "explain": "Correct. The ventricle must eject against a greater load, which can reduce ejected volume if other factors are unchanged."
+        },
+        {
+          "id": "b",
+          "text": "Stroke volume must double",
+          "explain": "Increased afterload does not guarantee a larger stroke volume."
+        },
+        {
+          "id": "c",
+          "text": "Preload becomes zero",
+          "explain": "Afterload and preload are distinct determinants."
+        },
+        {
+          "id": "d",
+          "text": "Heart rate is automatically fixed at 100 beats/min",
+          "explain": "Afterload does not determine a specific heart rate."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Increased afterload raises the pressure the ventricle must overcome to eject blood. With other variables held constant, stroke volume tends to fall.",
+        "concept": "Afterload is the load against which the ventricle ejects; preload relates to initial myocardial stretch.",
+        "misconception": "Do not use preload and afterload interchangeably."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heart"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 19.4: Cardiac Physiology",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "afterload"
+      ]
+    },
+    {
+      "id": "q.cardiacoutput.003",
+      "type": "calculation",
+      "system": "cardio",
+      "subject": "physiology",
+      "topic": "cardiac_output",
+      "concepts": [
+        "cardiac_output"
+      ],
+      "objectives": [
+        "cardiac_output_calculation"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A simulated adult has a heart rate of 72 beats/min and a stroke volume of 70 mL/beat.",
+      "question": "Calculate cardiac output in L/min. Use cardiac output = heart rate × stroke volume.",
+      "answer": {
+        "value": 5.04,
+        "unit": "L/min",
+        "tolerance": 0.05
+      },
+      "explanation": {
+        "correct": "Cardiac output = 72 beats/min × 70 mL/beat = 5,040 mL/min = 5.04 L/min.",
+        "concept": "Use the stated equation, retain consistent units and show the arithmetic.",
+        "misconception": "A common error is mixing units or omitting one term from the equation."
+      },
+      "hints": [
+        "Write the formula first, then substitute the values."
+      ],
+      "related": {
+        "lessons": [
+          "cardiac-output-basics"
+        ],
+        "labs": [
+          "lab:heart"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 19.4: Cardiac Physiology",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "calculation",
+        "cardiac_output"
+      ]
+    },
+    {
+      "id": "q.shock.004",
+      "type": "single_best_answer",
+      "system": "cardio",
+      "subject": "clinical",
+      "topic": "shock",
+      "concepts": [
+        "shock",
+        "cardiac_output"
+      ],
+      "objectives": [
+        "shock_recognition"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional 58-year-old is cool and clammy, confused, tachycardic and producing very little urine after significant blood loss. The initial blood pressure is not markedly reduced.",
+      "question": "Which interpretation is most accurate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shock is excluded because blood pressure is not low",
+          "explain": "Blood pressure can be maintained temporarily by compensatory mechanisms."
+        },
+        {
+          "id": "b",
+          "text": "The findings suggest tissue hypoperfusion and require urgent clinical assessment",
+          "explain": "Correct. Shock is a state of inadequate tissue perfusion; hypotension is not required at every early stage."
+        },
+        {
+          "id": "c",
+          "text": "Confusion and oliguria are unrelated to circulation",
+          "explain": "Both can occur when organ perfusion is impaired."
+        },
+        {
+          "id": "d",
+          "text": "A normal oxygen saturation excludes circulatory shock",
+          "explain": "Pulse oximetry does not measure total tissue oxygen delivery or perfusion."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "The combination of altered mental state, cool peripheries and reduced urine output after blood loss is concerning for impaired tissue perfusion. Blood pressure alone does not exclude early shock.",
+        "concept": "Shock is defined by inadequate tissue perfusion and cellular oxygen delivery, not by a single blood-pressure threshold.",
+        "misconception": "A normal or near-normal pressure does not prove that tissue perfusion is adequate."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heart"
+        ],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Shock",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "shock",
+        "perfusion"
+      ]
+    },
+    {
+      "id": "q.ecgbasics.005",
+      "type": "single_best_answer",
+      "system": "cardio",
+      "subject": "diagnostics",
+      "topic": "ecg_basics",
+      "concepts": [
+        "ecg_basics"
+      ],
+      "objectives": [
+        "ecg_interval_reading"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A learner measures the PR interval on a standard ECG tracing.",
+      "question": "What does the PR interval represent?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The time from ventricular depolarization to the end of ventricular repolarization",
+          "explain": "That describes the QT interval."
+        },
+        {
+          "id": "b",
+          "text": "The time from the onset of atrial depolarization to the onset of ventricular depolarization",
+          "explain": "Correct. It reflects atrial activation and conduction through the atrioventricular conduction pathway before ventricular depolarization."
+        },
+        {
+          "id": "c",
+          "text": "The duration of ventricular depolarization alone",
+          "explain": "That is represented mainly by the QRS duration."
+        },
+        {
+          "id": "d",
+          "text": "The interval between two successive R waves",
+          "explain": "That is the RR interval."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "The PR interval runs from the beginning of the P wave to the beginning of the QRS complex and reflects atrial-to-ventricular conduction time.",
+        "concept": "ECG intervals describe the timing of cardiac electrical events.",
+        "misconception": "Do not confuse PR with QRS duration or QT interval."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heart"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 19.2: Cardiac Muscle and Electrical Activity",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity"
+        },
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Electrocardiography",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "ecg",
+        "pr_interval"
+      ]
+    }
+  ]
+}

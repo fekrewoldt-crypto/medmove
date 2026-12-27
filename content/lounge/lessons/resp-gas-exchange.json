@@ -1,0 +1,154 @@
+{
+  "id": "resp-gas-exchange",
+  "title": "Pulmonary Gas Exchange",
+  "subject": "Physiology",
+  "system": "Respiratory",
+  "topic": "Gas exchange",
+  "summary": "Explore how oxygen and carbon dioxide move between alveolar gas and pulmonary capillary blood.",
+  "level": "intermediate",
+  "estimatedMinutes": 18,
+  "language": "en",
+  "tags": [
+    "respiratory",
+    "diffusion",
+    "alveoli",
+    "oxygen",
+    "carbon dioxide"
+  ],
+  "prerequisites": [],
+  "learningObjectives": [
+    {
+      "id": "resp-gas-exchange-obj-1",
+      "text": "Describe the role of the alveolar-capillary interface."
+    },
+    {
+      "id": "resp-gas-exchange-obj-2",
+      "text": "Explain the direction of oxygen and carbon dioxide diffusion using partial-pressure gradients."
+    },
+    {
+      "id": "resp-gas-exchange-obj-3",
+      "text": "Distinguish diffusion limitation from ventilation-related problems at a conceptual level."
+    }
+  ],
+  "sections": [
+    {
+      "id": "interface",
+      "heading": "1. The gas-exchange interface",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Gas exchange occurs across a very thin interface between alveolar gas and blood in pulmonary capillaries. Effective exchange depends on adequate ventilated alveoli, adequate perfusion, sufficient surface area and an appropriate diffusion distance."
+        },
+        {
+          "type": "definition",
+          "term": "Partial pressure",
+          "text": "The contribution of an individual gas to the total pressure of a gas mixture. Partial-pressure differences provide the driving force for diffusion."
+        }
+      ]
+    },
+    {
+      "id": "gradients",
+      "heading": "2. Direction of diffusion",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Oxygen normally moves from alveolar gas, where its partial pressure is higher, into pulmonary capillary blood, where its partial pressure is lower. Carbon dioxide normally moves in the opposite direction because its partial pressure is higher in incoming venous blood than in alveolar gas."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Diffusion proceeds down a partial-pressure gradient.",
+            "The gradient must be maintained by ventilation and blood flow.",
+            "The gases do not move because the lungs actively pump individual oxygen or carbon-dioxide molecules across the membrane."
+          ],
+          "ordered": false
+        }
+      ]
+    },
+    {
+      "id": "factors",
+      "heading": "3. Factors influencing diffusion",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Factor",
+            "Conceptual effect"
+          ],
+          "rows": [
+            [
+              "Surface area",
+              "A larger available area supports more diffusion."
+            ],
+            [
+              "Membrane thickness",
+              "A longer diffusion distance can reduce diffusion rate."
+            ],
+            [
+              "Partial-pressure gradient",
+              "A greater gradient increases the driving force for diffusion."
+            ],
+            [
+              "Gas properties",
+              "Different gases have different solubility and diffusivity."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "These relationships are often introduced using a simplified form of Fick’s law. Real pulmonary gas exchange also depends on blood flow, ventilation distribution, time in the capillary and disease-specific changes."
+        }
+      ]
+    },
+    {
+      "id": "v-q",
+      "heading": "4. Connect the concepts",
+      "blocks": [
+        {
+          "type": "callout",
+          "title": "Think beyond one variable",
+          "text": "A low oxygen level is not, by itself, a complete explanation. Consider ventilation, perfusion, diffusion, inspired oxygen and the wider clinical context.",
+          "tone": "warning"
+        }
+      ]
+    }
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "resp-gas-q1",
+      "type": "single-best-answer",
+      "prompt": "Which direction does oxygen normally diffuse across the pulmonary alveolar-capillary interface?",
+      "options": [
+        {
+          "id": "a",
+          "text": "From capillary blood into alveolar gas"
+        },
+        {
+          "id": "b",
+          "text": "From alveolar gas into capillary blood"
+        },
+        {
+          "id": "c",
+          "text": "It does not diffuse"
+        },
+        {
+          "id": "d",
+          "text": "It moves only when the diaphragm contracts"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Oxygen moves down its partial-pressure gradient from alveolar gas into pulmonary capillary blood.",
+      "distractorExplanations": {}
+    }
+  ],
+  "relatedLessonIds": [],
+  "relatedLabIds": [],
+  "relatedCaseIds": [],
+  "references": [],
+  "review": {
+    "status": "draft",
+    "lastReviewedAt": null,
+    "reviewer": null,
+    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+  }
+}

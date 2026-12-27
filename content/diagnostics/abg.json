@@ -1,0 +1,691 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "diagnostics",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "dx.abg.001",
+      "modality": "abg",
+      "title": "Low pH with reduced bicarbonate",
+      "system": "renal",
+      "subject": "diagnostics",
+      "concepts": [
+        "acid_base_balance",
+        "alveolar_ventilation"
+      ],
+      "objectives": [
+        "abg_primary_disorder",
+        "abg_compensation"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional 16-year-old is drowsy after several days of thirst, vomiting and reduced oral intake. The sample is arterial and was obtained on room air.",
+      "data": {
+        "ph": 7.26,
+        "paCO2_mmHg": 28,
+        "hco3_mmolL": 12,
+        "paO2_mmHg": 96,
+        "saO2_percent": 97,
+        "fio2": 0.21,
+        "lactate_mmolL": 1.2,
+        "sodium_mmolL": 132,
+        "chloride_mmolL": 98,
+        "potassium_mmolL": 5.1,
+        "glucose_mg_dL": 420
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Select the three values that are clearly outside typical adult arterial reference intervals in this panel.",
+          "kind": "multi_select",
+          "options": [
+            {
+              "id": "ph",
+              "text": "pH 7.26",
+              "explain": "Correct. A typical arterial pH reference interval is about 7.35–7.45; this is acidemia."
+            },
+            {
+              "id": "pco2",
+              "text": "PaCO2 28 mmHg",
+              "explain": "Correct. This is below the typical 35–45 mmHg interval."
+            },
+            {
+              "id": "hco3",
+              "text": "HCO3 12 mmol/L",
+              "explain": "Correct. This is below the typical 22–26 mmol/L interval."
+            },
+            {
+              "id": "pao2",
+              "text": "PaO2 96 mmHg",
+              "explain": "This is compatible with usual oxygen tension on room air in many adults; interpretation depends on age and context."
+            },
+            {
+              "id": "sao2",
+              "text": "SaO2 97%",
+              "explain": "This saturation is not the main abnormality in the acid-base pattern."
+            }
+          ],
+          "answer": [
+            "ph",
+            "pco2",
+            "hco3"
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "Which primary acid-base process best explains the low pH?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Metabolic acidosis",
+              "explain": "Correct. The low bicarbonate is the primary change associated with acidemia."
+            },
+            {
+              "id": "b",
+              "text": "Respiratory acidosis",
+              "explain": "PaCO2 is low, not elevated."
+            },
+            {
+              "id": "c",
+              "text": "Metabolic alkalosis",
+              "explain": "Bicarbonate is reduced, not increased."
+            },
+            {
+              "id": "d",
+              "text": "Respiratory alkalosis",
+              "explain": "The pH is acidemic rather than alkalemic."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Using Winter's formula, calculate the expected central compensatory PaCO2: (1.5 × HCO3) + 8. Give mmHg.",
+          "kind": "numeric",
+          "answer": {
+            "value": 26,
+            "unit": "mmHg",
+            "tolerance": 2
+          }
+        }
+      ],
+      "interpretation": {
+        "summary": "Metabolic acidosis with respiratory compensation. The PaCO2 is close to the expected range from Winter's formula; the clinical cause is not determined by the gas alone.",
+        "pattern": "Low pH, low bicarbonate and low PaCO2; the reduced PaCO2 is compatible with respiratory compensation.",
+        "nextStep": "Calculate the anion gap from the paired electrolyte panel and interpret it with the clinical context; do not infer a single cause from this gas alone."
+      },
+      "refs": [
+        {
+          "org": "MSD Manual Professional Edition",
+          "title": "Acid-Base Disorders",
+          "year": 2026,
+          "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders"
+        },
+        {
+          "org": "World Health Organization",
+          "title": "Pocket book of hospital care for children: Guidelines for the management of common childhood illnesses",
+          "year": 2013,
+          "edition": "2nd ed.",
+          "url": "https://www.who.int/publications/i/item/9789241548373"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "abg",
+        "metabolic_acidosis"
+      ]
+    },
+    {
+      "id": "dx.abg.002",
+      "modality": "abg",
+      "title": "Elevated carbon dioxide with acidemia",
+      "system": "resp",
+      "subject": "diagnostics",
+      "concepts": [
+        "acid_base_balance",
+        "pulmonary_ventilation"
+      ],
+      "objectives": [
+        "abg_primary_disorder",
+        "hypoventilation"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adult with marked hypoventilation has an arterial blood gas obtained while breathing room air.",
+      "data": {
+        "ph": 7.26,
+        "paCO2_mmHg": 60,
+        "hco3_mmolL": 26,
+        "paO2_mmHg": 58,
+        "saO2_percent": 88,
+        "fio2": 0.21,
+        "lactate_mmolL": 1.0,
+        "note": "The duration of the respiratory disturbance is not provided."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which two measurements most directly establish acidemia with carbon-dioxide retention?",
+          "kind": "multi_select",
+          "options": [
+            {
+              "id": "ph",
+              "text": "pH 7.26",
+              "explain": "Correct. The pH is below the typical adult arterial interval."
+            },
+            {
+              "id": "co2",
+              "text": "PaCO2 60 mmHg",
+              "explain": "Correct. PaCO2 is elevated and is the respiratory component."
+            },
+            {
+              "id": "hco3",
+              "text": "HCO3 26 mmol/L",
+              "explain": "This is near the upper end of a typical interval and is not the primary abnormality."
+            },
+            {
+              "id": "lactate",
+              "text": "Lactate 1.0 mmol/L",
+              "explain": "This value does not explain the respiratory acid-base pattern."
+            }
+          ],
+          "answer": [
+            "ph",
+            "co2"
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "Which primary acid-base disorder is present?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Respiratory acidosis",
+              "explain": "Correct. Elevated PaCO2 is the primary change associated with the low pH."
+            },
+            {
+              "id": "b",
+              "text": "Metabolic acidosis",
+              "explain": "Bicarbonate is not reduced."
+            },
+            {
+              "id": "c",
+              "text": "Respiratory alkalosis",
+              "explain": "PaCO2 is elevated rather than reduced."
+            },
+            {
+              "id": "d",
+              "text": "Metabolic alkalosis",
+              "explain": "The pH is low, not high."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "What is the main physiological mechanism that raises PaCO2 in this setting?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Reduced alveolar ventilation",
+              "explain": "Correct. Reduced effective alveolar ventilation limits carbon-dioxide elimination."
+            },
+            {
+              "id": "b",
+              "text": "Increased carbon-dioxide elimination",
+              "explain": "This would tend to lower PaCO2."
+            },
+            {
+              "id": "c",
+              "text": "Increased renal bicarbonate excretion within seconds",
+              "explain": "Renal compensation is not an immediate explanation for carbon-dioxide retention."
+            },
+            {
+              "id": "d",
+              "text": "Increased oxygen binding to haemoglobin",
+              "explain": "Haemoglobin oxygen binding does not directly explain CO2 retention."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "Respiratory acidosis associated with reduced alveolar ventilation. The degree and timing of compensation cannot be established from one sample without clinical duration and prior values.",
+        "pattern": "Low pH with elevated PaCO2; bicarbonate is near the usual range.",
+        "nextStep": "Relate the gas to observed ventilation, respiratory effort, oxygenation and the clinical timeline. A single sample does not prove whether the process is acute or chronic."
+      },
+      "refs": [
+        {
+          "org": "MSD Manual Professional Edition",
+          "title": "Acid-Base Disorders",
+          "year": 2026,
+          "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 22.3: The Process of Breathing",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "abg",
+        "respiratory_acidosis"
+      ]
+    },
+    {
+      "id": "dx.abg.003",
+      "modality": "abg",
+      "title": "High bicarbonate with alkalemia",
+      "system": "renal",
+      "subject": "diagnostics",
+      "concepts": [
+        "acid_base_balance",
+        "adh_water_balance"
+      ],
+      "objectives": [
+        "abg_primary_disorder",
+        "metabolic_alkalosis"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adult has had repeated vomiting and an arterial blood gas is obtained during a teaching case.",
+      "data": {
+        "ph": 7.47,
+        "paCO2_mmHg": 48,
+        "hco3_mmolL": 34,
+        "paO2_mmHg": 91,
+        "saO2_percent": 96,
+        "fio2": 0.21,
+        "chloride_mmolL": 91,
+        "potassium_mmolL": 3.2,
+        "note": "The sample is an educational synthetic result."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which acid-base direction is shown by the pH?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Acidemia",
+              "explain": "The pH is above the typical upper limit, not below the lower limit."
+            },
+            {
+              "id": "b",
+              "text": "Alkalemia",
+              "explain": "Correct. A pH above 7.45 indicates alkalemia in the usual adult reference framework."
+            },
+            {
+              "id": "c",
+              "text": "Normal pH",
+              "explain": "The pH is outside the typical interval."
+            },
+            {
+              "id": "d",
+              "text": "The pH cannot be interpreted without sodium",
+              "explain": "Sodium is not required to determine whether the pH is acidemic or alkalemic."
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which measured component most directly explains the primary alkalemic process?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Elevated bicarbonate",
+              "explain": "Correct. An elevated HCO3 is the metabolic component explaining alkalemia."
+            },
+            {
+              "id": "b",
+              "text": "Reduced oxygen saturation",
+              "explain": "Oxygen saturation does not identify the primary acid-base process."
+            },
+            {
+              "id": "c",
+              "text": "Low potassium",
+              "explain": "Potassium is clinically relevant but does not directly define the primary acid-base process."
+            },
+            {
+              "id": "d",
+              "text": "Elevated PaCO2",
+              "explain": "PaCO2 is elevated and moves in the acidifying direction, consistent with compensation."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which primary disorder best describes the pattern?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Metabolic alkalosis with respiratory compensation",
+              "explain": "Correct. High pH and high bicarbonate identify metabolic alkalosis; PaCO2 is elevated in the compensatory direction."
+            },
+            {
+              "id": "b",
+              "text": "Respiratory alkalosis",
+              "explain": "PaCO2 is not reduced."
+            },
+            {
+              "id": "c",
+              "text": "Respiratory acidosis",
+              "explain": "The pH is alkalemic and bicarbonate is elevated."
+            },
+            {
+              "id": "d",
+              "text": "Metabolic acidosis",
+              "explain": "Bicarbonate is elevated, not reduced."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "Metabolic alkalosis with a compensatory rise in PaCO2. Vomiting and a low chloride are compatible contextual clues but do not by themselves establish the full cause.",
+        "pattern": "High pH, high bicarbonate and elevated PaCO2 in the compensatory direction.",
+        "nextStep": "Review chloride, potassium, volume status, medication history and the clinical context; avoid assigning a cause from the ABG alone."
+      },
+      "refs": [
+        {
+          "org": "MSD Manual Professional Edition",
+          "title": "Acid-Base Disorders",
+          "year": 2026,
+          "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "abg",
+        "metabolic_alkalosis"
+      ]
+    },
+    {
+      "id": "dx.abg.004",
+      "modality": "abg",
+      "title": "Low carbon dioxide with alkalemia",
+      "system": "resp",
+      "subject": "diagnostics",
+      "concepts": [
+        "acid_base_balance",
+        "alveolar_ventilation"
+      ],
+      "objectives": [
+        "abg_primary_disorder",
+        "hyperventilation"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional student becomes acutely tachypnoeic during a stressful event. An arterial blood gas is collected for a teaching exercise.",
+      "data": {
+        "ph": 7.5,
+        "paCO2_mmHg": 28,
+        "hco3_mmolL": 21,
+        "paO2_mmHg": 104,
+        "saO2_percent": 98,
+        "fio2": 0.21,
+        "lactate_mmolL": 1.3,
+        "note": "The cause of tachypnoea is not specified."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which value identifies the alkalemic direction?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "pH 7.50",
+              "explain": "Correct. The pH is above the typical adult arterial range."
+            },
+            {
+              "id": "b",
+              "text": "PaCO2 28 mmHg",
+              "explain": "This is low and helps identify the respiratory component, but pH determines the direction."
+            },
+            {
+              "id": "c",
+              "text": "HCO3 21 mmol/L",
+              "explain": "This is slightly reduced and may reflect compensation."
+            },
+            {
+              "id": "d",
+              "text": "PaO2 104 mmHg",
+              "explain": "Oxygen tension does not define alkalemia."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which component is the primary disturbance?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Low PaCO2",
+              "explain": "Correct. A reduced PaCO2 is the primary respiratory change associated with alkalemia."
+            },
+            {
+              "id": "b",
+              "text": "High bicarbonate",
+              "explain": "Bicarbonate is reduced."
+            },
+            {
+              "id": "c",
+              "text": "High lactate",
+              "explain": "Lactate is not elevated in this synthetic sample."
+            },
+            {
+              "id": "d",
+              "text": "Low PaO2",
+              "explain": "PaO2 is not low in this sample."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "What mechanism best accounts for the low PaCO2?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Increased alveolar ventilation relative to CO2 production",
+              "explain": "Correct. Increased alveolar ventilation removes more carbon dioxide and lowers PaCO2."
+            },
+            {
+              "id": "b",
+              "text": "Reduced alveolar ventilation",
+              "explain": "This would generally raise PaCO2."
+            },
+            {
+              "id": "c",
+              "text": "Reduced renal filtration within a few seconds",
+              "explain": "This does not explain the immediate respiratory change."
+            },
+            {
+              "id": "d",
+              "text": "Increased haemoglobin concentration",
+              "explain": "This does not directly explain hypocapnia."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "Respiratory alkalosis. A low PaCO2 with alkalemia is consistent with increased alveolar ventilation; the cause of tachypnoea must be assessed separately.",
+        "pattern": "High pH, low PaCO2 and mildly reduced bicarbonate.",
+        "nextStep": "Assess the context for the cause of increased ventilation; do not assume that anxiety is the cause solely because the event occurred during stress."
+      },
+      "refs": [
+        {
+          "org": "MSD Manual Professional Edition",
+          "title": "Acid-Base Disorders",
+          "year": 2026,
+          "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 22.3: The Process of Breathing",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "abg",
+        "respiratory_alkalosis"
+      ]
+    },
+    {
+      "id": "dx.abg.005",
+      "modality": "abg",
+      "title": "Alkalemic pH with two primary processes",
+      "system": "renal",
+      "subject": "diagnostics",
+      "concepts": [
+        "acid_base_balance",
+        "alveolar_ventilation"
+      ],
+      "objectives": [
+        "mixed_disorder",
+        "winter_formula"
+      ],
+      "difficulty": 3,
+      "brief": "A fictional adult with fever and rapid breathing has an arterial sample during a clinical reasoning exercise. The clinical context raises concern for more than one acid-base process.",
+      "data": {
+        "ph": 7.45,
+        "paCO2_mmHg": 18,
+        "hco3_mmolL": 12,
+        "paO2_mmHg": 99,
+        "saO2_percent": 98,
+        "fio2": 0.21,
+        "lactate_mmolL": 3.8,
+        "sodium_mmolL": 140,
+        "chloride_mmolL": 103,
+        "potassium_mmolL": 4.0
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which two components are reduced and contribute to the acid-base interpretation?",
+          "kind": "multi_select",
+          "options": [
+            {
+              "id": "hco3",
+              "text": "HCO3 12 mmol/L",
+              "explain": "Correct. Markedly low bicarbonate supports a metabolic acidosis."
+            },
+            {
+              "id": "pco2",
+              "text": "PaCO2 18 mmHg",
+              "explain": "Correct. A markedly low PaCO2 indicates a strong respiratory alkalinizing process."
+            },
+            {
+              "id": "pao2",
+              "text": "PaO2 99 mmHg",
+              "explain": "This is not reduced in this room-air sample."
+            },
+            {
+              "id": "sao2",
+              "text": "SaO2 98%",
+              "explain": "This does not define the mixed acid-base process."
+            }
+          ],
+          "answer": [
+            "hco3",
+            "pco2"
+          ]
+        },
+        {
+          "id": "s2",
+          "prompt": "Using Winter's formula, what PaCO2 is expected for a simple metabolic acidosis with HCO3 12 mmol/L?",
+          "kind": "numeric",
+          "answer": {
+            "value": 26,
+            "unit": "mmHg",
+            "tolerance": 2
+          }
+        },
+        {
+          "id": "s3",
+          "prompt": "How should the measured PaCO2 of 18 mmHg be interpreted against the expected range?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "It is lower than expected and suggests an additional respiratory alkalosis",
+              "explain": "Correct. Winter's estimate is 26 ± 2 mmHg; 18 mmHg is substantially below this range."
+            },
+            {
+              "id": "b",
+              "text": "It is higher than expected and suggests respiratory acidosis",
+              "explain": "The measured value is below, not above, the expected range."
+            },
+            {
+              "id": "c",
+              "text": "It proves there is no metabolic acidosis",
+              "explain": "The low bicarbonate supports a metabolic acidosis."
+            },
+            {
+              "id": "d",
+              "text": "Compensation always overshoots in every simple metabolic acidosis",
+              "explain": "Compensation is usually predictable; an out-of-range value suggests a second process."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "A mixed disorder is likely: metabolic acidosis plus an additional respiratory alkalosis. The pH is near the upper boundary because the two processes act in opposite directions.",
+        "pattern": "Low bicarbonate and PaCO2; the PaCO2 is lower than expected for simple respiratory compensation.",
+        "nextStep": "Calculate the anion gap using paired electrolytes and assess the clinical context. A raised lactate is a clue to investigate, not a complete diagnosis."
+      },
+      "refs": [
+        {
+          "org": "MSD Manual Professional Edition",
+          "title": "Acid-Base Disorders",
+          "year": 2026,
+          "url": "https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "abg",
+        "mixed_disorder"
+      ]
+    }
+  ]
+}

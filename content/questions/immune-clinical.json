@@ -1,0 +1,578 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "questions",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "q.anaphylaxis.001",
+      "type": "single_best_answer",
+      "system": "immune",
+      "subject": "clinical",
+      "topic": "anaphylaxis_management",
+      "concepts": [
+        "anaphylaxis"
+      ],
+      "objectives": [
+        "anaphylaxis_recognition"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "Within minutes of a bee sting, a fictional adult develops widespread hives, wheeze and dizziness with a falling blood pressure.",
+      "question": "Which interpretation best fits this rapid multisystem presentation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A localized skin reaction only",
+          "explain": "Wheeze and circulatory compromise indicate involvement beyond the skin."
+        },
+        {
+          "id": "b",
+          "text": "A possible anaphylactic reaction",
+          "explain": "Correct. Rapid skin involvement with respiratory and circulatory features after a likely trigger is concerning for anaphylaxis."
+        },
+        {
+          "id": "c",
+          "text": "An uncomplicated delayed contact reaction",
+          "explain": "The rapid onset and airway/circulatory findings are not consistent with a simple localized delayed reaction."
+        },
+        {
+          "id": "d",
+          "text": "An isolated musculoskeletal injury",
+          "explain": "The findings involve multiple organ systems."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "The rapid onset of skin findings together with respiratory compromise and circulatory features after an exposure is consistent with a possible anaphylactic reaction.",
+        "concept": "Anaphylaxis is a serious systemic hypersensitivity reaction that can involve airway, breathing and circulation.",
+        "misconception": "Skin signs may be absent in some cases; the presence of wheeze and hypotension after an exposure should not be dismissed as a local sting reaction."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "World Allergy Organization",
+          "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+          "year": 2020,
+          "url": "https://www.worldallergyorganizationjournal.org/article/S1939455120303756/fulltext"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "anaphylaxis",
+        "allergy"
+      ]
+    },
+    {
+      "id": "q.anaphylaxis.002",
+      "type": "single_best_answer",
+      "system": "immune",
+      "subject": "pharmacology",
+      "topic": "anaphylaxis_management",
+      "concepts": [
+        "anaphylaxis"
+      ],
+      "objectives": [
+        "anaphylaxis_first_line"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A medical curriculum question asks which medicine is the first-line treatment for anaphylaxis in standard emergency guidance.",
+      "question": "Which medicine is identified as first-line treatment in anaphylaxis guidance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Intramuscular adrenaline (epinephrine)",
+          "explain": "Correct. Intramuscular adrenaline is the first-line treatment in established anaphylaxis guidance."
+        },
+        {
+          "id": "b",
+          "text": "An oral antihistamine as the sole initial treatment",
+          "explain": "Antihistamines do not replace adrenaline for airway, breathing or circulation compromise."
+        },
+        {
+          "id": "c",
+          "text": "A topical corticosteroid",
+          "explain": "Topical therapy does not treat systemic anaphylaxis."
+        },
+        {
+          "id": "d",
+          "text": "A bronchodilator as the only treatment",
+          "explain": "A bronchodilator may have an adjunctive role for bronchospasm but does not replace first-line adrenaline."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Guidance identifies intramuscular adrenaline as first-line treatment for anaphylaxis. This is a curriculum knowledge item, not an instruction to manage a real patient.",
+        "concept": "Adrenaline addresses key life-threatening pathophysiological features of anaphylaxis.",
+        "misconception": "Antihistamines or inhaled bronchodilators must not be taught as substitutes for adrenaline in anaphylaxis."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "World Allergy Organization",
+          "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+          "year": 2020,
+          "url": "https://www.worldallergyorganizationjournal.org/article/S1939455120303756/fulltext"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "adrenaline",
+        "first_line"
+      ]
+    },
+    {
+      "id": "q.anaphylaxis.003",
+      "type": "multiple_select",
+      "system": "immune",
+      "subject": "clinical",
+      "topic": "anaphylaxis_management",
+      "concepts": [
+        "anaphylaxis"
+      ],
+      "objectives": [
+        "anaphylaxis_systemic_features"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional patient develops sudden symptoms after a likely allergen exposure. The learner is reviewing the clinical pattern rather than selecting treatment.",
+      "question": "Select two findings that support a systemic anaphylactic reaction in the appropriate acute context.",
+      "options": [
+        {
+          "id": "a",
+          "text": "New wheeze or upper-airway compromise",
+          "explain": "Correct. Respiratory involvement is a key feature of a severe systemic reaction."
+        },
+        {
+          "id": "b",
+          "text": "Isolated chronic dry skin for several months",
+          "explain": "This is not an acute multisystem feature."
+        },
+        {
+          "id": "c",
+          "text": "Acute circulatory compromise such as collapse or hypotension",
+          "explain": "Correct. Cardiovascular involvement supports a severe systemic reaction."
+        },
+        {
+          "id": "d",
+          "text": "A stable, unchanged old scar",
+          "explain": "An old scar does not indicate an acute systemic allergic reaction."
+        }
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": {
+        "correct": "Acute respiratory compromise and circulatory compromise are important features in the assessment of suspected anaphylaxis, especially after a plausible trigger.",
+        "concept": "Anaphylaxis can rapidly affect airway, breathing and circulation.",
+        "misconception": "A mild localized skin finding alone is not equivalent to a systemic life-threatening reaction."
+      },
+      "hints": [
+        "Evaluate each statement independently; select the number requested."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "World Allergy Organization",
+          "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+          "year": 2020,
+          "url": "https://www.worldallergyorganizationjournal.org/article/S1939455120303756/fulltext"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "airway",
+        "circulation"
+      ]
+    },
+    {
+      "id": "q.anaphylacticshock.004",
+      "type": "single_best_answer",
+      "system": "cardio",
+      "subject": "clinical",
+      "topic": "shock",
+      "concepts": [
+        "shock"
+      ],
+      "objectives": [
+        "shock_pathophysiology"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional patient with a severe systemic allergic reaction becomes pale, confused and hypotensive.",
+      "question": "Which physiological problem best explains the concern about shock?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inadequate tissue perfusion with impaired oxygen delivery",
+          "explain": "Correct. Shock involves circulatory failure with insufficient tissue perfusion and cellular oxygen delivery."
+        },
+        {
+          "id": "b",
+          "text": "An isolated change in skin colour without physiological significance",
+          "explain": "The combination of hypotension and altered mental state is concerning for impaired perfusion."
+        },
+        {
+          "id": "c",
+          "text": "Excessive tissue oxygen delivery",
+          "explain": "Shock is characterized by inadequate, not excessive, oxygen delivery."
+        },
+        {
+          "id": "d",
+          "text": "A normal compensatory state that requires no assessment",
+          "explain": "The findings indicate possible circulatory compromise."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Shock is a state of inadequate tissue perfusion with resultant cellular dysfunction. The cause may be distributive, including severe anaphylaxis.",
+        "concept": "Shock can arise through several mechanisms; distributive shock includes loss of effective vascular tone.",
+        "misconception": "Shock is not defined simply as a low blood pressure reading, nor should hypotension with altered mental status be minimized."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Shock",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock"
+        },
+        {
+          "org": "World Allergy Organization",
+          "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+          "year": 2020,
+          "url": "https://www.worldallergyorganizationjournal.org/article/S1939455120303756/fulltext"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "shock",
+        "perfusion"
+      ]
+    },
+    {
+      "id": "q.map.005",
+      "type": "calculation",
+      "system": "cardio",
+      "subject": "physiology",
+      "topic": "shock",
+      "concepts": [
+        "shock",
+        "cardiac_output"
+      ],
+      "objectives": [
+        "map_approximation"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A simulated adult has a systolic blood pressure of 90 mmHg and a diastolic blood pressure of 60 mmHg.",
+      "question": "Calculate mean arterial pressure using the approximation MAP = (SBP + 2 × DBP) / 3. Give mmHg.",
+      "answer": {
+        "value": 70,
+        "unit": "mmHg",
+        "tolerance": 0.5
+      },
+      "explanation": {
+        "correct": "MAP ≈ (90 + 2 × 60) / 3 = 210 / 3 = 70 mmHg. This is an approximation that assumes the diastolic period occupies about twice the systolic period at ordinary heart rates.",
+        "concept": "Use the stated equation, retain consistent units and show the arithmetic.",
+        "misconception": "A common error is mixing units or omitting one term from the equation."
+      },
+      "hints": [
+        "Write the formula first, then substitute the values."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [
+          "lab:heart"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 19.4: Cardiac Physiology",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"
+        },
+        {
+          "org": "Merck Manual Professional Edition",
+          "title": "Shock",
+          "year": 2026,
+          "url": "https://www.merckmanuals.com/professional/critical-care-medicine/shock-and-fluid-resuscitation/shock"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "calculation",
+        "map"
+      ]
+    },
+    {
+      "id": "q.anaphylaxis.006",
+      "type": "single_best_answer",
+      "system": "immune",
+      "subject": "clinical",
+      "topic": "anaphylaxis_management",
+      "concepts": [
+        "anaphylaxis"
+      ],
+      "objectives": [
+        "anaphylaxis_vascular_effects"
+      ],
+      "difficulty": 1,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional learner reviews why anaphylaxis can cause rapid circulatory changes.",
+      "question": "Which mediator-related effect is most closely associated with the fall in blood pressure during anaphylaxis?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Widespread vasodilation and increased vascular permeability",
+          "explain": "Correct. These effects reduce effective circulating volume and vascular resistance."
+        },
+        {
+          "id": "b",
+          "text": "A universal increase in red-cell production within minutes",
+          "explain": "Red-cell production does not explain an acute blood-pressure fall."
+        },
+        {
+          "id": "c",
+          "text": "An immediate increase in plasma oncotic pressure",
+          "explain": "This is not the characteristic mechanism."
+        },
+        {
+          "id": "d",
+          "text": "Permanent closure of all capillaries",
+          "explain": "The reaction involves mediator effects on vascular tone and permeability, not permanent closure of every capillary."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Mast-cell and other mediator release can produce vasodilation and increased vascular permeability, contributing to hypotension and tissue oedema.",
+        "concept": "Anaphylaxis can affect vascular tone and permeability as well as the respiratory system.",
+        "misconception": "Hypotension is not explained by a rapid change in red-cell mass."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "World Allergy Organization",
+          "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+          "year": 2020,
+          "url": "https://www.worldallergyorganizationjournal.org/article/S1939455120303756/fulltext"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "vascular_permeability"
+      ]
+    },
+    {
+      "id": "q.hypersensitivity.007",
+      "type": "short_answer",
+      "system": "immune",
+      "subject": "immunology",
+      "topic": "anaphylaxis_management",
+      "concepts": [
+        "anaphylaxis"
+      ],
+      "objectives": [
+        "anaphylaxis_definition"
+      ],
+      "difficulty": 1,
+      "estimatedSeconds": 75,
+      "vignette": "A learner distinguishes a local reaction from a systemic immediate hypersensitivity reaction.",
+      "question": "What term describes a severe, rapidly developing systemic hypersensitivity reaction that may compromise airway, breathing or circulation?",
+      "answer": {
+        "accepted": [
+          "anaphylaxis"
+        ]
+      },
+      "explanation": {
+        "correct": "Anaphylaxis is a serious systemic hypersensitivity reaction that may rapidly involve airway, breathing or circulation.",
+        "concept": "The accepted responses express the same core concept in concise language.",
+        "misconception": "A response that names an associated structure without describing its role may be incomplete."
+      },
+      "hints": [
+        "Use the specific physiological term and its defining role."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "World Allergy Organization",
+          "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+          "year": 2020,
+          "url": "https://www.worldallergyorganizationjournal.org/article/S1939455120303756/fulltext"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "definition"
+      ]
+    },
+    {
+      "id": "q.anaphylaxismonitoring.008",
+      "type": "single_best_answer",
+      "system": "immune",
+      "subject": "clinical",
+      "topic": "anaphylaxis_management",
+      "concepts": [
+        "anaphylaxis",
+        "shock"
+      ],
+      "objectives": [
+        "post_reaction_observation"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional person has improved after an acute systemic allergic reaction in a supervised clinical scenario.",
+      "question": "Why is continued observation included in educational anaphylaxis management pathways?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Symptoms can recur after initial improvement",
+          "explain": "Correct. Recurrence can occur after apparent resolution, so observation is part of safe assessment pathways."
+        },
+        {
+          "id": "b",
+          "text": "A patient can never have another symptom after skin signs resolve",
+          "explain": "This is not a safe assumption."
+        },
+        {
+          "id": "c",
+          "text": "Observation is only needed when a rash remains visible",
+          "explain": "Serious features may occur without persistent skin findings."
+        },
+        {
+          "id": "d",
+          "text": "Monitoring has no relationship to airway or circulation",
+          "explain": "Monitoring helps identify recurrence or progression of important clinical features."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Clinical guidance includes observation after anaphylaxis because symptoms may recur after initial improvement. Observation duration depends on clinical context and relevant guidance.",
+        "concept": "Anaphylaxis can have a biphasic course, with recurrence after initial resolution.",
+        "misconception": "Resolution of visible skin findings does not prove that the risk of recurrence or other complications has passed."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [],
+        "labs": [],
+        "cases": [
+          "case:ana"
+        ],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "World Allergy Organization",
+          "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+          "year": 2020,
+          "url": "https://www.worldallergyorganizationjournal.org/article/S1939455120303756/fulltext"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "observation",
+        "recurrence"
+      ]
+    }
+  ]
+}

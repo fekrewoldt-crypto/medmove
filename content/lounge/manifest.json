@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "contentVersion": "2026.12.27.1",
+  "lessons": [
+    {
+      "id": "resp-alveolar-ventilation",
+      "path": "lessons/resp-alveolar-ventilation.json"
+    },
+    {
+      "id": "resp-gas-exchange",
+      "path": "lessons/resp-gas-exchange.json"
+    },
+    {
+      "id": "renal-nephron",
+      "path": "lessons/renal-nephron.json"
+    },
+    {
+      "id": "renal-gfr",
+      "path": "lessons/renal-gfr.json"
+    },
+    {
+      "id": "endo-glucose-homeostasis",
+      "path": "lessons/endo-glucose-homeostasis.json"
+    },
+    {
+      "id": "neuro-action-potential",
+      "path": "lessons/neuro-action-potential.json"
+    },
+    {
+      "id": "cardiac-output-basics",
+      "path": "lessons/cardiac-output-basics.json"
+    }
+  ],
+  "glossary": [
+    {
+      "id": "physiology-terms",
+      "path": "glossary/physiology-terms.json"
+    }
+  ],
+  "pathways": [
+    {
+      "id": "foundations-of-human-physiology",
+      "path": "pathways/foundations-of-human-physiology.json"
+    }
+  ],
+  "packs": [
+    {
+      "id": "physiology-foundations",
+      "title": "Foundations of Human Physiology",
+      "description": "Starter lessons and glossary for foundational physiology.",
+      "lessonIds": [
+        "resp-alveolar-ventilation",
+        "resp-gas-exchange",
+        "renal-nephron",
+        "renal-gfr",
+        "endo-glucose-homeostasis",
+        "neuro-action-potential",
+        "cardiac-output-basics"
+      ]
+    }
+  ]
+}

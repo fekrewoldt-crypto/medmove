@@ -1,0 +1,122 @@
+{
+  "id": "renal-gfr",
+  "title": "Glomerular Filtration and GFR",
+  "subject": "Physiology",
+  "system": "Renal",
+  "topic": "Glomerular filtration",
+  "summary": "Learn what glomerular filtration rate represents and which broad physiological factors influence filtration.",
+  "level": "intermediate",
+  "estimatedMinutes": 17,
+  "language": "en",
+  "tags": [
+    "renal",
+    "GFR",
+    "glomerulus",
+    "filtration"
+  ],
+  "prerequisites": [],
+  "learningObjectives": [
+    {
+      "id": "renal-gfr-obj-1",
+      "text": "Define glomerular filtration rate."
+    },
+    {
+      "id": "renal-gfr-obj-2",
+      "text": "Describe the roles of filtration barrier and Starling forces at a conceptual level."
+    },
+    {
+      "id": "renal-gfr-obj-3",
+      "text": "Recognize that estimated GFR is an estimate rather than a direct measurement in routine practice."
+    }
+  ],
+  "sections": [
+    {
+      "id": "definition",
+      "heading": "1. What GFR represents",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Glomerular filtration rate (GFR)",
+          "text": "The volume of fluid filtered from glomerular capillaries into Bowman’s space per unit time, summed across functioning nephrons."
+        },
+        {
+          "type": "paragraph",
+          "text": "GFR reflects filtration function, but it is influenced by renal haemodynamics, filtration surface and permeability, and the pressures acting across the filtration barrier."
+        }
+      ]
+    },
+    {
+      "id": "forces",
+      "heading": "2. Filtration forces",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A simplified description considers hydrostatic pressure in glomerular capillaries favouring filtration, while opposing forces include pressure in Bowman’s space and plasma oncotic pressure. The balance of these forces contributes to net filtration."
+        },
+        {
+          "type": "callout",
+          "title": "Important limitation",
+          "text": "This lesson is conceptual. It does not provide a patient-specific GFR calculation or interpret an individual laboratory result. Clinical estimates require validated equations and patient context.",
+          "tone": "warning"
+        }
+      ]
+    },
+    {
+      "id": "estimate",
+      "heading": "3. Measured and estimated GFR",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In routine care, GFR is commonly estimated from blood and demographic variables using an equation selected for the relevant setting. Estimated GFR has limitations, particularly when kidney function is changing rapidly or when the person falls outside the populations in which an equation was validated."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A serum creatinine value is affected by factors beyond filtration, including muscle mass and creatinine generation.",
+            "Trends and clinical context may be more informative than an isolated value.",
+            "A value should be interpreted using the reporting laboratory’s units and guidance."
+          ],
+          "ordered": false
+        }
+      ]
+    }
+  ],
+  "knowledgeChecks": [
+    {
+      "id": "renal-gfr-q1",
+      "type": "single-best-answer",
+      "prompt": "What does GFR describe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The amount of urine passed per day"
+        },
+        {
+          "id": "b",
+          "text": "The volume filtered into Bowman’s space per unit time"
+        },
+        {
+          "id": "c",
+          "text": "The concentration of sodium in urine"
+        },
+        {
+          "id": "d",
+          "text": "The amount of protein reabsorbed in the collecting duct"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "GFR describes the rate of glomerular filtration, not urine volume or a single tubular transport process.",
+      "distractorExplanations": {}
+    }
+  ],
+  "relatedLessonIds": [],
+  "relatedLabIds": [],
+  "relatedCaseIds": [],
+  "references": [],
+  "review": {
+    "status": "draft",
+    "lastReviewedAt": null,
+    "reviewer": null,
+    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+  }
+}

@@ -1,0 +1,463 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "diagnostics",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "dx.cbc.001",
+      "modality": "cbc",
+      "title": "Low haemoglobin with small red cells",
+      "system": "heme",
+      "subject": "diagnostics",
+      "concepts": [
+        "anemia_patterns",
+        "hemoglobin_oxygen"
+      ],
+      "objectives": [
+        "mcv_classification",
+        "cbc_pattern_recognition"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional non-pregnant adult attends a teaching clinic with fatigue. The sample is a synthetic complete blood count.",
+      "data": {
+        "hemoglobin_gdL": 9.0,
+        "hematocrit_percent": 30.0,
+        "rbc_million_per_uL": 4.5,
+        "wbc_10e9_L": 6.5,
+        "platelets_10e9_L": 420,
+        "mcv_fL": 66.7,
+        "mch_pg": 20.0,
+        "mchc_gdL": 30.0,
+        "rdw_percent": 17.0,
+        "differential_pct": {
+          "neutrophils": 60,
+          "lymphocytes": 30,
+          "monocytes": 6,
+          "eosinophils": 3,
+          "basophils": 1
+        },
+        "reticulocyte_percent": 1.0,
+        "note": "Synthetic educational values; interpret haemoglobin against appropriate population and laboratory reference intervals."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which red-cell size pattern is shown by the MCV?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Microcytic",
+              "explain": "Correct only when the MCV is below the typical adult interval; this item is microcytic."
+            },
+            {
+              "id": "b",
+              "text": "Normocytic",
+              "explain": "This is not the MCV pattern in this item."
+            },
+            {
+              "id": "c",
+              "text": "Macrocytic",
+              "explain": "This is not the MCV pattern in this item."
+            },
+            {
+              "id": "d",
+              "text": "Cannot be classified from MCV",
+              "explain": "MCV is specifically used to classify average red-cell size."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which statement best describes what the MCV pattern can establish?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "It classifies average red-cell size but does not prove the cause",
+              "explain": "Correct. MCV is a classification measure; clinical context and further tests are needed to identify a cause."
+            },
+            {
+              "id": "b",
+              "text": "It proves one specific diagnosis by itself",
+              "explain": "MCV alone is not sufficiently specific to establish a cause."
+            },
+            {
+              "id": "c",
+              "text": "It measures platelet function",
+              "explain": "Platelet function is not measured by MCV."
+            },
+            {
+              "id": "d",
+              "text": "It directly measures oxygen saturation",
+              "explain": "Oxygen saturation is a separate measurement."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which approach is most appropriate for further educational interpretation?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Integrate haemoglobin, RBC indices, RDW, reticulocytes and clinical context",
+              "explain": "Correct. A broader pattern and context help distinguish possible mechanisms."
+            },
+            {
+              "id": "b",
+              "text": "Ignore haemoglobin because MCV is enough",
+              "explain": "Haemoglobin establishes whether anaemia is present in the relevant context."
+            },
+            {
+              "id": "c",
+              "text": "Use the differential white-cell count to calculate MCV",
+              "explain": "MCV is calculated from haematocrit and RBC count."
+            },
+            {
+              "id": "d",
+              "text": "Assume the same reference interval for every age and population",
+              "explain": "Reference intervals and haemoglobin thresholds vary with age, sex, pregnancy and laboratory."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The sample shows low haemoglobin with microcytic, relatively hypochromic red-cell indices and increased RDW. This is a pattern, not an aetiological diagnosis.",
+        "pattern": "Low haemoglobin with reduced MCV and MCH; RDW is increased.",
+        "nextStep": "Review history, iron studies and other relevant investigations; consider more than one cause of microcytosis."
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Complete Blood Count (CBC): Medical Test",
+          "year": 2024,
+          "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+        },
+        {
+          "org": "World Health Organization",
+          "title": "Guideline on haemoglobin cutoffs to define anaemia in individuals and populations",
+          "year": 2024,
+          "url": "https://www.who.int/publications/i/item/9789240088542"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "cbc",
+        "synthetic"
+      ]
+    },
+    {
+      "id": "dx.cbc.002",
+      "modality": "cbc",
+      "title": "Low haemoglobin with normocytic indices",
+      "system": "heme",
+      "subject": "diagnostics",
+      "concepts": [
+        "anemia_patterns",
+        "hemoglobin_oxygen"
+      ],
+      "objectives": [
+        "mcv_classification",
+        "cbc_pattern_recognition"
+      ],
+      "difficulty": 2,
+      "brief": "A fictional adult recovering from a recent illness has a synthetic full blood count for pattern-recognition practice.",
+      "data": {
+        "hemoglobin_gdL": 10.0,
+        "hematocrit_percent": 30.0,
+        "rbc_million_per_uL": 3.5,
+        "wbc_10e9_L": 7.2,
+        "platelets_10e9_L": 260,
+        "mcv_fL": 85.7,
+        "mch_pg": 28.6,
+        "mchc_gdL": 33.3,
+        "rdw_percent": 13.5,
+        "differential_pct": {
+          "neutrophils": 62,
+          "lymphocytes": 27,
+          "monocytes": 7,
+          "eosinophils": 3,
+          "basophils": 1
+        },
+        "reticulocyte_percent": 0.8,
+        "note": "Synthetic educational values; reference intervals vary by laboratory and population."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which red-cell size pattern is shown by the MCV?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Microcytic",
+              "explain": "This is not the MCV pattern in this item."
+            },
+            {
+              "id": "b",
+              "text": "Normocytic",
+              "explain": "Correct only when the MCV is within the relevant reference interval; this item is not normocytic."
+            },
+            {
+              "id": "c",
+              "text": "Macrocytic",
+              "explain": "This is not the MCV pattern in this item."
+            },
+            {
+              "id": "d",
+              "text": "Cannot be classified from MCV",
+              "explain": "MCV is specifically used to classify average red-cell size."
+            }
+          ],
+          "answer": "b"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which statement best describes what the MCV pattern can establish?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "It classifies average red-cell size but does not prove the cause",
+              "explain": "Correct. MCV is a classification measure; clinical context and further tests are needed to identify a cause."
+            },
+            {
+              "id": "b",
+              "text": "It proves one specific diagnosis by itself",
+              "explain": "MCV alone is not sufficiently specific to establish a cause."
+            },
+            {
+              "id": "c",
+              "text": "It measures platelet function",
+              "explain": "Platelet function is not measured by MCV."
+            },
+            {
+              "id": "d",
+              "text": "It directly measures oxygen saturation",
+              "explain": "Oxygen saturation is a separate measurement."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which approach is most appropriate for further educational interpretation?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Integrate haemoglobin, RBC indices, RDW, reticulocytes and clinical context",
+              "explain": "Correct. A broader pattern and context help distinguish possible mechanisms."
+            },
+            {
+              "id": "b",
+              "text": "Ignore haemoglobin because MCV is enough",
+              "explain": "Haemoglobin establishes whether anaemia is present in the relevant context."
+            },
+            {
+              "id": "c",
+              "text": "Use the differential white-cell count to calculate MCV",
+              "explain": "MCV is calculated from haematocrit and RBC count."
+            },
+            {
+              "id": "d",
+              "text": "Assume the same reference interval for every age and population",
+              "explain": "Reference intervals and haemoglobin thresholds vary with age, sex, pregnancy and laboratory."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The sample shows low haemoglobin with an MCV within a typical adult interval. This is a normocytic anaemia pattern; the cause is not determined by the indices alone.",
+        "pattern": "Low haemoglobin with MCV in a typical adult range.",
+        "nextStep": "Interpret the reticulocyte response and clinical history; further testing may be required to distinguish reduced production from blood loss or haemolysis."
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Complete Blood Count (CBC): Medical Test",
+          "year": 2024,
+          "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+        },
+        {
+          "org": "World Health Organization",
+          "title": "Guideline on haemoglobin cutoffs to define anaemia in individuals and populations",
+          "year": 2024,
+          "url": "https://www.who.int/publications/i/item/9789240088542"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "cbc",
+        "synthetic"
+      ]
+    },
+    {
+      "id": "dx.cbc.003",
+      "modality": "cbc",
+      "title": "Low haemoglobin with large red cells",
+      "system": "heme",
+      "subject": "diagnostics",
+      "concepts": [
+        "anemia_patterns",
+        "hemoglobin_oxygen"
+      ],
+      "objectives": [
+        "mcv_classification",
+        "cbc_pattern_recognition"
+      ],
+      "difficulty": 3,
+      "brief": "A fictional adult has fatigue and a synthetic full blood count with increased red-cell size.",
+      "data": {
+        "hemoglobin_gdL": 9.0,
+        "hematocrit_percent": 27.54,
+        "rbc_million_per_uL": 2.7,
+        "wbc_10e9_L": 5.8,
+        "platelets_10e9_L": 190,
+        "mcv_fL": 102.0,
+        "mch_pg": 33.3,
+        "mchc_gdL": 32.7,
+        "rdw_percent": 15.0,
+        "differential_pct": {
+          "neutrophils": 58,
+          "lymphocytes": 32,
+          "monocytes": 6,
+          "eosinophils": 3,
+          "basophils": 1
+        },
+        "reticulocyte_percent": 1.1,
+        "note": "Synthetic educational values; macrocytosis classification depends on the laboratory interval and clinical context."
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prompt": "Which red-cell size pattern is shown by the MCV?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Microcytic",
+              "explain": "This is not the MCV pattern in this item."
+            },
+            {
+              "id": "b",
+              "text": "Normocytic",
+              "explain": "This is not the MCV pattern in this item."
+            },
+            {
+              "id": "c",
+              "text": "Macrocytic",
+              "explain": "Correct. The MCV is 102 fL, above the typical adult upper interval used in this educational example; confirm the applicable laboratory reference interval."
+            },
+            {
+              "id": "d",
+              "text": "Cannot be classified from MCV",
+              "explain": "MCV is specifically used to classify average red-cell size."
+            }
+          ],
+          "answer": "c"
+        },
+        {
+          "id": "s2",
+          "prompt": "Which statement best describes what the MCV pattern can establish?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "It classifies average red-cell size but does not prove the cause",
+              "explain": "Correct. MCV is a classification measure; clinical context and further tests are needed to identify a cause."
+            },
+            {
+              "id": "b",
+              "text": "It proves one specific diagnosis by itself",
+              "explain": "MCV alone is not sufficiently specific to establish a cause."
+            },
+            {
+              "id": "c",
+              "text": "It measures platelet function",
+              "explain": "Platelet function is not measured by MCV."
+            },
+            {
+              "id": "d",
+              "text": "It directly measures oxygen saturation",
+              "explain": "Oxygen saturation is a separate measurement."
+            }
+          ],
+          "answer": "a"
+        },
+        {
+          "id": "s3",
+          "prompt": "Which approach is most appropriate for further educational interpretation?",
+          "kind": "single_select",
+          "options": [
+            {
+              "id": "a",
+              "text": "Integrate haemoglobin, RBC indices, RDW, reticulocytes and clinical context",
+              "explain": "Correct. A broader pattern and context help distinguish possible mechanisms."
+            },
+            {
+              "id": "b",
+              "text": "Ignore haemoglobin because MCV is enough",
+              "explain": "Haemoglobin establishes whether anaemia is present in the relevant context."
+            },
+            {
+              "id": "c",
+              "text": "Use the differential white-cell count to calculate MCV",
+              "explain": "MCV is calculated from haematocrit and RBC count."
+            },
+            {
+              "id": "d",
+              "text": "Assume the same reference interval for every age and population",
+              "explain": "Reference intervals and haemoglobin thresholds vary with age, sex, pregnancy and laboratory."
+            }
+          ],
+          "answer": "a"
+        }
+      ],
+      "interpretation": {
+        "summary": "The sample shows low haemoglobin with an increased MCV, giving a macrocytic pattern. The pattern does not establish a specific nutritional or marrow cause.",
+        "pattern": "Low haemoglobin with MCV 102 fL, above the typical adult upper reference limit used for this educational pattern.",
+        "nextStep": "Review the full blood count, reticulocyte response, medication and alcohol history, nutritional context and additional testing as appropriate."
+      },
+      "refs": [
+        {
+          "org": "MedlinePlus",
+          "title": "Complete Blood Count (CBC): Medical Test",
+          "year": 2024,
+          "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+        },
+        {
+          "org": "World Health Organization",
+          "title": "Guideline on haemoglobin cutoffs to define anaemia in individuals and populations",
+          "year": 2024,
+          "url": "https://www.who.int/publications/i/item/9789240088542"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "cbc",
+        "synthetic"
+      ]
+    }
+  ]
+}

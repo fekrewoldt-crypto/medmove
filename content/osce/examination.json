@@ -1,0 +1,606 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "osce",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "osce.examination.001",
+      "type": "examination",
+      "title": "Focused respiratory examination",
+      "system": "resp",
+      "subject": "skills",
+      "concepts": [
+        "pulmonary_ventilation",
+        "airway_resistance",
+        "gas_exchange"
+      ],
+      "objectives": [
+        "respiratory_exam_sequence",
+        "consent_before_exam"
+      ],
+      "difficulty": 2,
+      "minutes": 8,
+      "instructions": "Perform a focused respiratory examination on a fictional adult with breathlessness. Explain each stage, obtain consent, preserve dignity and compare both sides. Include inspection, palpation, percussion and auscultation. Summarize the findings to the examiner.",
+      "patientContext": "A fictional 46-year-old adult from Gondar reports several days of cough and breathlessness on exertion. The patient is seated comfortably and can speak in full sentences.",
+      "openingLine": "I get short of breath when I walk uphill.",
+      "learningObjectives": [
+        "Introduces self, confirms identity, explains the examination and obtains consent",
+        "Inspects respiratory effort, pattern, symmetry and relevant general signs",
+        "Assesses chest expansion and performs appropriate palpation",
+        "Percusses comparable lung fields systematically",
+        "Auscultates breath sounds and compares both sides"
+      ],
+      "patientFacts": [
+        {
+          "id": "p1",
+          "topic": "general",
+          "fact": "I can speak in full sentences, but walking quickly makes me pause for breath.",
+          "triggers": [
+            "walking breathlessness",
+            "short of breath uphill",
+            "exercise breathing"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p2",
+          "topic": "inspection",
+          "fact": "My chest moves evenly on both sides when I breathe.",
+          "triggers": [
+            "chest movement",
+            "look at my chest",
+            "breathing symmetry"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p3",
+          "topic": "palpation",
+          "fact": "The chest expansion feels similar on both sides when the examiner places their hands on my back.",
+          "triggers": [
+            "chest expansion",
+            "hands on my back",
+            "palpate chest"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p4",
+          "topic": "percussion",
+          "fact": "The percussion note is resonant across the comparable lung fields.",
+          "triggers": [
+            "percussion note",
+            "tap my chest",
+            "chest percussion"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p5",
+          "topic": "auscultation",
+          "fact": "Breath sounds are present on both sides, with no added crackles or wheeze in this teaching scenario.",
+          "triggers": [
+            "listen to my lungs",
+            "breath sounds",
+            "stethoscope on chest"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p6",
+          "topic": "cough",
+          "fact": "I have had a dry cough for about four days.",
+          "triggers": [
+            "dry cough duration",
+            "cough started",
+            "cough timeline"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p7",
+          "topic": "oxygen",
+          "fact": "The displayed oxygen saturation is 96% on room air.",
+          "triggers": [
+            "oxygen saturation",
+            "pulse oximeter reading",
+            "oxygen monitor"
+          ],
+          "critical": false
+        }
+      ],
+      "requiredTasks": [
+        {
+          "id": "t1",
+          "text": "Introduces self, confirms identity, explains the examination and obtains consent",
+          "weight": 1
+        },
+        {
+          "id": "t2",
+          "text": "Inspects respiratory effort, pattern, symmetry and relevant general signs",
+          "weight": 2
+        },
+        {
+          "id": "t3",
+          "text": "Assesses chest expansion and performs appropriate palpation",
+          "weight": 1
+        },
+        {
+          "id": "t4",
+          "text": "Percusses comparable lung fields systematically",
+          "weight": 1
+        },
+        {
+          "id": "t5",
+          "text": "Auscultates breath sounds and compares both sides",
+          "weight": 2
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "domain": "safety",
+          "item": "Performs hand hygiene and confirms patient identity",
+          "weight": 1,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c2",
+          "domain": "comm",
+          "item": "Explains the examination and obtains consent before exposing or touching the patient",
+          "weight": 2,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c3",
+          "domain": "organisation",
+          "item": "Positions the patient appropriately and exposes only the area required while preserving dignity",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c4",
+          "domain": "examination",
+          "item": "Inspects respiratory rate, effort, chest symmetry and visible accessory muscle use",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "c5",
+          "domain": "examination",
+          "item": "Palpates the chest systematically and compares bilateral chest expansion",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p3"
+          ]
+        },
+        {
+          "id": "c6",
+          "domain": "examination",
+          "item": "Percusses comparable lung fields using a consistent side-to-side sequence",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p4"
+          ]
+        },
+        {
+          "id": "c7",
+          "domain": "examination",
+          "item": "Auscultates breath sounds over comparable areas on both sides",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p5"
+          ]
+        },
+        {
+          "id": "c8",
+          "domain": "examination",
+          "item": "Checks or acknowledges oxygen saturation and relates it to the clinical context",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p7"
+          ]
+        },
+        {
+          "id": "c9",
+          "domain": "organisation",
+          "item": "Summarizes the respiratory findings in a structured order",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c10",
+          "domain": "comm",
+          "item": "Thanks the patient, helps them re-cover and explains the next step in the station",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        }
+      ],
+      "criticalErrors": [
+        {
+          "id": "e1",
+          "text": "Touches or exposes the patient without explaining the examination and obtaining consent",
+          "penalty": 2
+        }
+      ],
+      "rubric": {
+        "globalRating": [
+          {
+            "score": 1,
+            "label": "Needs development",
+            "descriptor": "The approach is disorganized, omits important steps and requires substantial prompting."
+          },
+          {
+            "score": 2,
+            "label": "Approaching",
+            "descriptor": "Some relevant steps are completed, but important elements or clear communication are inconsistent."
+          },
+          {
+            "score": 3,
+            "label": "Competent",
+            "descriptor": "The learner completes the key steps in a logical, safe and understandable manner."
+          },
+          {
+            "score": 4,
+            "label": "Strong",
+            "descriptor": "The learner is systematic, respectful, efficient and responsive to the patient's needs."
+          }
+        ],
+        "passPercent": 70
+      },
+      "modelApproach": [
+        "Performs hand hygiene, introduces self, confirms identity and explains the examination before obtaining consent.",
+        "Positions the patient comfortably and inspects respiratory effort, rate, pattern and chest symmetry.",
+        "Palpates the chest and compares expansion on both sides.",
+        "Percusses corresponding areas of the chest, comparing side to side.",
+        "Auscultates systematically over comparable lung fields while asking the patient to breathe through the mouth when appropriate.",
+        "Checks oxygen saturation and considers it alongside the patient's appearance and symptoms.",
+        "Summarizes the findings, thanks the patient and restores comfort and dignity."
+      ],
+      "feedback": {
+        "byDomain": {
+          "examination": "Compare corresponding areas on both sides; distinguish the technique of palpation, percussion and auscultation.",
+          "safety": "Obtain consent before examination and avoid unnecessary exposure.",
+          "comm": "Explain each stage and check comfort throughout.",
+          "organisation": "Use a reproducible sequence so no lung field is inadvertently omitted."
+        }
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Clinical Nursing Skills, Section 23.2: Physical Assessment of the Thorax",
+          "year": 2023,
+          "url": "https://openstax.org/books/clinical-nursing-skills/pages/23-2-physical-assessment-of-the-thorax"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Patient and facts are fictional. Not clinically reviewed."
+      },
+      "tags": [
+        "respiratory",
+        "examination",
+        "fictional"
+      ]
+    },
+    {
+      "id": "osce.examination.002",
+      "type": "examination",
+      "title": "Focused abdominal examination",
+      "system": "renal",
+      "subject": "skills",
+      "concepts": [
+        "glomerular_filtration",
+        "adh_water_balance"
+      ],
+      "objectives": [
+        "abdominal_exam_sequence",
+        "abdominal_safety"
+      ],
+      "difficulty": 2,
+      "minutes": 9,
+      "instructions": "Perform a focused abdominal examination on a fictional adult with lower abdominal discomfort. Explain the examination, obtain consent and maintain privacy. Include inspection, auscultation, percussion and palpation in the appropriate abdominal sequence. Summarize your findings.",
+      "patientContext": "A fictional 30-year-old adult from Amhara reports intermittent lower abdominal discomfort. The patient is alert and can lie comfortably on the examination couch.",
+      "openingLine": "I have had some discomfort low in my abdomen.",
+      "learningObjectives": [
+        "Explains the examination, obtains consent and positions the patient with privacy",
+        "Inspects the abdomen systematically",
+        "Auscultates before percussion and palpation",
+        "Percusses and palpates systematically, responding to discomfort",
+        "Summarizes findings and restores patient comfort"
+      ],
+      "patientFacts": [
+        {
+          "id": "p1",
+          "topic": "inspection",
+          "fact": "The abdomen looks symmetrical and is not visibly distended.",
+          "triggers": [
+            "abdominal shape",
+            "look at abdomen",
+            "visible distension"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p2",
+          "topic": "auscultation",
+          "fact": "Bowel sounds are heard in all four quadrants in this teaching scenario.",
+          "triggers": [
+            "bowel sounds",
+            "listen to abdomen",
+            "stethoscope abdomen"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p3",
+          "topic": "percussion",
+          "fact": "The percussion note is mainly tympanic, with expected dullness over the liver area.",
+          "triggers": [
+            "abdominal percussion",
+            "tap abdomen",
+            "percussion note"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p4",
+          "topic": "palpation",
+          "fact": "There is mild discomfort in the lower midline with light palpation and no involuntary guarding in this scenario.",
+          "triggers": [
+            "lower abdominal palpation",
+            "press lower abdomen",
+            "abdominal tenderness"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p5",
+          "topic": "pain",
+          "fact": "The discomfort began yesterday and has not suddenly become severe.",
+          "triggers": [
+            "pain onset",
+            "when discomfort began",
+            "pain progression"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p6",
+          "topic": "bowel",
+          "fact": "I have not noticed vomiting or a major change in my bowel movements.",
+          "triggers": [
+            "bowel movement change",
+            "vomiting history",
+            "digestive symptoms"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p7",
+          "topic": "urinary",
+          "fact": "I have not noticed burning when I pass urine.",
+          "triggers": [
+            "urinary burning",
+            "pain passing urine",
+            "urination discomfort"
+          ],
+          "critical": false
+        }
+      ],
+      "requiredTasks": [
+        {
+          "id": "t1",
+          "text": "Explains the examination, obtains consent and positions the patient with privacy",
+          "weight": 1
+        },
+        {
+          "id": "t2",
+          "text": "Inspects the abdomen systematically",
+          "weight": 1
+        },
+        {
+          "id": "t3",
+          "text": "Auscultates before percussion and palpation",
+          "weight": 2
+        },
+        {
+          "id": "t4",
+          "text": "Percusses and palpates systematically, responding to discomfort",
+          "weight": 2
+        },
+        {
+          "id": "t5",
+          "text": "Summarizes findings and restores patient comfort",
+          "weight": 1
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "domain": "safety",
+          "item": "Performs hand hygiene, confirms identity and explains the examination",
+          "weight": 1,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c2",
+          "domain": "comm",
+          "item": "Obtains consent and asks about pain before beginning",
+          "weight": 2,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c3",
+          "domain": "examination",
+          "item": "Positions the patient supine, supports comfort and preserves privacy",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c4",
+          "domain": "examination",
+          "item": "Inspects contour, symmetry, skin and visible distension",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p1"
+          ]
+        },
+        {
+          "id": "c5",
+          "domain": "examination",
+          "item": "Auscultates bowel sounds before percussion or palpation",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p2"
+          ]
+        },
+        {
+          "id": "c6",
+          "domain": "examination",
+          "item": "Percusses systematically and compares expected notes",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p3"
+          ]
+        },
+        {
+          "id": "c7",
+          "domain": "examination",
+          "item": "Performs gentle palpation, beginning away from any painful area",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p4"
+          ]
+        },
+        {
+          "id": "c8",
+          "domain": "examination",
+          "item": "Asks about relevant bowel and urinary symptoms when findings require context",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p6",
+            "p7"
+          ]
+        },
+        {
+          "id": "c9",
+          "domain": "organisation",
+          "item": "Summarizes the examination in an ordered and objective manner",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c10",
+          "domain": "comm",
+          "item": "Thanks the patient, helps them cover and checks comfort",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        }
+      ],
+      "criticalErrors": [
+        {
+          "id": "e1",
+          "text": "Begins deep palpation over the area the patient identifies as painful without first explaining or assessing comfort",
+          "penalty": 2
+        }
+      ],
+      "rubric": {
+        "globalRating": [
+          {
+            "score": 1,
+            "label": "Needs development",
+            "descriptor": "The approach is disorganized, omits important steps and requires substantial prompting."
+          },
+          {
+            "score": 2,
+            "label": "Approaching",
+            "descriptor": "Some relevant steps are completed, but important elements or clear communication are inconsistent."
+          },
+          {
+            "score": 3,
+            "label": "Competent",
+            "descriptor": "The learner completes the key steps in a logical, safe and understandable manner."
+          },
+          {
+            "score": 4,
+            "label": "Strong",
+            "descriptor": "The learner is systematic, respectful, efficient and responsive to the patient's needs."
+          }
+        ],
+        "passPercent": 70
+      },
+      "modelApproach": [
+        "Performs hand hygiene, confirms identity, explains the examination and obtains consent.",
+        "Asks the patient to indicate the area of discomfort and positions them supine with the abdominal wall relaxed.",
+        "Inspects the abdomen for contour, symmetry, skin findings, scars and visible distension.",
+        "Auscultates bowel sounds before percussion and palpation to avoid altering the findings.",
+        "Percusses systematically and identifies the expected variation in percussion notes.",
+        "Palpates gently, beginning away from the area of discomfort and observing the patient's response.",
+        "Summarizes findings, restores privacy and asks whether the patient is comfortable."
+      ],
+      "feedback": {
+        "byDomain": {
+          "examination": "For abdominal assessment, use inspection, auscultation, percussion and palpation; auscultate before palpation.",
+          "safety": "Start palpation away from the painful area and stop if the patient asks.",
+          "comm": "Explain what you are doing and seek permission before each relevant stage.",
+          "organisation": "Document location and nature of tenderness rather than using vague descriptions."
+        }
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Clinical Nursing Skills, Section 27.2: Physical Assessment",
+          "year": 2023,
+          "url": "https://openstax.org/books/clinical-nursing-skills/pages/27-2-physical-assessment"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Patient and facts are fictional. Not clinically reviewed."
+      },
+      "tags": [
+        "abdomen",
+        "examination",
+        "fictional"
+      ]
+    }
+  ]
+}

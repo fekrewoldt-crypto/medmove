@@ -1,0 +1,612 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "osce",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "osce.communication.001",
+      "type": "communication",
+      "title": "Explaining an unexpected blood-count result",
+      "system": "heme",
+      "subject": "skills",
+      "concepts": [
+        "anemia_patterns",
+        "hemoglobin_oxygen"
+      ],
+      "objectives": [
+        "plain_language_explanation",
+        "teach_back"
+      ],
+      "difficulty": 2,
+      "minutes": 7,
+      "instructions": "A fictional adult has been told that a blood-count result is lower than expected and asks you to explain what the result means. Explain the result in plain language, explore the patient's concerns and check their understanding. Do not invent results that are not provided.",
+      "patientContext": "A fictional 29-year-old adult from Gondar has been informed that their haemoglobin result is below the expected range. The patient is worried because a relative had a serious illness.",
+      "openingLine": "The nurse said one of my blood results is low. Does that mean something terrible is happening?",
+      "learningObjectives": [
+        "Checks what the patient already understands and asks permission to explain",
+        "Explains haemoglobin and the meaning of a low result in plain language without overclaiming",
+        "Acknowledges emotions and explores the patient's main concern",
+        "Explains uncertainty and the need to interpret the result with context and further assessment",
+        "Checks understanding and invites questions before closing"
+      ],
+      "patientFacts": [
+        {
+          "id": "p1",
+          "topic": "understanding",
+          "fact": "I only heard that the haemoglobin number was lower than expected. I do not know what haemoglobin does.",
+          "triggers": [
+            "haemoglobin meaning",
+            "what the result measures",
+            "blood result meaning"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p2",
+          "topic": "concern",
+          "fact": "I am frightened because a close relative had a serious illness involving the blood.",
+          "triggers": [
+            "family illness concern",
+            "relative blood illness",
+            "fear of serious illness"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p3",
+          "topic": "symptoms",
+          "fact": "I have felt more tired than usual over the last few weeks.",
+          "triggers": [
+            "tiredness duration",
+            "fatigue recently",
+            "energy level change"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p4",
+          "topic": "questions",
+          "fact": "I would like to know whether this result explains why I feel tired.",
+          "triggers": [
+            "reason for tiredness",
+            "symptom explanation",
+            "fatigue connection"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p5",
+          "topic": "preferences",
+          "fact": "I understand explanations better when people use simple words and pause for questions.",
+          "triggers": [
+            "simple explanation preference",
+            "slow explanation",
+            "time for questions"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p6",
+          "topic": "support",
+          "fact": "I would like my sister to hear the explanation with me if that is allowed.",
+          "triggers": [
+            "family support",
+            "sister present",
+            "support person request"
+          ],
+          "critical": false
+        }
+      ],
+      "requiredTasks": [
+        {
+          "id": "t1",
+          "text": "Checks what the patient already understands and asks permission to explain",
+          "weight": 1
+        },
+        {
+          "id": "t2",
+          "text": "Explains haemoglobin and the meaning of a low result in plain language without overclaiming",
+          "weight": 2
+        },
+        {
+          "id": "t3",
+          "text": "Acknowledges emotions and explores the patient's main concern",
+          "weight": 2
+        },
+        {
+          "id": "t4",
+          "text": "Explains uncertainty and the need to interpret the result with context and further assessment",
+          "weight": 2
+        },
+        {
+          "id": "t5",
+          "text": "Checks understanding and invites questions before closing",
+          "weight": 1
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "domain": "comm",
+          "item": "Introduces self, confirms the patient's preferred form of address and asks permission to discuss the result",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c2",
+          "domain": "comm",
+          "item": "Asks what the patient has already been told or understands",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p1"
+          ]
+        },
+        {
+          "id": "c3",
+          "domain": "explanation",
+          "item": "Explains haemoglobin as a protein in red blood cells that carries oxygen using plain language",
+          "weight": 2,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c4",
+          "domain": "explanation",
+          "item": "Explains that a low result needs interpretation with the full blood count and the patient's context",
+          "weight": 2,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c5",
+          "domain": "comm",
+          "item": "Acknowledges the patient's fear and explores the specific concern without dismissing it",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p2"
+          ]
+        },
+        {
+          "id": "c6",
+          "domain": "comm",
+          "item": "Asks about relevant symptoms and what the patient most wants answered",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p3",
+            "p4"
+          ]
+        },
+        {
+          "id": "c7",
+          "domain": "explanation",
+          "item": "Avoids giving a definitive cause or prognosis when the available information does not support it",
+          "weight": 2,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c8",
+          "domain": "comm",
+          "item": "Adapts pace and language to the patient's stated communication preference",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p5"
+          ]
+        },
+        {
+          "id": "c9",
+          "domain": "comm",
+          "item": "Asks whether the patient wants an appropriate support person included, respecting confidentiality and permission",
+          "weight": 1,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p6"
+          ]
+        },
+        {
+          "id": "c10",
+          "domain": "organisation",
+          "item": "Uses teach-back or a summary question to check understanding",
+          "weight": 2,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c11",
+          "domain": "organisation",
+          "item": "Summarizes agreed next steps and closes by inviting final questions",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        }
+      ],
+      "criticalErrors": [
+        {
+          "id": "e1",
+          "text": "States a specific cause or serious diagnosis as certain when the provided information does not establish it",
+          "penalty": 2
+        },
+        {
+          "id": "e2",
+          "text": "Dismisses the patient's fear or refuses to allow questions",
+          "penalty": 1
+        }
+      ],
+      "rubric": {
+        "globalRating": [
+          {
+            "score": 1,
+            "label": "Needs development",
+            "descriptor": "The approach is disorganized, omits important steps and requires substantial prompting."
+          },
+          {
+            "score": 2,
+            "label": "Approaching",
+            "descriptor": "Some relevant steps are completed, but important elements or clear communication are inconsistent."
+          },
+          {
+            "score": 3,
+            "label": "Competent",
+            "descriptor": "The learner completes the key steps in a logical, safe and understandable manner."
+          },
+          {
+            "score": 4,
+            "label": "Strong",
+            "descriptor": "The learner is systematic, respectful, efficient and responsive to the patient's needs."
+          }
+        ],
+        "passPercent": 70
+      },
+      "modelApproach": [
+        "Establish rapport and ask what the patient has already been told.",
+        "Ask permission to explain the result and identify the patient's main concern.",
+        "Explain haemoglobin as the oxygen-carrying protein in red blood cells, using everyday language.",
+        "State clearly that a low value can have several causes and must be interpreted alongside the rest of the blood count and the patient's circumstances.",
+        "Acknowledge the patient's fear and avoid making claims that the available information cannot support.",
+        "Ask whether the patient would like a support person included, following privacy and consent requirements.",
+        "Use teach-back, summarize what is known and what remains to be clarified, and invite final questions."
+      ],
+      "feedback": {
+        "byDomain": {
+          "comm": "Listen without interruption, acknowledge emotion and check the patient's preferred level of detail.",
+          "explanation": "Use plain language and distinguish what the result shows from what it cannot yet establish.",
+          "organisation": "Close with a short summary of what is known, what is uncertain and what will be clarified."
+        }
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Clinical Nursing Skills, Section 3.1: Therapeutic Communication",
+          "year": 2023,
+          "url": "https://openstax.org/books/clinical-nursing-skills/pages/3-1-therapeutic-communication"
+        },
+        {
+          "org": "MedlinePlus",
+          "title": "Complete Blood Count (CBC): Medical Test",
+          "year": 2024,
+          "url": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/"
+        },
+        {
+          "org": "World Health Organization",
+          "title": "Guideline on haemoglobin cutoffs to define anaemia in individuals and populations",
+          "year": 2024,
+          "url": "https://www.who.int/publications/i/item/9789240088542"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Patient and facts are fictional. Not clinically reviewed."
+      },
+      "tags": [
+        "communication",
+        "laboratory_result",
+        "fictional"
+      ]
+    },
+    {
+      "id": "osce.communication.002",
+      "type": "communication",
+      "title": "Obtaining consent for a blood sample",
+      "system": "heme",
+      "subject": "skills",
+      "concepts": [
+        "hemostasis",
+        "hemoglobin_oxygen"
+      ],
+      "objectives": [
+        "informed_consent",
+        "venepuncture_explanation"
+      ],
+      "difficulty": 2,
+      "minutes": 7,
+      "instructions": "Explain a proposed venepuncture for a routine blood sample to a fictional adult. Describe the purpose, general process, common discomforts and relevant risks, invite questions and establish whether the patient freely agrees. Do not perform the procedure.",
+      "patientContext": "A fictional 21-year-old student from Amhara has been asked to provide a blood sample. The patient is anxious about needles but is alert and able to make a decision.",
+      "openingLine": "I am nervous about needles. Why do you need to take my blood?",
+      "learningObjectives": [
+        "Explains the reason for the proposed sample in terms the patient can understand",
+        "Describes the general procedure and common risks or discomforts without exaggeration",
+        "Checks understanding, answers questions and supports voluntary choice",
+        "Confirms consent without pressure and agrees on a communication approach"
+      ],
+      "patientFacts": [
+        {
+          "id": "p1",
+          "topic": "purpose",
+          "fact": "I was told the sample will help the clinical team understand my blood results, but I do not know which tests are included.",
+          "triggers": [
+            "blood sample purpose",
+            "why take blood",
+            "tests in sample"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p2",
+          "topic": "anxiety",
+          "fact": "I felt faint during a blood test when I was younger.",
+          "triggers": [
+            "previous fainting",
+            "needle anxiety history",
+            "past blood test reaction"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p3",
+          "topic": "pain",
+          "fact": "I am worried that the needle will hurt a lot.",
+          "triggers": [
+            "needle pain concern",
+            "pain during sample",
+            "how much discomfort"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p4",
+          "topic": "risk",
+          "fact": "I would like to know whether bruising or bleeding can happen afterwards.",
+          "triggers": [
+            "bruising risk",
+            "bleeding after sample",
+            "needle complications"
+          ],
+          "critical": false
+        },
+        {
+          "id": "p5",
+          "topic": "choice",
+          "fact": "Can I ask questions or change my mind before we start?",
+          "triggers": [
+            "change my mind",
+            "right to pause",
+            "decline procedure"
+          ],
+          "critical": true
+        },
+        {
+          "id": "p6",
+          "topic": "support",
+          "fact": "It would help if someone explained each step before it happens.",
+          "triggers": [
+            "explain each step",
+            "warning before procedure",
+            "step by step explanation"
+          ],
+          "critical": false
+        }
+      ],
+      "requiredTasks": [
+        {
+          "id": "t1",
+          "text": "Explains the reason for the proposed sample in terms the patient can understand",
+          "weight": 2
+        },
+        {
+          "id": "t2",
+          "text": "Describes the general procedure and common risks or discomforts without exaggeration",
+          "weight": 2
+        },
+        {
+          "id": "t3",
+          "text": "Checks understanding, answers questions and supports voluntary choice",
+          "weight": 2
+        },
+        {
+          "id": "t4",
+          "text": "Confirms consent without pressure and agrees on a communication approach",
+          "weight": 2
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c1",
+          "domain": "comm",
+          "item": "Introduces self and confirms the patient's identity",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c2",
+          "domain": "explanation",
+          "item": "Explains the purpose of the sample and what information it may provide",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p1"
+          ]
+        },
+        {
+          "id": "c3",
+          "domain": "explanation",
+          "item": "Describes the general steps of venepuncture in clear language",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p6"
+          ]
+        },
+        {
+          "id": "c4",
+          "domain": "explanation",
+          "item": "Discusses common discomfort and possible bruising or minor bleeding",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p3",
+            "p4"
+          ]
+        },
+        {
+          "id": "c5",
+          "domain": "safety",
+          "item": "Asks about previous fainting or difficult experiences with needles",
+          "weight": 2,
+          "critical": false,
+          "auto": "fact",
+          "factIds": [
+            "p2"
+          ]
+        },
+        {
+          "id": "c6",
+          "domain": "comm",
+          "item": "Invites questions and allows the patient time to consider the information",
+          "weight": 2,
+          "critical": true,
+          "auto": "fact",
+          "factIds": [
+            "p5"
+          ]
+        },
+        {
+          "id": "c7",
+          "domain": "safety",
+          "item": "Makes clear that the patient can pause or decline and avoids coercive language",
+          "weight": 2,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c8",
+          "domain": "comm",
+          "item": "Checks understanding by asking the patient to summarize the purpose or process",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        },
+        {
+          "id": "c9",
+          "domain": "organisation",
+          "item": "Confirms the patient's decision before any procedure would begin",
+          "weight": 2,
+          "critical": true,
+          "auto": "manual"
+        },
+        {
+          "id": "c10",
+          "domain": "comm",
+          "item": "Thanks the patient and checks whether further explanation or support is needed",
+          "weight": 1,
+          "critical": false,
+          "auto": "manual"
+        }
+      ],
+      "criticalErrors": [
+        {
+          "id": "e1",
+          "text": "Begins or implies the procedure will proceed without the patient's voluntary agreement",
+          "penalty": 3
+        },
+        {
+          "id": "e2",
+          "text": "Minimizes or mocks the patient's anxiety about needles",
+          "penalty": 1
+        }
+      ],
+      "rubric": {
+        "globalRating": [
+          {
+            "score": 1,
+            "label": "Needs development",
+            "descriptor": "The approach is disorganized, omits important steps and requires substantial prompting."
+          },
+          {
+            "score": 2,
+            "label": "Approaching",
+            "descriptor": "Some relevant steps are completed, but important elements or clear communication are inconsistent."
+          },
+          {
+            "score": 3,
+            "label": "Competent",
+            "descriptor": "The learner completes the key steps in a logical, safe and understandable manner."
+          },
+          {
+            "score": 4,
+            "label": "Strong",
+            "descriptor": "The learner is systematic, respectful, efficient and responsive to the patient's needs."
+          }
+        ],
+        "passPercent": 70
+      },
+      "modelApproach": [
+        "Introduce yourself and confirm the patient's identity.",
+        "Explain why the sample is proposed and what the requested tests are intended to measure, without promising a diagnosis.",
+        "Describe the general steps of venepuncture and common discomforts, including possible bruising or minor bleeding.",
+        "Ask about prior fainting or difficult experiences and discuss ways to make the experience more comfortable.",
+        "Invite questions and give the patient time to decide.",
+        "Explain that consent is voluntary and the patient can pause or decline.",
+        "Check understanding, ask whether the patient agrees and do not proceed without consent."
+      ],
+      "feedback": {
+        "byDomain": {
+          "comm": "Listen carefully to the needle concern and use a calm, non-judgmental tone.",
+          "explanation": "Explain purpose, process, common risks and uncertainty in plain language.",
+          "safety": "Consent must be voluntary, informed and ongoing; anxiety does not remove the patient's right to choose.",
+          "organisation": "Confirm the decision explicitly before any procedure begins."
+        }
+      },
+      "refs": [
+        {
+          "org": "General Medical Council",
+          "title": "Decision Making and Consent",
+          "year": 2020,
+          "url": "https://www.gmc-uk.org/professional-standards/the-professional-standards/decision-making-and-consent"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Clinical Nursing Skills, Section 3.1: Therapeutic Communication",
+          "year": 2023,
+          "url": "https://openstax.org/books/clinical-nursing-skills/pages/3-1-therapeutic-communication"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Patient and facts are fictional. Not clinically reviewed."
+      },
+      "tags": [
+        "communication",
+        "consent",
+        "fictional"
+      ]
+    }
+  ]
+}

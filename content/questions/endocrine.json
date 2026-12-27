@@ -1,0 +1,403 @@
+{
+  "schema": "medmove.content/1",
+  "kind": "questions",
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "q.glucosehomeostasis.001",
+      "type": "single_best_answer",
+      "system": "endocrine",
+      "subject": "physiology",
+      "topic": "glucose_homeostasis",
+      "concepts": [
+        "glucose_homeostasis",
+        "negative_feedback"
+      ],
+      "objectives": [
+        "postprandial_insulin"
+      ],
+      "difficulty": 1,
+      "estimatedSeconds": 75,
+      "vignette": "After a carbohydrate-containing meal, blood glucose rises above the person's usual range.",
+      "question": "Which response normally helps return blood glucose toward its regulated range?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pancreatic beta cells release insulin, promoting glucose uptake and storage",
+          "explain": "Correct. Insulin supports glucose uptake in relevant tissues and storage pathways, lowering circulating glucose."
+        },
+        {
+          "id": "b",
+          "text": "Pancreatic alpha cells release insulin",
+          "explain": "Alpha cells principally secrete glucagon."
+        },
+        {
+          "id": "c",
+          "text": "Insulin secretion stops permanently",
+          "explain": "That would impair normal glucose regulation."
+        },
+        {
+          "id": "d",
+          "text": "Glucagon secretion rises to increase hepatic glucose output",
+          "explain": "Glucagon generally opposes insulin by raising blood glucose."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Rising blood glucose stimulates insulin secretion from pancreatic beta cells. Insulin promotes glucose uptake and storage, helping restore homeostasis.",
+        "concept": "Insulin and glucagon have opposing actions in blood-glucose regulation.",
+        "misconception": "Insulin is produced by pancreatic beta cells; glucagon is produced by alpha cells."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "endo-glucose-homeostasis"
+        ],
+        "labs": [
+          "lab:endocrine"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 1.5: Homeostasis",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 24.1: Overview of Metabolic Reactions",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-1-overview-of-metabolic-reactions"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "insulin",
+        "glucose"
+      ]
+    },
+    {
+      "id": "q.insulinsignalling.002",
+      "type": "single_best_answer",
+      "system": "endocrine",
+      "subject": "physiology",
+      "topic": "insulin_signalling",
+      "concepts": [
+        "insulin_signalling"
+      ],
+      "objectives": [
+        "glut4_translocation"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A student studies how insulin affects skeletal muscle and adipose tissue after a meal.",
+      "question": "Which cellular response is most directly associated with insulin signalling in these tissues?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Removal of all glucose transporters from the cell surface",
+          "explain": "Insulin signalling increases glucose transporter availability at the membrane in insulin-responsive tissues."
+        },
+        {
+          "id": "b",
+          "text": "Translocation of GLUT4-containing vesicles to the cell membrane",
+          "explain": "Correct. Insulin promotes GLUT4 translocation, increasing facilitated glucose uptake in skeletal muscle and adipose tissue."
+        },
+        {
+          "id": "c",
+          "text": "Conversion of all glucose to haemoglobin",
+          "explain": "Glucose is not converted into haemoglobin."
+        },
+        {
+          "id": "d",
+          "text": "Permanent opening of voltage-gated sodium channels",
+          "explain": "These channels are not the central mechanism of insulin-mediated glucose uptake."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "correct": "Insulin signalling promotes GLUT4 translocation to the plasma membrane in insulin-responsive skeletal muscle and adipose tissue, increasing glucose uptake.",
+        "concept": "Insulin receptor signalling coordinates nutrient handling and glucose uptake.",
+        "misconception": "Insulin does not transport glucose itself; it alters cellular processes that increase transporter availability."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "endo-glucose-homeostasis"
+        ],
+        "labs": [
+          "lab:endocrine"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 24.1: Overview of Metabolic Reactions",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-1-overview-of-metabolic-reactions"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 1.5: Homeostasis",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "insulin",
+        "glut4"
+      ]
+    },
+    {
+      "id": "q.negativefeedback.003",
+      "type": "multiple_select",
+      "system": "endocrine",
+      "subject": "physiology",
+      "topic": "negative_feedback",
+      "concepts": [
+        "negative_feedback",
+        "glucose_homeostasis"
+      ],
+      "objectives": [
+        "negative_feedback_principle"
+      ],
+      "difficulty": 2,
+      "estimatedSeconds": 75,
+      "vignette": "A physiology class compares a feedback system that reverses a rise in a regulated variable with one that amplifies the original change.",
+      "question": "Select two statements that correctly describe negative feedback.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The response opposes the initial deviation from the regulated range",
+          "explain": "Correct. Negative feedback tends to reduce the original disturbance."
+        },
+        {
+          "id": "b",
+          "text": "The response amplifies the initial disturbance without limit",
+          "explain": "That describes positive feedback more closely, not negative feedback."
+        },
+        {
+          "id": "c",
+          "text": "Insulin release after rising blood glucose is an example",
+          "explain": "Correct. Insulin helps lower blood glucose toward its regulated range."
+        },
+        {
+          "id": "d",
+          "text": "Negative feedback means the body never allows any variation",
+          "explain": "Physiological variables fluctuate within regulated ranges."
+        },
+        {
+          "id": "e",
+          "text": "A feedback loop never requires a sensor",
+          "explain": "Feedback systems depend on sensing changes in a regulated variable."
+        }
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": {
+        "correct": "Negative feedback detects a deviation and produces a response that tends to oppose it. Insulin release in response to high glucose is a classic example.",
+        "concept": "Negative feedback stabilizes internal conditions by counteracting deviations.",
+        "misconception": "Homeostasis is dynamic; it does not mean every value is perfectly constant."
+      },
+      "hints": [
+        "Evaluate each statement independently; select the number requested."
+      ],
+      "related": {
+        "lessons": [
+          "endo-glucose-homeostasis"
+        ],
+        "labs": [
+          "lab:endocrine"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 1.5: Homeostasis",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "homeostasis",
+        "feedback"
+      ]
+    },
+    {
+      "id": "q.insulinresistance.004",
+      "type": "single_best_answer",
+      "system": "endocrine",
+      "subject": "pathology",
+      "topic": "insulin_signalling",
+      "concepts": [
+        "insulin_signalling",
+        "glucose_homeostasis"
+      ],
+      "objectives": [
+        "insulin_resistance_mechanism"
+      ],
+      "difficulty": 3,
+      "estimatedSeconds": 75,
+      "vignette": "A fictional adult has persistently elevated fasting glucose and evidence of reduced tissue responsiveness to insulin.",
+      "question": "Which statement best describes insulin resistance?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Target tissues respond less effectively to a given insulin signal",
+          "explain": "Correct. Reduced insulin responsiveness means more insulin may be needed to achieve a similar metabolic effect."
+        },
+        {
+          "id": "b",
+          "text": "The pancreas has no alpha cells",
+          "explain": "Alpha-cell absence is not the defining mechanism."
+        },
+        {
+          "id": "c",
+          "text": "Glucose cannot enter any tissue under any circumstance",
+          "explain": "Insulin resistance is partial and tissue-specific; it does not mean all glucose transport ceases."
+        },
+        {
+          "id": "d",
+          "text": "Glucagon is converted directly into insulin",
+          "explain": "These are different hormones with different receptors and actions."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "correct": "Insulin resistance means target tissues have a reduced response to insulin. It can contribute to impaired glucose regulation and compensatory changes in insulin secretion.",
+        "concept": "Insulin resistance concerns reduced response to insulin, not necessarily complete absence of insulin.",
+        "misconception": "Do not equate insulin resistance with absolute insulin deficiency."
+      },
+      "hints": [
+        "Identify the key physiological relationship before choosing."
+      ],
+      "related": {
+        "lessons": [
+          "endo-glucose-homeostasis"
+        ],
+        "labs": [
+          "lab:endocrine"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 24.1: Overview of Metabolic Reactions",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-1-overview-of-metabolic-reactions"
+        },
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 1.5: Homeostasis",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis"
+        },
+        {
+          "org": "National Institute of Diabetes and Digestive and Kidney Diseases",
+          "title": "Insulin Resistance & Prediabetes",
+          "year": 2025,
+          "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance",
+          "note": "Supports the description of insulin resistance."
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "insulin_resistance"
+      ]
+    },
+    {
+      "id": "q.glucagon.005",
+      "type": "short_answer",
+      "system": "endocrine",
+      "subject": "physiology",
+      "topic": "glucose_homeostasis",
+      "concepts": [
+        "glucose_homeostasis"
+      ],
+      "objectives": [
+        "alpha_cell_hormone"
+      ],
+      "difficulty": 1,
+      "estimatedSeconds": 75,
+      "vignette": "During fasting, blood glucose begins to fall and pancreatic alpha cells respond.",
+      "question": "Name the hormone released by pancreatic alpha cells that helps raise blood glucose.",
+      "answer": {
+        "accepted": [
+          "glucagon"
+        ]
+      },
+      "explanation": {
+        "correct": "Glucagon is released from pancreatic alpha cells and helps raise blood glucose, including by stimulating hepatic glycogen breakdown and glucose production.",
+        "concept": "The accepted responses express the same core concept in concise language.",
+        "misconception": "A response that names an associated structure without describing its role may be incomplete."
+      },
+      "hints": [
+        "Use the specific physiological term and its defining role."
+      ],
+      "related": {
+        "lessons": [
+          "endo-glucose-homeostasis"
+        ],
+        "labs": [
+          "lab:endocrine"
+        ],
+        "cases": [],
+        "diagnostics": []
+      },
+      "refs": [
+        {
+          "org": "OpenStax",
+          "title": "Anatomy and Physiology 2e, Section 24.1: Overview of Metabolic Reactions",
+          "year": 2022,
+          "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-1-overview-of-metabolic-reactions"
+        }
+      ],
+      "review": {
+        "status": "draft",
+        "reviewer": null,
+        "date": null,
+        "notes": "Educational draft. Not clinically reviewed."
+      },
+      "tags": [
+        "glucagon"
+      ]
+    }
+  ]
+}
