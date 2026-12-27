@@ -8,7 +8,7 @@ Run the server first (node server.mjs), then:
 Exit code 0 only when every check passes and no console or page errors occurred.
 Screenshots are written to /tmp/medmove/ (not part of the repo).
 """
-import os, sys, time, re
+import os, sys, time, re, json
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("MEDMOVE_URL", "http://localhost:4173").rstrip("/")
@@ -480,6 +480,9 @@ def block_offline(browser):
     page.evaluate("location.hash = '#/lounge/lesson/resp-alveolar-ventilation'")
     page.wait_for_selector(".lesson-article h1", timeout=8000)
     check("lesson opens offline with content", "Alveolar Ventilation" in page.locator(".lesson-article h1").inner_text() and page.locator(".lesson-sec").count() >= 4)
+    page.evaluate("location.hash = '#/diagnostics'")
+    page.wait_for_selector(".dx-card", timeout=8000)
+    check("diagnostic studio loads offline", page.locator(".dx-card").count() == 15, page.locator(".dx-card").count())
 
     ctx.set_offline(False)
     page.wait_for_selector("#offlinePill", state="hidden", timeout=3000)
@@ -677,6 +680,96 @@ def block_lounge(browser):
     ctx.close()
 
 
+
+def block_diagnostics(browser):
+    print("\n== 9. Diagnostic Interpretation Studio ==")
+    abg = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "diagnostics", "abg.json"), encoding="utf-8").read())["items"]
+    ex = abg[0]
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/diagnostics", wait_until="networkidle")
+    page.wait_for_selector(".dx-card")
+    check("diagnostic studio lists 15 exercises", page.locator(".dx-card").count() == 15, page.locator(".dx-card").count())
+    page.click("[data-mod=abg]")
+    check("modality filter narrows to ABG exercises", page.locator(".dx-card").count() == len(abg), page.locator(".dx-card").count())
+    page.click("[data-mod=all]")
+    page.fill("#dxSearch", "zzzz")
+    page.wait_for_timeout(100)
+    check("diagnostic search shows an empty state", "No exercises match" in page.locator("#dxList").inner_text())
+    page.fill("#dxSearch", "")
+    page.wait_for_timeout(80)
+    shot(page, "28_diagnostic_hub")
+
+    page.goto(BASE + "/#/diagnostics/" + ex["id"], wait_until="networkidle")
+    page.wait_for_selector(".dx-report .data-table")
+    report = page.locator(".dx-report").inner_text()
+    check("report renders the structured values", str(ex["data"]["ph"]) in report and str(ex["data"]["paCO2_mmHg"]) in report and "pH" in report)
+    check("exercise is labelled draft", "not clinically reviewed" in page.locator(".intro-top").inner_text().lower())
+
+    # answer step 1 wrong on purpose: pick one wrong option only
+    s1 = ex["steps"][0]
+    if s1["kind"] == "multi_select" and len(s1["answer"]) >= 2:
+        wrong = next(o["id"] for o in s1["options"] if o["id"] not in s1["answer"])
+        page.locator(f"[data-opt='{wrong}']").click()
+        page.click("#dxCheck")
+        page.wait_for_selector(".dx-fb")
+        check("wrong first answer is marked and explained", page.locator(".dx-fb.wrong").count() >= 1 and page.locator(".dx-fb.missed").count() >= 1)
+        page.click("#dxRetry") if page.locator("#dxRetry").count() else None
+        # restart the exercise cleanly
+        page.goto(BASE + "/#/diagnostics/" + ex["id"], wait_until="networkidle")
+        page.wait_for_selector(".dx-report .data-table")
+        page.reload(wait_until="networkidle")
+        page.wait_for_selector(".dx-report .data-table")
+
+    # full correct run
+    for st in ex["steps"]:
+        if st["kind"] == "multi_select":
+            for oid in st["answer"]:
+                page.locator(f"[data-opt='{oid}']").click()
+            page.click("#dxCheck")
+            page.wait_for_selector(".dx-fb")
+        elif st["kind"] == "single_select":
+            page.locator(f"[data-opt='{st['answer']}']").click()
+            page.click("#dxCheck")
+            page.wait_for_selector(".dx-fb")
+        elif st["kind"] == "numeric":
+            page.fill("#dxNum", str(st["answer"]["value"]))
+            page.click("#dxCheck")
+            page.wait_for_selector(".quiz-explain")
+        page.click("#dxNext")
+        page.wait_for_timeout(100)
+    total = len(ex["steps"])
+    res_txt = page.locator("#dxResult").inner_text()
+    check("finishing reveals the interpretation with pattern and next step", ex["interpretation"]["summary"][:40].lower() in res_txt.lower() and "pattern" in res_txt.lower() and "next step" in res_txt.lower())
+    check("final score reports every step correct", f"{total} of {total} steps correct" in page.locator("#dxStepBox").inner_text(), page.locator("#dxStepBox").inner_text()[:80])
+    shot(page, "29_diagnostic_done")
+    store = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    dxrec = store.get("dx", {}).get(ex["id"], {})
+    types = [e.get("type") for e in store.get("events", [])]
+    check("exercise progress saved to the v2 store", dxrec.get("solved") is True and dxrec.get("best") == total, dxrec)
+    check("step answers and completion are logged as events", types.count("question_answered") >= total and "dx_completed" in types, types)
+    page.click("#dxRetry")
+    page.wait_for_selector("[data-opt]")
+    check("retry resets the exercise", "step 1 of" in page.locator("#dxStepBox").inner_text().lower() and page.locator("#dxResult").inner_text().strip() == "")
+    page.goto(BASE + "/#/diagnostics", wait_until="networkidle")
+    page.wait_for_selector(".dx-card")
+    check("hub shows the exercise as solved", "solved" in page.locator(".dx-card", has_text=ex["title"]).inner_text().lower())
+
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    mp = m.new_page()
+    watch(mp, "mobile-dx")
+    no_ai(mp)
+    for route in ["/#/diagnostics", "/#/diagnostics/" + ex["id"]]:
+        mp.goto(BASE + route, wait_until="networkidle")
+        mp.wait_for_timeout(250)
+        sw, iw = scroll_pair(mp)
+        check(f"390x844 {route} has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    m.close()
+    ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -710,6 +803,10 @@ def main():
             block_lounge(browser)
         except Exception as e:
             check("block 8 lounge completed", False, repr(e))
+        try:
+            block_diagnostics(browser)
+        except Exception as e:
+            check("block 9 diagnostics completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

@@ -93,12 +93,27 @@ export function renderHome(container) {
       </div>
     </section>
 
+    <section class="section" aria-label="More of the platform">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">The platform</div>
+          <h2 class="sec-title">Understand it, read it, practise it</h2>
+          <p class="sec-sub">The Lounge teaches the concept. The Lab lets you change it. The Diagnostic Studio trains you to read the numbers on the ward.</p>
+        </div>
+      </div>
+      <div class="how-grid">
+        <a class="how-card how-link" href="#/lounge"><div class="how-num">Lounge</div><h4>Learning Lounge</h4><p>Seven sourced physiology lessons with knowledge checks, 26 original diagrams, a glossary and a learning pathway. Draft content, labelled as such.</p></a>
+        <a class="how-card how-link" href="#/labs"><div class="how-num">Labs</div><h4>Lab Library</h4><p>Heart, Respiratory and Renal labs with guided experiments, challenges and mastery tests. More labs are shown as in development until they work.</p></a>
+        <a class="how-card how-link" href="#/diagnostics"><div class="how-num">Read</div><h4>Diagnostic Studio</h4><p>15 exercises: blood gases, described ECGs, full blood counts, urea and electrolytes, urinalysis. Spot the abnormality, name the pattern, read the interpretation.</p></a>
+      </div>
+    </section>
+
     <section class="section">
       <div class="heart-promo">
         <div>
           <div class="eyebrow" style="color:var(--blue)">Lab Library</div>
           <h3>Labs you can change, predict and explain</h3>
-          <p>In Heart Lab, change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss, and watch the ECG, the pressure wave and the numbers respond. In the new Respiratory Lab, set rate, tidal volume, dead space, resistance, compliance, oxygen and shunt, then read alveolar ventilation, blood gases and the oxygen dissociation curve. Each lab has guided experiments, challenges and a mastery test. Four more labs are listed as in development.</p>
+          <p>In Heart Lab, change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss, and watch the ECG, the pressure wave and the numbers respond. In the new Respiratory Lab, set rate, tidal volume, dead space, resistance, compliance, oxygen and shunt, then read alveolar ventilation, blood gases and the oxygen dissociation curve. Each lab has guided experiments, challenges and a mastery test. Three more labs are listed as in development.</p>
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-primary" href="#/labs">Open Lab Library ${icon('arrow', 16)}</a><a class="btn btn-ghost" href="#/heart">${icon('heart', 16)} Heart Lab</a></div>
         </div>
         <div class="heart-promo-art">

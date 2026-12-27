@@ -11,6 +11,7 @@ import { DAY_MS, RELEARN_MS, QUALITY, qualityFromAnswer, schedule, dueQueue, des
 import { conceptStats, masteryLevel, weaknessOf, masteryReport, weakConcepts, hasDueReview } from '../js/core/mastery.js';
 import { WEIGHTS, priorityOf, recommend, explainPriority, overdueFactor } from '../js/core/recommend.js';
 import { clamp, applyInputs, stateFrom, createSession, optionOrder, inputDef } from '../js/core/lab.js';
+import { gradeStep, stepFeedback, dataRows, dataNotes, filterDiagnostics, MODALITIES } from '../js/core/diagnostics.js';
 
 let passed = 0;
 function ok(name, cond) { assert.ok(cond, name); passed += 1; }
@@ -137,5 +138,25 @@ ok('session reset returns to defaults', session.reset().rr === 12 && session.his
 ok('session derived runs the model', session.derived().extra.ve === 6000);
 const ord = optionOrder(7, 4);
 ok('option order is a permutation and deterministic', ord.length === 4 && [...ord].sort().join() === '0,1,2,3' && optionOrder(7, 4).join() === ord.join());
+
+
+
+// ---------- 7. diagnostic grading ----------
+const multi = { id: 's1', kind: 'multi_select', options: [{ id: 'a', text: 'A', explain: 'ea' }, { id: 'b', text: 'B', explain: 'eb' }, { id: 'c', text: 'C', explain: 'ec' }], answer: ['a', 'c'] };
+ok('multi_select grades exact sets regardless of order', gradeStep(multi, ['c', 'a']).correct && !gradeStep(multi, ['a']).correct && !gradeStep(multi, ['a', 'b']).correct && !gradeStep(multi, []).correct);
+const single = { id: 's2', kind: 'single_select', options: [{ id: 'a', text: 'A', explain: 'ea' }, { id: 'b', text: 'B', explain: 'eb' }], answer: 'b' };
+ok('single_select grades by id', gradeStep(single, 'b').correct && !gradeStep(single, 'a').correct);
+const numeric = { id: 's3', kind: 'numeric', answer: { value: 24.2, unit: 'L/min', tolerance: 0.3 } };
+ok('numeric grades within tolerance', gradeStep(numeric, '24.5').correct && gradeStep(numeric, '24.2').correct && !gradeStep(numeric, '25').correct && !gradeStep(numeric, 'abc').correct);
+const fb = stepFeedback(multi, ['a', 'b']);
+ok('feedback marks correct, wrong and missed options', fb.find((f) => f.id === 'a').state === 'correct' && fb.find((f) => f.id === 'b').state === 'wrong' && fb.find((f) => f.id === 'c').state === 'missed');
+ok('numeric feedback reports expected value and tolerance', stepFeedback(numeric, 20)[0].expected === 24.2 && stepFeedback(numeric, 20)[0].correct === false);
+const abgRows = dataRows('abg', { ph: 7.12, paCO2_mmHg: 22, hco3_mmolL: 7, fio2: 0.21, note: 'sample note', unknown_field: 5 });
+ok('ABG rows show pH, gases and FiO2 as a percent, and ignore unknown fields', abgRows.some((r) => r.label === 'pH' && r.value === '7.12') && abgRows.some((r) => r.label === 'Inspired oxygen (FiO2)' && r.value === '21%') && !abgRows.some((r) => r.label === 'unknown_field'));
+ok('data notes carry the free-text note', dataNotes('abg', { note: 'sample note' })[0].text === 'sample note');
+ok('ECG rows include rate and tracing notes', dataRows('ecg', { rate_bpm: 150, rhythm_regularity: 'regular', qrs_ms: 80, leads_affected: ['II'] }).some((r) => r.label === 'Rate') && dataNotes('ecg', { rhythm_description: 'narrow regular tachycardia' })[0].label === 'Tracing description');
+const dxItems = [{ id: 'dx.abg.001', modality: 'abg', title: 'Acidosis after vomiting', brief: 'A girl with vomiting', tags: ['dka'] }, { id: 'dx.ecg.001', modality: 'ecg', title: 'Fast regular rhythm', brief: 'Palpitations', tags: [] }];
+ok('diagnostic filter by modality and text', filterDiagnostics(dxItems, { modality: 'abg' }).length === 1 && filterDiagnostics(dxItems, { q: 'vomiting' }).length === 1 && filterDiagnostics(dxItems, { q: 'zzz' }).length === 0);
+ok('modalities registry covers the five exercise types', ['abg', 'ecg', 'cbc', 'electrolytes', 'urinalysis'].every((m) => MODALITIES[m] && MODALITIES[m].name));
 
 console.log(`ALL CORE CHECKS PASSED (${passed} checks)`);
