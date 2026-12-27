@@ -109,7 +109,21 @@ export const RESOURCES = {
   'decoder:dka': { kind: 'decoder', title: 'Disease decoder: DKA', href: '#/learn/dka', available: true,
     concepts: ['glucose_homeostasis', 'insulin_signalling', 'acid_base_balance', 'potassium_homeostasis'] },
   'decoder:ana': { kind: 'decoder', title: 'Disease decoder: Anaphylaxis', href: '#/learn/ana', available: true,
-    concepts: ['anaphylaxis', 'shock'] }
+    concepts: ['anaphylaxis', 'shock'] },
+  'lesson:resp-alveolar-ventilation': { kind: 'lesson', title: 'Lesson: Alveolar Ventilation', href: '#/lounge/lesson/resp-alveolar-ventilation', available: true,
+    concepts: ['pulmonary_ventilation', 'alveolar_ventilation'] },
+  'lesson:resp-gas-exchange': { kind: 'lesson', title: 'Lesson: Pulmonary Gas Exchange', href: '#/lounge/lesson/resp-gas-exchange', available: true,
+    concepts: ['gas_exchange', 'oxygen_transport'] },
+  'lesson:renal-nephron': { kind: 'lesson', title: 'Lesson: The Nephron', href: '#/lounge/lesson/renal-nephron', available: true,
+    concepts: ['glomerular_filtration', 'adh_water_balance', 'aldosterone_sodium'] },
+  'lesson:renal-gfr': { kind: 'lesson', title: 'Lesson: Glomerular Filtration Rate', href: '#/lounge/lesson/renal-gfr', available: true,
+    concepts: ['glomerular_filtration'] },
+  'lesson:endo-glucose-homeostasis': { kind: 'lesson', title: 'Lesson: Glucose Homeostasis', href: '#/lounge/lesson/endo-glucose-homeostasis', available: true,
+    concepts: ['glucose_homeostasis', 'insulin_signalling', 'negative_feedback'] },
+  'lesson:neuro-action-potential': { kind: 'lesson', title: 'Lesson: The Action Potential', href: '#/lounge/lesson/neuro-action-potential', available: true,
+    concepts: ['action_potential', 'synaptic_transmission'] },
+  'lesson:cardiac-output-basics': { kind: 'lesson', title: 'Lesson: Cardiac Output Basics', href: '#/lounge/lesson/cardiac-output-basics', available: true,
+    concepts: ['frank_starling', 'preload_afterload', 'cardiac_output'] }
 };
 
 const CONCEPT_MAP = new Map(CONCEPTS.map((c) => [c.id, c]));

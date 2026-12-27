@@ -109,17 +109,38 @@
       ],
       "correctOptionId": "a",
       "explanation": "Rapid opening of voltage-gated sodium channels allows sodium influx and depolarization.",
-      "distractorExplanations": {}
+      "distractorExplanations": {
+        "b": "Potassium entering the cell is not the upstroke: potassium leaves during repolarisation, and that restores a negative potential.",
+        "c": "Chloride leaving the cell does not drive the upstroke; chloride entry would tend to oppose depolarisation.",
+        "d": "Calcium leaving the nucleus has no role in the action potential upstroke. Voltage-gated sodium channels drive it."
+      }
     }
   ],
   "relatedLessonIds": [],
   "relatedLabIds": [],
   "relatedCaseIds": [],
-  "references": [],
+  "references": [
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 12.4 The Action Potential",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential",
+      "note": "Supports resting potential and action potential ionic basis. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    },
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 12.5 Communication Between Neurons",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-5-communication-between-neurons",
+      "note": "Supports synaptic transmission. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    }
+  ],
   "review": {
     "status": "draft",
     "lastReviewedAt": null,
     "reviewer": null,
-    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+    "notes": "Educational draft. OpenStax references added 2026-12-27. Not clinically reviewed."
   }
 }

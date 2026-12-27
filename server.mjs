@@ -25,7 +25,7 @@ const MIME = {
 
 // Static allowlist: only the app shell and public asset folders are served.
 const ROOT_FILES = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'icon.svg', 'favicon.ico']);
-const PUBLIC_DIRS = new Set(['css', 'js', 'icons']);
+const PUBLIC_DIRS = new Set(['css', 'js', 'icons', 'content', 'assets']);
 
 function loadNvidiaKey() {
   if (process.env.NVIDIA_API_KEY) return process.env.NVIDIA_API_KEY;

@@ -139,17 +139,38 @@
       ],
       "correctOptionId": "b",
       "explanation": "Reabsorption returns a substance from the tubular lumen to the blood.",
-      "distractorExplanations": {}
+      "distractorExplanations": {
+        "a": "Filtration moves fluid from the glomerular capillary into Bowman's space, the opposite direction.",
+        "c": "Secretion moves a substance from the blood into the tubular lumen.",
+        "d": "Excretion is the final amount leaving in urine: filtered minus reabsorbed plus secreted."
+      }
     }
   ],
   "relatedLessonIds": [],
   "relatedLabIds": [],
   "relatedCaseIds": [],
-  "references": [],
+  "references": [
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 25.4 Microscopic Anatomy of the Kidney",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-4-microscopic-anatomy-of-the-kidney",
+      "note": "Supports nephron structure. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    },
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 25.6 Tubular Reabsorption",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-6-tubular-reabsorption",
+      "note": "Supports reabsorption and secretion. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    }
+  ],
   "review": {
     "status": "draft",
     "lastReviewedAt": null,
     "reviewer": null,
-    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+    "notes": "Educational draft. OpenStax references added 2026-12-27. Not clinically reviewed."
   }
 }

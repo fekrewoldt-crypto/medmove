@@ -117,17 +117,30 @@
       ],
       "correctOptionId": "b",
       "explanation": "Pancreatic beta cells secrete insulin.",
-      "distractorExplanations": {}
+      "distractorExplanations": {
+        "a": "Alpha cells secrete glucagon, which raises blood glucose.",
+        "c": "Delta cells secrete somatostatin, which modulates neighbouring islet cells.",
+        "d": "Acinar cells make digestive enzymes, not hormones."
+      }
     }
   ],
   "relatedLessonIds": [],
   "relatedLabIds": [],
   "relatedCaseIds": [],
-  "references": [],
+  "references": [
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 17.9 The Endocrine Pancreas",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-9-the-endocrine-pancreas",
+      "note": "Supports insulin, glucagon and glucose regulation. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    }
+  ],
   "review": {
     "status": "draft",
     "lastReviewedAt": null,
     "reviewer": null,
-    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+    "notes": "Educational draft. OpenStax references added 2026-12-27. Not clinically reviewed."
   }
 }

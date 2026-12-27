@@ -108,17 +108,38 @@
       ],
       "correctOptionId": "b",
       "explanation": "80 × 60 = 4,800 mL/min = 4.8 L/min.",
-      "distractorExplanations": {}
+      "distractorExplanations": {
+        "a": "3.2 L/min does not come from 80 x 60 mL. Multiply heart rate by stroke volume first, then convert millilitres to litres.",
+        "c": "6.0 L/min would need a stroke volume of 75 mL at 80 beats per minute.",
+        "d": "8.0 L/min would need a stroke volume of 100 mL at 80 beats per minute."
+      }
     }
   ],
   "relatedLessonIds": [],
   "relatedLabIds": [],
   "relatedCaseIds": [],
-  "references": [],
+  "references": [
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 19.3 Cardiac Cycle",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle",
+      "note": "Supports the cardiac cycle and stroke volume. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    },
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 19.4 Cardiac Physiology",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology",
+      "note": "Supports cardiac output and its determinants. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    }
+  ],
   "review": {
     "status": "draft",
     "lastReviewedAt": null,
     "reviewer": null,
-    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+    "notes": "Educational draft. OpenStax references added 2026-12-27. Not clinically reviewed."
   }
 }

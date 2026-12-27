@@ -470,6 +470,16 @@ def block_offline(browser):
     page.evaluate("location.hash = '#/labs'")
     page.wait_for_selector(".lab-card", timeout=8000)
     check("lab library loads offline", page.locator(".lab-card").count() == 6, page.locator(".lab-card").count())
+    page.evaluate("location.hash = '#/lounge'")
+    page.wait_for_selector(".lo-card", timeout=8000)
+    check("learning lounge hub loads offline", page.locator(".lo-card").count() == 7, page.locator(".lo-card").count())
+    page.click("[data-tab=visuals]")
+    page.wait_for_selector(".lo-fig")
+    page.wait_for_function("() => { const i = document.querySelector('.lo-fig img'); return i && i.complete && i.naturalWidth > 0; }", timeout=6000)
+    check("diagram images load offline", True)
+    page.evaluate("location.hash = '#/lounge/lesson/resp-alveolar-ventilation'")
+    page.wait_for_selector(".lesson-article h1", timeout=8000)
+    check("lesson opens offline with content", "Alveolar Ventilation" in page.locator(".lesson-article h1").inner_text() and page.locator(".lesson-sec").count() >= 4)
 
     ctx.set_offline(False)
     page.wait_for_selector("#offlinePill", state="hidden", timeout=3000)
@@ -595,6 +605,78 @@ def block_labs(browser):
     ctx.close()
 
 
+
+def block_lounge(browser):
+    print("\n== 8. Learning Lounge ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/lounge", wait_until="networkidle")
+    page.wait_for_selector(".lo-card")
+    check("lounge lists seven lessons", page.locator(".lo-card").count() == 7, page.locator(".lo-card").count())
+    page.fill("#loSearch", "ventilation")
+    page.wait_for_timeout(120)
+    check("lounge search narrows lessons", 1 <= page.locator(".lo-card").count() <= 3, page.locator(".lo-card").count())
+    page.fill("#loSearch", "zzzz")
+    page.wait_for_timeout(100)
+    check("lounge shows an honest empty state", "No lessons match" in page.locator("#loBody").inner_text())
+    page.fill("#loSearch", "")
+    page.wait_for_timeout(80)
+    page.click("[data-system=renal]")
+    check("lounge system filter works", page.locator(".lo-card").count() == 2, page.locator(".lo-card").count())
+    page.click("[data-system=all]")
+    shot(page, "26_lounge_hub")
+
+    page.click("[data-tab=visuals]")
+    page.wait_for_selector(".lo-fig")
+    check("visual library shows 26 diagrams", page.locator(".lo-fig").count() == 26, page.locator(".lo-fig").count())
+    page.wait_for_function("() => { const i = document.querySelector('.lo-fig img'); return i && i.complete && i.naturalWidth > 0; }", timeout=6000)
+    check("diagram images load", True)
+    page.click("[data-tab=glossary]")
+    page.wait_for_selector(".lo-term")
+    check("glossary lists 20 terms", page.locator(".lo-term").count() == 20, page.locator(".lo-term").count())
+    page.click("[data-tab=references]")
+    page.wait_for_selector(".lo-refs-big li")
+    check("reference shelf lists linked sources", page.locator(".lo-refs-big li a").count() >= 5 and "OpenStax" in page.locator("#loBody").inner_text())
+    page.click("[data-tab=pathway]")
+    page.wait_for_selector(".lo-step")
+    check("pathway lists seven ordered steps", page.locator(".lo-step").count() == 7, page.locator(".lo-step").count())
+
+    page.click("[data-tab=lessons]")
+    page.wait_for_selector(".lo-card")
+    page.locator(".lo-card", has_text="Alveolar Ventilation").click()
+    page.wait_for_selector(".lesson-article h1")
+    check("lesson renders objectives and sections", page.locator(".lesson-article h1").inner_text().strip() == "Alveolar Ventilation" and page.locator(".lesson-objs li").count() >= 2 and page.locator(".lesson-sec").count() >= 4)
+    check("lesson is labelled draft and lists references", "not clinically reviewed" in page.locator(".intro-top").inner_text().lower() and page.locator(".lo-refs a").count() >= 1)
+    check("lesson links to a related lab", page.locator(".lo-related[href='#/lab/resp']").count() == 1)
+    shot(page, "27_lesson")
+    checks = page.evaluate("Array.from(document.querySelectorAll('.lo-check')).map(n => n.dataset.check)")
+    for cid in checks:
+        page.locator(f".lo-check[data-check='{cid}'] .quiz-opt").first.click()
+        page.wait_for_timeout(110)
+    check("every knowledge check gives an explanation", page.locator(".lo-check .quiz-explain").count() == len(checks), page.locator(".lo-check .quiz-explain").count())
+    check("lesson completes after all checks", "Lesson complete" in page.locator("#lessonFoot").inner_text(), page.locator("#lessonFoot").inner_text()[:80])
+    store = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    types = [e.get("type") for e in store.get("events", [])]
+    check("lesson progress and events are saved", store.get("lessons", {}).get("resp-alveolar-ventilation", {}).get("done") is True and "lesson_started" in types and "lesson_completed" in types and types.count("question_answered") == len(checks), types)
+    page.goto(BASE + "/#/lounge", wait_until="networkidle")
+    page.wait_for_selector(".lo-card")
+    check("hub shows the lesson as completed", "completed" in page.locator(".lo-card", has_text="Alveolar Ventilation").inner_text().lower())
+
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    mp = m.new_page()
+    watch(mp, "mobile-lounge")
+    no_ai(mp)
+    for route in ["/#/lounge", "/#/lounge/lesson/resp-gas-exchange"]:
+        mp.goto(BASE + route, wait_until="networkidle")
+        mp.wait_for_timeout(250)
+        sw, iw = scroll_pair(mp)
+        check(f"390x844 {route} has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    m.close()
+    ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -624,6 +706,10 @@ def main():
             block_labs(browser)
         except Exception as e:
             check("block 7 labs completed", False, repr(e))
+        try:
+            block_lounge(browser)
+        except Exception as e:
+            check("block 8 lounge completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

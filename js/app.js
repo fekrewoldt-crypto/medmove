@@ -7,6 +7,8 @@ import { renderHeart } from './views/heart.js';
 import { renderProgress } from './views/progress.js';
 import { renderLabs } from './views/labs.js';
 import { renderLabShell } from './views/labShell.js';
+import { renderLounge } from './views/lounge.js';
+import { renderLesson } from './views/lesson.js';
 import * as RespLab from './sim/respiratory.js';
 import * as RenalLab from './sim/renal.js';
 import { getLabMeta } from './data/labs.js';
@@ -24,6 +26,7 @@ app.innerHTML = `
     <nav class="nav" aria-label="Main">
       <a class="nav-link" href="#/" data-nav="home">Home</a>
       <a class="nav-link" href="#/labs" data-nav="labs">Labs</a>
+      <a class="nav-link" href="#/lounge" data-nav="lounge">Learn</a>
       <a class="nav-link" href="#/progress" data-nav="progress">Progress</a>
     </nav>
     <div class="top-actions">
@@ -78,6 +81,7 @@ const ROUTES = {
   heart: (view) => renderHeart(view),
   labs: (view) => renderLabs(view),
   lab: (view, id) => renderLab(view, id),
+  lounge: (view, sub, parts) => (sub === 'lesson' && parts[2] ? renderLesson(view, parts[2]) : renderLounge(view)),
   progress: (view) => renderProgress(view)
 };
 
@@ -93,9 +97,10 @@ function route() {
 
   try {
     const handler = parts[0] ? ROUTES[parts[0]] : null;
-    if (handler) handler(view, parts[1]);
+    if (handler) handler(view, parts[1], parts);
     else renderHome(view);
     if (parts[0] === 'heart' || parts[0] === 'labs' || parts[0] === 'lab') nav = 'labs';
+    else if (parts[0] === 'lounge') nav = 'lounge';
     else if (parts[0] === 'progress') nav = 'progress';
   } catch (err) {
     console.error(err);

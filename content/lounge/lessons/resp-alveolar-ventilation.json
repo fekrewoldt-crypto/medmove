@@ -183,17 +183,30 @@
       ],
       "correctOptionId": "b",
       "explanation": "A larger dead-space volume reduces the effective volume per breath: (VT − VD).",
-      "distractorExplanations": {}
+      "distractorExplanations": {
+        "a": "It does not increase: with tidal volume and rate fixed, a larger dead space leaves less of each breath for the alveoli.",
+        "c": "Minute ventilation is unchanged, but alveolar ventilation falls because less fresh air reaches the alveoli.",
+        "d": "Alveolar ventilation is always lower than minute ventilation because dead space is subtracted; it does not become equal to it."
+      }
     }
   ],
   "relatedLessonIds": [],
   "relatedLabIds": [],
   "relatedCaseIds": [],
-  "references": [],
+  "references": [
+    {
+      "org": "OpenStax",
+      "title": "Anatomy and Physiology 2e, 22.3 The Process of Breathing",
+      "year": 2022,
+      "edition": "2e",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing",
+      "note": "Supports minute ventilation, dead space and alveolar ventilation. OpenStax Anatomy and Physiology 2e, CC BY-NC-SA 4.0."
+    }
+  ],
   "review": {
     "status": "draft",
     "lastReviewedAt": null,
     "reviewer": null,
-    "notes": "Educational starter content. Add edition/page-specific references and obtain appropriate subject-matter review before publication."
+    "notes": "Educational draft. OpenStax references added 2026-12-27. Not clinically reviewed."
   }
 }

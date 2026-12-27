@@ -1,17 +1,24 @@
 // MedMove service worker: shell + assets cached for offline study.
-const CACHE = 'medmove-v5';
+const CACHE = 'medmove-v6';
 const ASSETS = [
   './', './index.html', './css/styles.css', './icon.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',
   './js/app.js', './js/utils.js', './js/ai.js',
   './js/core/concepts.js', './js/core/store.js', './js/core/srs.js', './js/core/mastery.js',
-  './js/core/recommend.js', './js/core/lab.js',
-  './js/data/cases.js', './js/data/viva.js', './js/data/labs.js',
+  './js/core/recommend.js', './js/core/lab.js', './js/core/lounge.js',
+  './js/data/cases.js', './js/data/viva.js', './js/data/labs.js', './js/data/lounge-map.js',
   './js/sim/dka.js', './js/sim/ana.js', './js/sim/heart.js', './js/sim/respiratory.js', './js/sim/renal.js',
   './js/ui/body.js', './js/ui/pwa.js',
   './js/views/home.js', './js/views/intro.js', './js/views/room.js', './js/views/score.js',
   './js/views/learn.js', './js/views/heart.js', './js/views/progress.js',
-  './js/views/labs.js', './js/views/labShell.js'
+  './js/views/labs.js', './js/views/labShell.js', './js/views/lounge.js', './js/views/lesson.js',
+  './content/lounge/manifest.json',
+  './content/lounge/lessons/resp-alveolar-ventilation.json', './content/lounge/lessons/resp-gas-exchange.json',
+  './content/lounge/lessons/renal-nephron.json', './content/lounge/lessons/renal-gfr.json',
+  './content/lounge/lessons/endo-glucose-homeostasis.json', './content/lounge/lessons/neuro-action-potential.json',
+  './content/lounge/lessons/cardiac-output-basics.json',
+  './content/lounge/glossary/physiology-terms.json', './content/lounge/pathways/foundations-of-human-physiology.json',
+  './assets/diagrams/cardio-cardiac-cycle.svg', './assets/diagrams/cardio-conduction.svg', './assets/diagrams/cardio-frank-starling.svg', './assets/diagrams/cardio-hemodynamics.svg', './assets/diagrams/endo-glucose-feedback.svg', './assets/diagrams/endo-insulin.svg', './assets/diagrams/endo-islets.svg', './assets/diagrams/heme-components.svg', './assets/diagrams/heme-hemostasis.svg', './assets/diagrams/heme-indices.svg', './assets/diagrams/heme-lineage.svg', './assets/diagrams/heme-oxygen.svg', './assets/diagrams/heme-rbc-indices.svg', './assets/diagrams/neuro-action-potential.svg', './assets/diagrams/neuro-propagation.svg', './assets/diagrams/neuro-reflex.svg', './assets/diagrams/neuro-synapse.svg', './assets/diagrams/renal-adh.svg', './assets/diagrams/renal-aldosterone.svg', './assets/diagrams/renal-glomerular.svg', './assets/diagrams/renal-nephron.svg', './assets/diagrams/renal-tubular.svg', './assets/diagrams/resp-alveolar-exchange.svg', './assets/diagrams/resp-oxygen-curve.svg', './assets/diagrams/resp-ventilation.svg', './assets/diagrams/resp-vq.svg'
 ];
 
 self.addEventListener('install', (e) => {
