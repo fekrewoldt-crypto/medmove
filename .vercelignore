@@ -5,6 +5,7 @@ node_modules
 .git
 .gitignore
 scripts
+server.mjs
 README.md
 SUBMISSION.md
 .DS_Store
