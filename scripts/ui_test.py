@@ -30,10 +30,15 @@ def shot(page, name):
     page.screenshot(path=f"{OUT}/{name}.png")
 
 
-def watch(page, tag="desktop"):
+def watch(page, tag="desktop", allow_offline=False):
     # In no-AI mode the suite aborts /api/ai on purpose and goes offline on purpose; the browser
-    # logs those deliberate failures as console errors. Anything else is a real error.
-    ignore = ("net::ERR_FAILED", "net::ERR_INTERNET_DISCONNECTED") if not LIVE else ()
+    # logs those deliberate failures as console errors. The offline block disconnects the network
+    # on purpose in live-AI mode too. Anything else is a real error.
+    ignore = []
+    if allow_offline or not LIVE:
+        ignore.append("net::ERR_INTERNET_DISCONNECTED")
+    if not LIVE:
+        ignore.append("net::ERR_FAILED")
     def on_console(m):
         if m.type == "error" and not any(x in m.text for x in ignore):
             CONSOLE.append(f"{tag} console: {m.text}")
@@ -44,16 +49,6 @@ def watch(page, tag="desktop"):
 def no_ai(page):
     if not LIVE:
         page.route("**/api/ai", lambda r: r.abort())
-
-
-def answer_dka(page):
-    """Deterministic correct DKA sequence. Assumes IV access is not yet placed."""
-    page.click(".tab[data-tab=treat]")
-    page.locator("[data-treat=iv_access]").click()
-    page.wait_for_timeout(80)
-    for label in ["0.9% saline bolus", "IV fluids: deficit + maintenance", "Insulin infusion", "Potassium chloride"]:
-        page.locator(f"[data-treat] >> text={label}").first.click()
-        page.wait_for_timeout(80)
 
 
 def advance(page, n=1):
@@ -432,7 +427,7 @@ def block_offline(browser):
     print("\n== 6. Offline (service worker, no network) ==")
     ctx = browser.new_context(viewport={"width": 1366, "height": 900})
     page = ctx.new_page()
-    watch(page, "offline")
+    watch(page, "offline", allow_offline=True)
     page.goto(BASE, wait_until="networkidle")
     page.wait_for_selector(".hero-title")
     if not BASE.startswith("http://localhost") and not BASE.startswith("http://127."):

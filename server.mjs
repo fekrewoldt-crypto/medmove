@@ -43,6 +43,7 @@ const env = {
   AI_DISABLED: process.env.AI_DISABLED,
   AI_BUDGET_MS: process.env.AI_BUDGET_MS,
   AI_MODEL_MS: process.env.AI_MODEL_MS,
+  AI_MODELS: process.env.AI_MODELS,
   AI_RATE_CAPACITY: process.env.AI_RATE_CAPACITY,
   AI_RATE_REFILL_MS: process.env.AI_RATE_REFILL_MS,
   AI_MAX_CONCURRENT: process.env.AI_MAX_CONCURRENT,

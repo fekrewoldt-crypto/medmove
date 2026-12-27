@@ -49,7 +49,7 @@ The server reads `NVIDIA_API_KEY` from the environment. If it is not set, the se
 NVIDIA_API_KEY=nvapi-... node server.mjs
 ```
 
-The AI code lives in `lib/ai-core.js`. It calls NVIDIA NIM chat completions with a primary model (`qwen/qwen4-35b-a3b`) and a fallback model (`nvidia/nemotron-3.5-lightning-30b-a3b`), with a per-model timeout, a total budget, and one retry pass on a brief upstream failure. Five modes are supported: `patient`, `tutor`, `debrief`, `heart`, and `viva`. Every payload is validated and bounded before it reaches a model. Without a key, or with `AI_DISABLED=1`, the app still works: patient chat, tutor, debrief, viva, and Heart Lab explanations fall back to scripted responses and label themselves as scripted.
+The AI code lives in `lib/ai-core.js`. It calls NVIDIA NIM chat completions with `qwen/qwen4-35b-a3b`. Each attempt has an 11.5 second timeout inside a 24 second total budget, so a call that hangs still leaves a full second attempt. A timeout, a 429 or a 5xx gets one retry. We tested the other models on our NVIDIA account: the reasoning models spent their whole token budget on hidden reasoning and returned empty text, and the small fast model was weak in Amharic and suggested treatments when asked for the next step. One reliable model plus an honest scripted fallback beat a weak model that answers with confidence. Thinking is switched off on the model (`chat_template_kwargs.enable_thinking = false`): with thinking on, a single tutor reply often took 10 to 18 seconds or ran out of tokens before the answer started, and with it off every mode answers in about 1 to 5 seconds. The tutor's "What should I do next?" intent has a server-side guard that rejects any reply naming a drug, fluid, or dose, so the retry or the labelled scripted nudge takes over. `AI_MODELS` (comma-separated) can override the model list without editing code. Five modes are supported: `patient`, `tutor`, `debrief`, `heart`, and `viva`. Every payload is validated and bounded before it reaches a model. Without a key, or with `AI_DISABLED=1`, the app still works: patient chat, tutor, debrief, viva, and Heart Lab explanations fall back to scripted responses and label themselves as scripted.
 
 Requests pass through `lib/ai-guard.js`: same-origin check, per-IP rate limit (12 requests, refilling one every 6 seconds), a concurrency cap of 2, and a 32 KB body cap.
 
@@ -58,8 +58,8 @@ Requests pass through `lib/ai-guard.js`: same-origin check, per-IP rate limit (1
 Playwright (Python) is needed for the end-to-end suite. Start the server first.
 
 ```
-TMPDIR=/tmp python3 scripts/ui_test.py            # about 80 s, /api/ai aborted on purpose
-TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy
+TMPDIR=/tmp python3 scripts/ui_test.py            # under a minute, /api/ai aborted on purpose
+TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy, about 80-95 s
 node scripts/heart_check.mjs                      # Heart Lab: no single-action solutions, extremes stay plausible
 node scripts/ai_core_test.mjs                     # AI gateway: validation, prompts, viva grading, retry, timeout
 node scripts/check_assets.mjs                     # offline cache list matches the modules the app loads
@@ -81,7 +81,7 @@ npx vercel --prod
 
 - Static files (`index.html`, `css/`, `js/`, `icons/`, `sw.js`, `manifest.webmanifest`) are served from the project root.
 - `api/ai.js` becomes the `/api/ai` endpoint and reuses `lib/ai-core.js` and `lib/ai-guard.js`.
-- Set `NVIDIA_API_KEY` in the Vercel project environment variables. Optional: `AI_BUDGET_MS`, `AI_MODEL_MS`, `AI_RATE_CAPACITY`, `AI_RATE_REFILL_MS`, `AI_MAX_CONCURRENT`, `ALLOWED_ORIGINS`, `AI_DISABLED`.
+- Set `NVIDIA_API_KEY` in the Vercel project environment variables. Optional: `AI_MODELS`, `AI_BUDGET_MS`, `AI_MODEL_MS`, `AI_RATE_CAPACITY`, `AI_RATE_REFILL_MS`, `AI_MAX_CONCURRENT`, `ALLOWED_ORIGINS`, `AI_DISABLED`.
 
 On any other static host, the simulations still work. Only the AI endpoint needs a serverless function.
 
@@ -145,5 +145,5 @@ MedMove is an educational simulation. It is not medical advice and must never be
 
 Built by Fikrewold Tadegegn for the AIGEN Hackathon 2026.
 
-- AI: NVIDIA NIM, models `qwen/qwen4-35b-a3b` and `nvidia/nemotron-3.5-lightning-30b-a3b`
+- AI: NVIDIA NIM, model `qwen/qwen4-35b-a3b`
 - Interface: plain JavaScript modules, hand-built SVG, and canvas. No frameworks, no build step, no external fonts or trackers.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { handleAI, guardPatientReply, normalizeVivaOutput, extractModelText, AIError } from '../lib/ai-core.js';
+import { handleAI, guardPatientReply, guardTutorReply, normalizeVivaOutput, extractModelText, AIError } from '../lib/ai-core.js';
 import { pickVivaItem, parseViva, scriptedViva, getVivaItem, VIVA_ITEMS } from '../js/data/viva.js';
 
 const key = { NVIDIA_API_KEY: 'test-key', AI_BUDGET_MS: '600', AI_MODEL_MS: '300' };
@@ -35,9 +35,22 @@ assert.match(guardPatientReply('Three days. I am thirsty. It is bad. More text h
 // 3. tutor payload validation and prompt
 const dkaState = { time_min: 0, glucose_mg_dL: 486, ketones_mmol_L: 4.2, pH: 7.12, HCO3: 8, K: 5.2, Na: 131, anion_gap: 23, HR: 125, BP: '97/57', RR: 28, SpO2: 98, GCS: 14, dehydration_pct: 9, IV_access: false, saline_boluses: 0, maintenance_fluids: false, insulin_infusion: false, KCl_added: false, dextrose_added: false, bicarbonate_given: false, resolved: false };
 seen = [];
-await handleAI({ mode: 'tutor', caseId: 'dka', intent: 'next', state: dkaState, prevState: null, recent: ['x'], question: 'What next?', language: 'en' }, key, fakeFetch('Think about fluids.', seen));
+await handleAI({ mode: 'tutor', caseId: 'dka', intent: 'next', state: dkaState, prevState: null, recent: ['x'], question: 'What next?', language: 'en' }, key, fakeFetch('Reassess her circulation first. Watch the heart rate on the monitor. Which value would tell you she is responding?', seen));
 const sys = seen[0].body.messages[0].content;
 assert.match(sys, /NUDGE/);
+// next-intent leak guard: a reply that names a treatment is dropped and the second pass retries
+assert.equal(guardTutorReply('Give a saline bolus next. Watch her heart rate.', { intent: 'next' }), '');
+assert.equal(guardTutorReply('Watch her heart rate. What will you check first?', { intent: 'next' }), 'Watch her heart rate. What will you check first?');
+assert.match(guardTutorReply('Give oxygen and fluids.', { intent: 'vitals' }), /oxygen/); // other intents may name treatments
+assert.match(guardTutorReply('Watch her oxygen saturation closely.', { intent: 'next' }), /saturation/);
+let leakCalls = 0;
+const leakOnce = async () => { leakCalls += 1; const content = leakCalls === 1 ? 'Give insulin next.' : 'Check her hydration. What will you look for?'; return { ok: true, json: async () => ({ choices: [{ message: { content } }] }) }; };
+r = await handleAI({ mode: 'tutor', caseId: 'dka', intent: 'next', state: dkaState, question: 'What next?', language: 'en' }, { ...key, AI_BUDGET_MS: '4000', AI_MODEL_MS: '1500' }, leakOnce);
+assert.equal(leakCalls, 2);
+assert.match(r.text, /Check her hydration/);
+// a model that keeps leaking ends as an error so the client falls back to the scripted nudge
+await assert.rejects(() => handleAI({ mode: 'tutor', caseId: 'dka', intent: 'next', state: dkaState, question: 'What next?', language: 'en' }, { ...key, AI_BUDGET_MS: '4000', AI_MODEL_MS: '1500' }, fakeFetch('Give 1 L saline bolus now.')), (e) => e.status === 500);
+console.log('tutor next leak guard: ok');
 assert.match(sys, /Glucose: 486 mg\/dL/);
 assert.match(seen[0].body.messages[1].content, /<<<[\s\S]*What next\?[\s\S]*>>>/);
 await assert.rejects(() => handleAI({ mode: 'tutor', caseId: 'dka', state: { ...dkaState, glucose_mg_dL: 999999 }, question: 'x' }, key, fakeFetch('x')), (e) => e.status === 400);
