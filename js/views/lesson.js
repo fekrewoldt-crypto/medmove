@@ -4,7 +4,7 @@ import { getStore, updateStore, logEvent } from '../core/store.js';
 import { lessonConcepts, lessonResources, LEVEL_LABELS, SYSTEM_NAME_TO_ID } from '../data/lounge-map.js';
 import { SYSTEMS, RESOURCES, conceptTitle } from '../core/concepts.js';
 import { optionOrder } from '../core/lab.js';
-import { esc, icon } from '../utils.js';
+import { esc, icon, bindRetry } from '../utils.js';
 
 function hashStr(s) {
   let h = 7;
@@ -29,14 +29,19 @@ function blockHtml(b) {
 }
 
 export async function renderLesson(container, id) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading lesson...</p></div>';
   let data;
   try {
     data = await loadLounge();
   } catch (err) {
-    container.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the lounge</h2><p class="muted" style="margin:8px 0 14px">${esc(String(err && err.message ? err.message : err))}. Check your connection and try again.</p><a class="btn btn-primary" href="#/lounge">Back to Lounge</a></div>`;
+    if (location.hash === myHash) {
+      container.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the lounge</h2><p class="muted" style="margin:8px 0 14px">${esc(String(err && err.message ? err.message : err))}. Check your connection and try again.</p><div class="gexp-foot"><button class="btn btn-primary" id="retryLoad" type="button">Try again</button><a class="btn btn-ghost" href="#/lounge">Back to Lounge</a></div></div>`;
+      bindRetry(container, () => renderLesson(container, id));
+    }
     return;
   }
+  if (location.hash !== myHash) return;
   const lesson = data.lessons.find((l) => l.id === id);
   if (!lesson) {
     container.innerHTML = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Lesson not found</h2><p class="muted" style="margin:8px 0 14px">This lesson is not in the lounge yet.</p><a class="btn btn-primary" href="#/lounge">Open Learning Lounge</a></div>';
@@ -146,7 +151,8 @@ export async function renderLesson(container, id) {
     const cur = (getStore().lessons || {})[lesson.id] || {};
     if (cur.done) return;
     updateStore((s) => { const c = s.lessons[lesson.id] || {}; s.lessons[lesson.id] = { ...c, started: true, done: true, checks: c.checks || {} }; });
-    logEvent({ type: 'lesson_completed', objectId: `lesson:${lesson.id}`, concepts, correct: checks.length ? answeredCount() === checks.length : true, meta: { lesson: lesson.id, checksAnswered: answeredCount(), checksTotal: checks.length } });
+    const right = checks.filter((c) => cheques[c.id] && cheques[c.id].correct).length;
+    logEvent({ type: 'lesson_completed', objectId: `lesson:${lesson.id}`, concepts, correct: checks.length ? right === checks.length : true, meta: { lesson: lesson.id, checksAnswered: answeredCount(), checksCorrect: right, checksTotal: checks.length } });
     renderFooter();
   }
 

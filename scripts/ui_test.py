@@ -8,7 +8,7 @@ Run the server first (node server.mjs), then:
 Exit code 0 only when every check passes and no console or page errors occurred.
 Screenshots are written to /tmp/medmove/ (not part of the repo).
 """
-import os, sys, time, re, json
+import os, sys, time, re, json, threading
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("MEDMOVE_URL", "http://localhost:4173").rstrip("/")
@@ -1255,6 +1255,204 @@ def block_cases(browser):
     ctx.close()
 
 
+def block_sweep(browser):
+    print("\n== 14. Bug sweep regressions ==")
+    here = os.path.dirname(os.path.abspath(__file__))
+    hist = json.loads(open(os.path.join(here, "..", "content", "osce", "history.json"), encoding="utf-8").read())["items"]
+    st = next(x for x in hist if x["id"] == "osce.history.001")
+    lesson = json.loads(open(os.path.join(here, "..", "content", "lounge", "lessons", "resp-alveolar-ventilation.json"), encoding="utf-8").read())
+
+    # ---- install button hidden, header fits phones, active nav
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/", wait_until="networkidle")
+    page.wait_for_selector(".hero-title")
+    check("install button stays hidden until the app is installable", not page.locator("#installBtn").is_visible() and page.locator("#installBtn").evaluate("el => getComputedStyle(el).display") == "none")
+    check("home highlights the Home nav item with aria-current", page.locator('.nav-link[data-nav="home"]').get_attribute("aria-current") == "page" and page.locator(".nav-link.active").count() == 1)
+    home_txt = page.locator("#view").inner_text()
+    check("home no longer claims an outdated first-load size", "85 KB" not in home_txt and "Heart Lab has four challenges" in home_txt)
+
+    page.goto(BASE + "/#/exams", wait_until="networkidle")
+    page.wait_for_selector(".ex-config")
+    check("routes without a nav tab highlight no wrong nav item", page.locator(".nav-link.active").count() == 0 and page.locator(".nav-link[aria-current]").count() == 0)
+    page.goto(BASE + "/#/plan", wait_until="networkidle")
+    page.wait_for_selector(".pl-mrow")
+    check("the Plan nav item is marked current on the planner", page.locator('.nav-link[data-nav="plan"]').get_attribute("aria-current") == "page")
+
+    # ---- heart draft pill, labs draft note, room send label
+    page.goto(BASE + "/#/heart", wait_until="networkidle")
+    page.wait_for_selector("#ecgCanvas")
+    check("Heart Lab carries a draft label", "draft" in page.locator(".heart-head").inner_text().lower() and "not clinically reviewed" in page.locator("#view").inner_text().lower() or "draft teaching model" in page.locator(".heart-head").inner_text().lower())
+    page.goto(BASE + "/#/labs", wait_until="networkidle")
+    page.wait_for_selector(".lab-card")
+    check("Lab Library carries a draft disclaimer", "not clinically reviewed" in page.locator("#view").inner_text().lower())
+    page.goto(BASE + "/#/room/dka", wait_until="networkidle")
+    page.wait_for_selector("#chatForm")
+    check("room send button has an accessible name", page.locator('#chatForm button[type="submit"]').get_attribute("aria-label") == "Send question")
+
+    # ---- async route change is not overwritten by a slow view load
+    ctx.close()
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    gate = threading.Event()
+    def slow(route):
+        gate.wait(6)
+        route.continue_()
+    page.route("**/content/manifest.json", slow)
+    page.goto(BASE + "/#/exams", wait_until="domcontentloaded")
+    page.wait_for_timeout(200)
+    page.evaluate("location.hash = '#/'")
+    page.wait_for_timeout(200)
+    gate.set()
+    page.wait_for_timeout(900)
+    check("a slow exams load does not overwrite the route the user moved to", page.locator(".hero-title").count() == 1 and page.locator("#exStart").count() == 0 and page.evaluate("location.hash") == "#/")
+    page.unroute("**/content/manifest.json")
+    ctx.close()
+
+    # ---- Try again on failed content loads actually retries
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    for route, sel, want in [("/#/exams", ".ex-config", None), ("/#/diagnostics", ".dx-card", 15), ("/#/osce", ".dx-card", 6)]:
+        page.route("**/content/manifest.json", lambda r: r.abort())
+        page.goto(BASE + route, wait_until="domcontentloaded")
+        page.wait_for_selector("#retryLoad", timeout=8000)
+        err = page.locator("#view").inner_text().lower()
+        page.unroute("**/content/manifest.json")
+        page.click("#retryLoad")
+        page.wait_for_selector(sel, timeout=8000)
+        ok = page.locator(sel).count() >= 1 if want is None else page.locator(sel).count() == want
+        check(f"Try again reloads {route} after a failed content load", "could not load" in err and ok)
+    ctx.close()
+
+    # ---- mastery is not polluted by non-answer events; clear progress clears v2
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/osce/osce.history.001", wait_until="networkidle")
+    page.wait_for_selector("#osStart")
+    page.click("#osStart")
+    page.wait_for_selector(".os-chat .msg.patient")
+    page.click("#osFinish")
+    page.wait_for_selector(".os-feedback")
+    page.goto(BASE + "/#/plan", wait_until="networkidle")
+    page.wait_for_selector(".pl-mrow")
+    stats = page.locator("#plStats").inner_text().lower()
+    cid = st["concepts"][0]
+    row = page.locator(f'.pl-mrow[data-concept="{cid}"]')
+    check("a failed OSCE station never counts as a wrong answer", "0 of 0 answers" in stats and row.locator(".pl-evidence").inner_text().lower().startswith("1 osce station attempted"), row.locator(".pl-evidence").inner_text())
+    check("no recommendation claims the student missed an answer", "missed" not in page.locator("#plRecs").inner_text().lower())
+
+    page.goto(BASE + "/#/lounge/lesson/resp-alveolar-ventilation", wait_until="networkidle")
+    page.wait_for_selector(".lesson-article h1")
+    page.goto(BASE + "/#/progress", wait_until="networkidle")
+    page.wait_for_selector(".progress-grid")
+    page.click("#clearData")
+    page.wait_for_timeout(120)
+    page.click("#clearData")
+    page.wait_for_timeout(200)
+    leftover = page.evaluate("localStorage.getItem('medmove.v2')")
+    v1 = page.evaluate("JSON.parse(localStorage.getItem('medmove.v1') || '{}')")
+    check("Clear saved progress removes the learning store as well as v1", leftover is None and not (v1.get("cases") or ""), leftover)
+    page.goto(BASE + "/#/plan", wait_until="networkidle")
+    page.wait_for_selector(".pl-mrow")
+    check("planner is empty again after clearing progress", "0/26" in page.locator("#plStats").inner_text() and page.locator('.pl-mrow[data-level="not_started"]').count() == 26)
+    ctx.close()
+
+    # ---- corrupt v2 session entries do not break the exams hub
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/", wait_until="networkidle")
+    page.evaluate("localStorage.setItem('medmove.v2', JSON.stringify({version:2, events:[], exams:{sessions:[null, 'x', {id:'ok', at: 1, mode:'practice', total: 10, correct: 5, percent: 50}]}}))")
+    page.goto(BASE + "/#/exams", wait_until="networkidle")
+    page.wait_for_selector(".ex-config", timeout=8000)
+    check("malformed saved sessions are ignored instead of crashing the hub", page.locator(".ex-history-row").count() == 1)
+    ctx.close()
+
+    # ---- double-click End practice stays on the hub
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/exams", wait_until="networkidle")
+    page.wait_for_selector("#exStart")
+    page.click("#exStart")
+    page.wait_for_selector(".ex-q[data-qid]")
+    page.dblclick("#exQuit")
+    page.wait_for_timeout(500)
+    check("double-clicking End practice lands on the hub, not Home", page.locator(".ex-config").count() == 1 and page.locator(".hero-title").count() == 0 and page.evaluate("location.hash") == "#/exams")
+    ctx.close()
+
+    # ---- lounge filters match their tabs
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/lounge", wait_until="networkidle")
+    page.wait_for_selector(".lo-card")
+    check("lounge system chips include systems present only in diagrams and glossary", page.locator('#loSystems [data-system="heme"]').count() == 1)
+    page.click("[data-tab=glossary]")
+    page.wait_for_selector(".lo-term")
+    check("glossary hides the lesson-only level filter", not page.locator("#loLevel").is_visible() and page.locator("#loLevel").evaluate("el => getComputedStyle(el.parentElement).display") == "none")
+    page.click('#loSystems [data-system="heme"]')
+    page.wait_for_timeout(100)
+    heme_terms = page.locator(".lo-term").count()
+    check("glossary system filter returns haematology terms", heme_terms >= 1 and "0 of" not in page.locator("#loCount").inner_text(), page.locator("#loCount").inner_text())
+    page.click("[data-tab=references]")
+    page.wait_for_selector(".lo-refs-big li")
+    check("reference shelf hides the system filter it does not apply", not page.locator("#loSystems").is_visible())
+    page.click("[data-tab=pathway]")
+    page.wait_for_selector(".lo-step")
+    check("pathway hides the filter controls", not page.locator("#loSystems").is_visible() and not page.locator("#loLevel").is_visible())
+    page.click("[data-tab=lessons]")
+    page.wait_for_timeout(100)
+    check("lessons bring the level and system filters back", page.locator("#loLevel").is_visible() and page.locator("#loSystems").is_visible())
+    page.click('#loSystems [data-system="all"]')
+    page.wait_for_selector(".lo-card")
+    check("clearing the system filter restores all lessons", page.locator(".lo-card").count() == 7)
+    ctx.close()
+
+    # ---- lesson completion records the real check result
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/lounge/lesson/resp-alveolar-ventilation", wait_until="networkidle")
+    page.wait_for_selector(".lo-check .quiz-opt")
+    for chk in lesson["knowledgeChecks"]:
+        wrong = next(o["id"] for o in chk["options"] if o["id"] != chk["correctOptionId"])
+        page.locator(f".lo-check[data-check='{chk['id']}'] [data-opt='{wrong}']").click()
+        page.wait_for_timeout(80)
+    page.wait_for_selector("#lessonFoot")
+    sv = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    lc = [e for e in sv.get("events", []) if e.get("type") == "lesson_completed"]
+    check("lesson completion is logged as incorrect when every check was wrong", len(lc) == 1 and lc[0].get("correct") is False and lc[0].get("meta", {}).get("checksCorrect") == 0, lc)
+    ctx.close()
+
+    # ---- narrow screens
+    for w in (390, 360, 320):
+        m = browser.new_context(viewport={"width": w, "height": 800}, has_touch=True, is_mobile=True)
+        mp = m.new_page()
+        watch(mp, f"sweep-{w}")
+        no_ai(mp)
+        for route in ["/#/", "/#/exams", "/#/plan", "/#/lab/renal", "/#/lab/resp"]:
+            mp.goto(BASE + route, wait_until="networkidle")
+            mp.wait_for_timeout(300)
+            sw, iw = scroll_pair(mp)
+            brand = mp.locator(".brand-mark").bounding_box() if mp.locator(".brand-mark").count() else None
+            good_brand = brand is not None and brand["width"] >= 20
+            check(f"{w}px {route} has no horizontal scroll and keeps the brand visible", sw <= iw + 1 and good_brand, f"scroll {sw}>{iw}, brand {brand}")
+        m.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -1308,6 +1506,10 @@ def main():
             block_cases(browser)
         except Exception as e:
             check("block 13 cases completed", False, repr(e))
+        try:
+            block_sweep(browser)
+        except Exception as e:
+            check("block 14 sweep completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

@@ -1,7 +1,11 @@
 // Mastery model. Pure functions over learning events. Views never compute mastery themselves.
+// Answer accuracy and weakness come only from real answers (question_answered events).
+// Labs, lessons, cases, OSCE stations, diagnostic exercises, review cards and quizzes are separate
+// evidence counters, so an OSCE failure is never reported as a wrong answer.
 // Thresholds are engineering defaults (see docs/PLAN.md) and can be tuned after student testing.
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
+export const ANSWER_TYPES = ['question_answered'];
 
 export const THRESHOLDS = {
   recentN: 10,          // answers used for the recent-accuracy signal
@@ -29,7 +33,8 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 export function conceptStats(events, conceptId, now = Date.now()) {
   const since = now - THRESHOLDS.windowDays * DAY_MS;
   const answeredEvents = [];
-  let touched = false, guided = 0, challenges = 0, masteryDone = 0, masteredCorrect = 0, lessons = 0, cases = 0, dx = 0;
+  let touched = false, guided = 0, challenges = 0, masteryDone = 0, masteredCorrect = 0;
+  let lessons = 0, lessonsStarted = 0, cases = 0, dx = 0, osce = 0, oscePassed = 0, reviews = 0, reviewsCorrect = 0, quizzes = 0;
   let confidentWrong = 0, fragile = 0, lastTs = 0;
   const correctDays = new Set();
 
@@ -38,7 +43,7 @@ export function conceptStats(events, conceptId, now = Date.now()) {
     touched = true;
     const ts = Number.isFinite(e.ts) ? e.ts : 0;
     if (ts > lastTs) lastTs = ts;
-    if (typeof e.correct === 'boolean') {
+    if (ANSWER_TYPES.includes(e.type) && typeof e.correct === 'boolean') {
       answeredEvents.push(e);
       if (e.correct && ts > 0) correctDays.add(dayOf(ts));
       if (typeof e.confidence === 'number' && ts >= since) {
@@ -50,8 +55,12 @@ export function conceptStats(events, conceptId, now = Date.now()) {
     else if (e.type === 'lab_challenge_completed') challenges += 1;
     else if (e.type === 'lab_mastery_completed') { masteryDone += 1; if (e.correct) masteredCorrect += 1; }
     else if (e.type === 'lesson_completed') lessons += 1;
+    else if (e.type === 'lesson_started') lessonsStarted += 1;
     else if (e.type === 'case_completed') cases += 1;
     else if (e.type === 'dx_completed') dx += 1;
+    else if (e.type === 'osce_attempted') { osce += 1; if (e.correct) oscePassed += 1; }
+    else if (e.type === 'review_completed') { reviews += 1; if (e.correct) reviewsCorrect += 1; }
+    else if (e.type === 'quiz_completed') quizzes += 1;
   }
 
   const answered = answeredEvents.length;
@@ -66,7 +75,8 @@ export function conceptStats(events, conceptId, now = Date.now()) {
     recentAccuracy: recent.length ? recentCorrect / recent.length : null,
     sessions, correctDays: correctDays.size,
     confidentWrong, fragile,
-    guided, challenges, masteryDone, masteredCorrect, lessons, cases, dx,
+    guided, challenges, masteryDone, masteredCorrect,
+    lessons, lessonsStarted, cases, dx, osce, oscePassed, reviews, reviewsCorrect, quizzes,
     touched, lastTs
   };
 }
@@ -90,7 +100,9 @@ export function masteryLevel(conceptId, events, reviews = {}, now = Date.now()) 
     || st.guided > 0
     || st.masteredCorrect > 0
     || st.challenges > 0
-    || st.cases > 0;
+    || st.cases > 0
+    || st.oscePassed > 0
+    || st.reviewsCorrect > 0;
   if (practised) return 'practised';
   return 'in_progress';
 }
@@ -123,7 +135,12 @@ export function evidenceLine(stats) {
   if (stats.guided) parts.push(`${stats.guided} guided experiment${stats.guided === 1 ? '' : 's'}`);
   if (stats.challenges) parts.push(`${stats.challenges} challenge${stats.challenges === 1 ? '' : 's'} solved`);
   if (stats.masteryDone) parts.push(`mastery test ${stats.masteredCorrect}/${stats.masteryDone}`);
+  if (stats.osce) parts.push(`${stats.osce} OSCE station${stats.osce === 1 ? '' : 's'} attempted${stats.oscePassed ? ` (${stats.oscePassed} passed)` : ''}`);
+  if (stats.reviews) parts.push(`${stats.reviews} review card${stats.reviews === 1 ? '' : 's'} recalled${stats.reviewsCorrect ? ` (${stats.reviewsCorrect} correct)` : ''}`);
+  if (stats.dx) parts.push(`${stats.dx} diagnostic exercise${stats.dx === 1 ? '' : 's'} solved`);
   if (stats.cases) parts.push(`${stats.cases} case${stats.cases === 1 ? '' : 's'} completed`);
   if (stats.lessons) parts.push(`${stats.lessons} lesson${stats.lessons === 1 ? '' : 's'} completed`);
+  else if (stats.lessonsStarted) parts.push(`${stats.lessonsStarted} lesson${stats.lessonsStarted === 1 ? '' : 's'} started`);
+  if (stats.quizzes) parts.push(`${stats.quizzes} quiz${stats.quizzes === 1 ? '' : 'zes'} completed`);
   return parts.join(', ');
 }

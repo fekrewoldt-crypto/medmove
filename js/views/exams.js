@@ -6,10 +6,10 @@ import {
 import { SYSTEMS, conceptTitle } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
 import { scheduleMissedQuestion } from '../core/cards.js';
-import { esc, icon, toast } from '../utils.js';
+import { esc, icon, toast, bindRetry } from '../utils.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
-const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the question bank</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><a class="btn btn-primary" href="#/exams">Try again</a></div>';
+const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the question bank</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><button class="btn btn-primary" id="retryLoad" type="button">Try again</button></div>';
 const CONF_LABELS = { 1: 'Completely unsure', 2: 'Somewhat unsure', 3: 'Fairly confident', 4: 'Very confident' };
 
 const fmtClock = (sec) => {
@@ -19,22 +19,24 @@ const fmtClock = (sec) => {
 const fmtSecs = (sec) => (sec < 60 ? sec + ' s' : Math.floor(sec / 60) + ' min ' + (sec % 60 ? (sec % 60) + ' s' : '').trim());
 
 export async function renderExams(container) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading the question bank...</p></div>';
   let data;
-  try { data = await loadQuestions(); } catch { container.innerHTML = MISSING; return; }
+  try { data = await loadQuestions(); } catch { if (location.hash === myHash) { container.innerHTML = MISSING; bindRetry(container, () => renderExams(container)); } return; }
+  if (location.hash !== myHash) return;
   const items = data.items;
   const byId = Object.fromEntries(items.map((it) => [it.id, it]));
   const systemsPresent = Array.from(new Set(items.map((it) => it.system)));
   let timerId = null;
 
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
-  container.addEventListener('medmove:leave', stopTimer);
+  container.addEventListener('medmove:leave', stopTimer, { once: true });
 
   // ------------------------------------------------------------ hub
   function renderHub() {
     stopTimer();
     const store = getStore();
-    const sessions = (store.exams && store.exams.sessions) || [];
+    const sessions = ((store.exams && store.exams.sessions) || []).filter((s) => s && typeof s === 'object' && Number.isFinite(s.at));
     let mode = 'practice';
     let system = 'all';
     let count = 10;
@@ -317,7 +319,7 @@ export async function renderExams(container) {
           </div>
         </div>
       </div>
-      <p class="lo-note muted">No feedback during the paper. Your answers are saved on this device only when you submit.</p>
+      <p class="lo-note muted">Draft study material, not clinically reviewed. No feedback during the paper. Your answers are saved on this device only when you submit.</p>
     </div>`;
 
     const answerEl = container.querySelector('#exAnswer');
@@ -444,7 +446,7 @@ export async function renderExams(container) {
         <div>
           <h2 class="page-title" style="margin:0 0 4px">${summary.correct} of ${summary.total} correct</h2>
           <p class="muted">Time: ${esc(fmtSecs(seconds))}${session.mode === 'timed' ? ` of ${esc(fmtSecs(session.limit))} allowed` : ''}.</p>
-          <p class="muted lo-side-note">A short paper is a rough check of the topics it covers, not a measure of clinical competence. Your answers below are logged to your study record.</p>
+          <p class="muted lo-side-note">A short paper is a rough check of the topics it covers, not a measure of clinical competence. Questions are draft study material with cited sources; none has been clinically reviewed. Your answers below are logged to your study record.</p>
         </div>
       </div>
       <div class="ex-report-grid">

@@ -2,6 +2,7 @@ import { CASES } from '../data/cases.js';
 import { HEART_CHALLENGES } from '../sim/heart.js';
 import { isStandalone } from '../ui/pwa.js';
 import { getData, setData, esc, icon, toast } from '../utils.js';
+import { V2_KEY } from '../core/store.js';
 
 export function renderProgress(container) {
   const data = getData();
@@ -89,8 +90,10 @@ export function renderProgress(container) {
       }).catch(() => { if (document.body.contains(row)) row.textContent = 'Status unknown'; });
     };
     update();
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
+    const ac = new AbortController();
+    window.addEventListener('online', update, { signal: ac.signal });
+    window.addEventListener('offline', update, { signal: ac.signal });
+    container.addEventListener('medmove:leave', () => ac.abort(), { once: true });
   }
 
   const clearBtn = container.querySelector('#clearData');
@@ -105,8 +108,9 @@ export function renderProgress(container) {
     }
     if (armTimer) clearTimeout(armTimer);
     setData({ cases: {}, quiz: {}, challenges: {}, heartUses: 0, predict: { right: 0, total: 0 }, lastReport: {} });
+    try { localStorage.removeItem(V2_KEY); } catch { /* private mode or blocked storage */ }
     try { sessionStorage.removeItem('medmove.last'); } catch { /* ignore */ }
-    toast('info', 'Progress cleared', 'Your saved scores on this device were removed.');
+    toast('info', 'Progress cleared', 'Your saved scores and learning history on this device were removed.');
     renderProgress(container);
   });
 }

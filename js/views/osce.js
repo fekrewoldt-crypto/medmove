@@ -4,18 +4,20 @@
 import { loadOsce, filterStations, STATION_TYPES, DOMAIN_LABELS, matchFact, patientFallbackText, suggestedQuestion, scoreStation, ratingBand } from '../core/osce.js';
 import { SYSTEMS } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
-import { esc, icon, toast } from '../utils.js';
+import { esc, icon, toast, bindRetry } from '../utils.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
-const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load OSCE stations</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><a class="btn btn-primary" href="#/osce">Try again</a></div>';
+const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load OSCE stations</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><button class="btn btn-primary" id="retryLoad" type="button">Try again</button></div>';
 
 function progressOf(id) { return ((getStore().osce || {})[id]) || null; }
 
 // ---------------------------------------------------------------- hub
 async function renderHub(container) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading stations...</p></div>';
   let data;
-  try { data = await loadOsce(); } catch { container.innerHTML = MISSING; return; }
+  try { data = await loadOsce(); } catch { if (location.hash === myHash) { container.innerHTML = MISSING; bindRetry(container, () => renderHub(container)); } return; }
+  if (location.hash !== myHash) return;
   let type = 'all', q = '';
   const typesPresent = Object.keys(STATION_TYPES).filter((t) => data.items.some((s) => s.type === t));
 
@@ -87,9 +89,11 @@ async function renderHub(container) {
 
 // ---------------------------------------------------------------- station
 async function renderStation(container, id) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading station...</p></div>';
   let data;
-  try { data = await loadOsce(); } catch { container.innerHTML = MISSING; return; }
+  try { data = await loadOsce(); } catch { if (location.hash === myHash) { container.innerHTML = MISSING; bindRetry(container, () => renderStation(container, id)); } return; }
+  if (location.hash !== myHash) return;
   const st = data.items.find((s) => s.id === id);
   if (!st) {
     container.innerHTML = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Station not found</h2><p class="muted" style="margin:8px 0 14px">That station is not in the OSCE studio.</p><a class="btn btn-primary" href="#/osce">Open OSCE Studio</a></div>';

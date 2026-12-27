@@ -124,3 +124,10 @@ export function icon(name, size = 18) {
 }
 
 export function scrollTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
+
+// Wires the Try again button inside a failed-load panel to the loader that should run again.
+// (A same-hash link cannot work, because the router only reacts to hashchange.)
+export function bindRetry(container, loader) {
+  const btn = container.querySelector('#retryLoad');
+  if (btn) btn.addEventListener('click', loader);
+}

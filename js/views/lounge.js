@@ -4,7 +4,7 @@ import { loadLounge, searchLounge, searchDiagrams, uniqueRefs, pathwaySteps } fr
 import { DIAGRAMS, LEVEL_LABELS, SYSTEM_NAME_TO_ID } from '../data/lounge-map.js';
 import { SYSTEMS, conceptTitle } from '../core/concepts.js';
 import { getStore } from '../core/store.js';
-import { esc, icon } from '../utils.js';
+import { esc, icon, bindRetry } from '../utils.js';
 
 const TABS = [
   { id: 'lessons', label: 'Lessons' },
@@ -15,18 +15,27 @@ const TABS = [
 ];
 
 export async function renderLounge(container) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading the Learning Lounge...</p></div>';
   let data;
   try {
     data = await loadLounge();
   } catch (err) {
-    container.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the Learning Lounge</h2><p class="muted" style="margin:8px 0 14px">${esc(String(err && err.message ? err.message : err))}. Check your connection, then try again. The rest of MedMove still works.</p><a class="btn btn-primary" href="#/">Home</a></div>`;
+    if (location.hash === myHash) {
+      container.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the Learning Lounge</h2><p class="muted" style="margin:8px 0 14px">${esc(String(err && err.message ? err.message : err))}. Check your connection, then try again. The rest of MedMove still works.</p><div class="gexp-foot"><button class="btn btn-primary" id="retryLoad" type="button">Try again</button><a class="btn btn-ghost" href="#/">Home</a></div></div>`;
+      bindRetry(container, () => renderLounge(container));
+    }
     return;
   }
+  if (location.hash !== myHash) return;
   const store = getStore();
   const lessonProgress = store.lessons || {};
   let tab = 'lessons', q = '', system = 'all', level = 'all';
-  const sysIds = Array.from(new Set(data.lessons.map((l) => SYSTEM_NAME_TO_ID[l.system]).filter(Boolean)));
+  const sysSet = new Set();
+  data.lessons.forEach((l) => { const sid = SYSTEM_NAME_TO_ID[l.system]; if (sid) sysSet.add(sid); });
+  data.glossary.forEach((t) => { const sid = SYSTEM_NAME_TO_ID[t.system]; if (sid) sysSet.add(sid); });
+  DIAGRAMS.forEach((d) => { if (d.system) sysSet.add(d.system); });
+  const sysIds = Object.keys(SYSTEMS).filter((s) => sysSet.has(s));
   const levels = Array.from(new Set(data.lessons.map((l) => l.level)));
 
   container.innerHTML = `
@@ -169,10 +178,13 @@ export async function renderLounge(container) {
   }
 
   function render() {
-    const showLevel = tab === 'lessons' || tab === 'glossary';
+    // Level only applies to lessons; system filters apply to lessons, diagrams and glossary.
+    const showLevel = tab === 'lessons';
+    const showSystems = tab === 'lessons' || tab === 'visuals' || tab === 'glossary';
     levelEl.parentElement.style.display = showLevel ? '' : 'none';
+    sysEl.style.display = showSystems ? '' : 'none';
     if (tab === 'lessons') return renderLessons(searchLounge(data, { q, system, level }));
-    if (tab === 'glossary') return renderGlossary(searchLounge(data, { q, system, level }));
+    if (tab === 'glossary') return renderGlossary(searchLounge(data, { q, system, level: 'all' }));
     if (tab === 'visuals') return renderVisuals();
     if (tab === 'references') return renderReferences();
     return renderPathway();

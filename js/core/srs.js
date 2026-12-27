@@ -41,7 +41,7 @@ export function schedule(prev, q, now = Date.now()) {
     due = now + RELEARN_MS;
   } else if (quality === QUALITY.hard) {
     ease = Math.max(MIN_EASE, ease - 0.15);
-    interval = interval > 0 ? Math.max(1, Math.round(interval * 1.2)) : 1;
+    interval = interval > 0 ? Math.max(interval + 1, Math.round(interval * 1.2)) : 1;
     due = now + interval * DAY_MS;
   } else if (quality === QUALITY.good) {
     interval = interval > 0 ? Math.max(1, Math.round(interval * ease)) : 1;

@@ -3,10 +3,10 @@
 import { loadDiagnostics, filterDiagnostics, MODALITIES, gradeStep, stepFeedback, dataRows, dataNotes } from '../core/diagnostics.js';
 import { SYSTEMS } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
-import { esc, icon, toast } from '../utils.js';
+import { esc, icon, toast, bindRetry } from '../utils.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
-const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load diagnostic exercises</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><a class="btn btn-primary" href="#/diagnostics">Try again</a></div>';
+const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load diagnostic exercises</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><button class="btn btn-primary" id="retryLoad" type="button">Try again</button></div>';
 
 function progressOf(id) {
   return ((getStore().dx || {})[id]) || null;
@@ -14,9 +14,11 @@ function progressOf(id) {
 
 // ---------------------------------------------------------------- hub
 async function renderHub(container) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading exercises...</p></div>';
   let data;
-  try { data = await loadDiagnostics(); } catch { container.innerHTML = MISSING; return; }
+  try { data = await loadDiagnostics(); } catch { if (location.hash === myHash) { container.innerHTML = MISSING; bindRetry(container, () => renderHub(container)); } return; }
+  if (location.hash !== myHash) return;
   let modality = 'all', q = '';
   const modsPresent = Object.keys(MODALITIES).filter((m) => data.items.some((i) => i.modality === m));
 
@@ -87,9 +89,11 @@ async function renderHub(container) {
 
 // ---------------------------------------------------------------- exercise
 async function renderExercise(container, id) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading exercise...</p></div>';
   let data;
-  try { data = await loadDiagnostics(); } catch { container.innerHTML = MISSING; return; }
+  try { data = await loadDiagnostics(); } catch { if (location.hash === myHash) { container.innerHTML = MISSING; bindRetry(container, () => renderExercise(container, id)); } return; }
+  if (location.hash !== myHash) return;
   const ex = data.items.find((i) => i.id === id);
   if (!ex) {
     container.innerHTML = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Exercise not found</h2><p class="muted" style="margin:8px 0 14px">That diagnostic exercise is not in the studio.</p><a class="btn btn-primary" href="#/diagnostics">Open Diagnostic Studio</a></div>';

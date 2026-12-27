@@ -32,6 +32,7 @@ export function normalizeStore(raw) {
   s.events = Array.isArray(raw.events) ? raw.events.filter(isObj).slice(-MAX_EVENTS) : [];
   for (const k of ['reviews', 'labs', 'lessons', 'osce', 'dx']) if (!isObj(s[k])) s[k] = {};
   if (!isObj(s.exams) || !Array.isArray(s.exams.sessions)) s.exams = { sessions: [] };
+  else s.exams.sessions = s.exams.sessions.filter(isObj).slice(-50);
   s.migratedV1 = Boolean(raw.migratedV1);
   return s;
 }
@@ -62,9 +63,9 @@ export function updateStore(mutator, storage = defaultStorage()) {
 export function importV1(v1, draft) {
   if (!isObj(v1) || draft.migratedV1) return 0;
   let added = 0;
-  const push = (type, objectId, extra) => {
+  const push = (type, objectId, extra, conceptIds) => {
     draft.seq += 1;
-    draft.events.push({ id: 'e' + draft.seq, type, ts: 0, objectId, concepts: conceptsForResource(objectId), objectives: [], meta: { legacy: true }, ...extra });
+    draft.events.push({ id: 'e' + draft.seq, type, ts: 0, objectId, concepts: conceptIds || conceptsForResource(objectId), objectives: [], meta: { legacy: true }, ...extra });
     added += 1;
   };
   const cases = isObj(v1.cases) ? v1.cases : {};
@@ -80,7 +81,7 @@ export function importV1(v1, draft) {
   const challenges = isObj(v1.challenges) ? v1.challenges : {};
   for (const [id, done] of Object.entries(challenges)) {
     if (!done) continue;
-    push('lab_challenge_completed', 'lab:heart#' + id, { ts: 0, meta: { legacy: true } });
+    push('lab_challenge_completed', 'lab:heart#' + id, { ts: 0, meta: { legacy: true, challenge: id } }, conceptsForResource('lab:heart'));
   }
   draft.migratedV1 = true;
   return added;

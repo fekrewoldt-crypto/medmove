@@ -29,9 +29,11 @@ function bestResource(conceptId) {
 
 // ---------------------------------------------------------------- planner
 async function renderPlanner(container) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Building your plan...</p></div>';
   let items = [];
   try { const data = await loadQuestions(); items = data.items; } catch { items = []; }
+  if (location.hash !== myHash) return;
   const byId = Object.fromEntries(items.map((it) => [it.id, it]));
   const registry = buildCardRegistry(items);
   let levelFilter = 'all';
@@ -48,11 +50,13 @@ async function renderPlanner(container) {
     const recs = recommend({ events, reviews, cards: registry, now, limit: 8 });
     const due = dueQueue(reviews, now);
     const upcoming = upcomingReviews(reviews, now);
-    const answered = events.filter((e) => typeof e.correct === 'boolean');
+    const answered = events.filter((e) => e.type === 'question_answered' && typeof e.correct === 'boolean');
     const correct = answered.filter((e) => e.correct).length;
     const accuracy = answered.length ? Math.round((correct / answered.length) * 100) : 0;
     const lessonsDone = new Set(events.filter((e) => e.type === 'lesson_completed').map((e) => e.objectId)).size;
-    const activeDays = new Set(events.filter((e) => e.ts > 0 && e.ts >= now - 6 * DAY_MS).map((e) => new Date(e.ts).toDateString())).size;
+    const dayStart = new Date(now); dayStart.setHours(0, 0, 0, 0);
+    const windowStart = dayStart.getTime() - 6 * DAY_MS; // today plus the six days before it
+    const activeDays = new Set(events.filter((e) => e.ts > 0 && e.ts >= windowStart).map((e) => new Date(e.ts).toDateString())).size;
     const touched = CONCEPTS.length - counts.not_started;
 
     const recHtml = recs.length ? recs.map((r) => {
@@ -190,9 +194,11 @@ async function renderPlanner(container) {
 
 // ---------------------------------------------------------------- review runner
 async function renderReview(container) {
+  const myHash = location.hash;
   container.innerHTML = '<div class="panel lo-loading"><p class="muted">Loading your review queue...</p></div>';
   let items = [];
   try { const data = await loadQuestions(); items = data.items; } catch { items = []; }
+  if (location.hash !== myHash) return;
   const byId = Object.fromEntries(items.map((it) => [it.id, it]));
 
   const start = getStore().reviews || {};

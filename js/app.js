@@ -19,6 +19,7 @@ import * as RenalLab from './sim/renal.js';
 import { getLabMeta } from './data/labs.js';
 import { initPWA } from './ui/pwa.js';
 import { getData, setData, esc, clearToasts } from './utils.js';
+import { migrate } from './core/store.js';
 
 const app = document.getElementById('app');
 
@@ -62,7 +63,11 @@ langSelect.addEventListener('change', () => {
 window.addEventListener('medmove:lang', (e) => { langSelect.value = e.detail; });
 
 function setActiveNav(name) {
-  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    const on = a.dataset.nav === name;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
 
 const LAB_MODELS = { resp: RespLab.LAB, renal: RenalLab.LAB };
@@ -99,6 +104,7 @@ const ROUTES = {
 function route() {
   const hash = location.hash.replace(/^#\/?/, '');
   const parts = hash.split('/').filter(Boolean);
+  const hashAtRoute = location.hash;
   document.getElementById('modal-root').innerHTML = '';
   document.getElementById('body-root').innerHTML = '';
   clearToasts();
@@ -106,25 +112,42 @@ function route() {
   view.dispatchEvent(new CustomEvent('medmove:leave'));
   view.innerHTML = '';
   window.scrollTo(0, 0);
-  let nav = 'home';
+  let nav = null;
+  const first = parts[0] || '';
+  const handler = first ? ROUTES[first] : null;
+  if (!handler) nav = 'home';
+
+  const showError = (err) => {
+    view.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>Something went wrong</h2><p class="muted" style="margin:8px 0 14px">${esc(String(err && err.message ? err.message : err))}</p><a class="btn btn-primary" href="#/">Go home</a></div>`;
+  };
 
   try {
-    const handler = parts[0] ? ROUTES[parts[0]] : null;
-    if (handler) handler(view, parts[1], parts);
-    else renderHome(view);
-    if (parts[0] === 'heart' || parts[0] === 'labs' || parts[0] === 'lab') nav = 'labs';
-    else if (parts[0] === 'lounge') nav = 'lounge';
-    else if (parts[0] === 'plan') nav = 'plan';
-    else if (parts[0] === 'progress') nav = 'progress';
+    const result = handler ? handler(view, parts[1], parts) : renderHome(view);
+    // Async views: surface unexpected failures, and ignore results that arrive after the route changed.
+    if (result && typeof result.catch === 'function') {
+      result.catch((err) => { console.error(err); if (location.hash === hashAtRoute) showError(err); });
+    }
+    if (first === 'heart' || first === 'labs' || first === 'lab') nav = 'labs';
+    else if (first === 'lounge') nav = 'lounge';
+    else if (first === 'plan') nav = 'plan';
+    else if (first === 'progress') nav = 'progress';
   } catch (err) {
     console.error(err);
-    view.innerHTML = `<div class="panel" style="max-width:640px;margin:40px auto"><h2>Something went wrong</h2><p class="muted" style="margin:8px 0 14px">${esc(String(err && err.message ? err.message : err))}</p><a class="btn btn-primary" href="#/">Go home</a></div>`;
+    showError(err);
   }
   setActiveNav(nav);
 }
 
+// The second click of a double-click should never activate whatever control was re-rendered under the
+// pointer by the first click (for example "End practice" -> hub -> "Home").
+document.getElementById('app').addEventListener('click', (e) => {
+  if (e.detail > 1) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+
 window.addEventListener('hashchange', route);
 if (!location.hash) location.hash = '#/';
+// Import any saved v1 progress once, before the first view renders (idempotent).
+migrate();
 route();
 initPWA();
 

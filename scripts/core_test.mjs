@@ -8,7 +8,7 @@ import {
   V1_KEY, V2_KEY, MAX_EVENTS, blankStore, normalizeStore, getStore, saveStore, updateStore, importV1, migrate, logEvent, getEvents
 } from '../js/core/store.js';
 import { DAY_MS, RELEARN_MS, QUALITY, qualityFromAnswer, schedule, dueQueue, describeInterval } from '../js/core/srs.js';
-import { conceptStats, masteryLevel, weaknessOf, masteryReport, weakConcepts, hasDueReview } from '../js/core/mastery.js';
+import { conceptStats, masteryLevel, weaknessOf, masteryReport, weakConcepts, hasDueReview, evidenceLine } from '../js/core/mastery.js';
 import { WEIGHTS, priorityOf, recommend, explainPriority, overdueFactor } from '../js/core/recommend.js';
 import { clamp, applyInputs, stateFrom, createSession, optionOrder, inputDef } from '../js/core/lab.js';
 import { gradeStep, stepFeedback, dataRows, dataNotes, filterDiagnostics, MODALITIES } from '../js/core/diagnostics.js';
@@ -278,5 +278,41 @@ ok('case system list is ordered and unique', caseSystems().join() === 'cardio,re
 ok('case filter by system', filterCases(CASE_LIBRARY, { system: 'endocrine' }).map((c) => c.id).join() === 'dka' && filterCases(CASE_LIBRARY, { system: 'immune' }).map((c) => c.id).join() === 'ana' && filterCases(CASE_LIBRARY, { system: 'neuro' }).length === 0);
 ok('case filter by difficulty', filterCases(CASE_LIBRARY, { difficulty: 3 }).map((c) => c.id).join() === 'ana' && filterCases(CASE_LIBRARY, { difficulty: 2 }).map((c) => c.id).join() === 'dka');
 ok('case search covers overview, objectives, concepts and skills', filterCases(CASE_LIBRARY, { q: 'adrenaline' }).map((c) => c.id).join() === 'ana' && filterCases(CASE_LIBRARY, { q: 'ketoacidosis' }).map((c) => c.id).join() === 'dka' && filterCases(CASE_LIBRARY, { q: 'potassium' }).some((c) => c.id === 'dka') && filterCases(CASE_LIBRARY, { q: 'zzz' }).length === 0);
+
+// ---------- 12. bug sweep regressions ----------
+// SRS: "Hard" must always move the interval forward.
+const hard1 = schedule({ interval: 1 }, QUALITY.hard, now);
+const hard2 = schedule({ interval: 2 }, QUALITY.hard, now);
+ok('hard reviews grow the interval instead of stalling', hard1.interval === 2 && hard2.interval === 3, `${hard1.interval}, ${hard2.interval}`);
+// Lab option shuffle: the stored-correct first option must not always be displayed last.
+const labOrders = Array.from({ length: 40 }, (_, i) => optionOrder(i + 1, 4));
+const zeroLast = labOrders.filter((o) => o[o.length - 1] === 0).length;
+ok('lab option shuffle spreads the correct answer across positions', zeroLast < 20 && new Set(labOrders.map((o) => o.indexOf(0))).size >= 3, `${zeroLast}/40 last`);
+ok('lab option shuffle stays a deterministic permutation', labOrders.every((o) => o.slice().sort().join() === '0,1,2,3') && optionOrder(9, 4).join() === optionOrder(9, 4).join());
+// Mastery: only real answers count as answers.
+const osceFail = [{ ts: now, type: 'osce_attempted', concepts: ['shock'], correct: false }];
+ok('a failed OSCE station is not counted as a wrong answer', conceptStats(osceFail, 'shock', now).answered === 0 && weaknessOf('shock', osceFail, now) === 0 && masteryLevel('shock', osceFail, now) === 'in_progress');
+ok('OSCE evidence is still described in the evidence line', /1 OSCE station attempted/.test(evidenceLine(conceptStats(osceFail, 'shock', now))));
+const oscePass = [{ ts: now, type: 'osce_attempted', concepts: ['shock'], correct: true }];
+ok('a passed OSCE station counts as practice evidence, not as an answer', conceptStats(oscePass, 'shock', now).answered === 0 && masteryLevel('shock', oscePass, now) === 'practised' && /1 passed/.test(evidenceLine(conceptStats(oscePass, 'shock', now))));
+const labRun = [{ ts: now, type: 'lab_challenge_completed', concepts: ['shock'], correct: true }, { ts: now, type: 'lab_experiment_completed', concepts: ['shock'], correct: true }];
+ok('lab runs are counted as lab evidence, never as answers', conceptStats(labRun, 'shock', now).answered === 0 && conceptStats(labRun, 'shock', now).challenges === 1 && conceptStats(labRun, 'shock', now).guided === 1 && !/answers correct/.test(evidenceLine(conceptStats(labRun, 'shock', now))));
+const lessonStart = [{ ts: now, type: 'lesson_started', concepts: ['shock'] }];
+ok('opening a lesson shows evidence instead of an empty evidence line', masteryLevel('shock', lessonStart, now) === 'in_progress' && /1 lesson started/.test(evidenceLine(conceptStats(lessonStart, 'shock', now))));
+const lessonDone = [{ ts: now, type: 'lesson_completed', concepts: ['shock'], correct: false }];
+ok('a lesson completion is not counted as an answer either', conceptStats(lessonDone, 'shock', now).answered === 0 && /1 lesson completed/.test(evidenceLine(conceptStats(lessonDone, 'shock', now))));
+const reviewRun = [{ ts: now, type: 'review_completed', concepts: ['shock'], correct: true }];
+ok('a recalled review card is separate evidence and counts as practice', conceptStats(reviewRun, 'shock', now).answered === 0 && masteryLevel('shock', reviewRun, now) === 'practised' && /1 review card recalled \(1 correct\)/.test(evidenceLine(conceptStats(reviewRun, 'shock', now))));
+const quizRun = [{ ts: now, type: 'quiz_completed', concepts: ['shock'] }];
+ok('a completed quiz is described in the evidence line', /1 quiz completed/.test(evidenceLine(conceptStats(quizRun, 'shock', now))));
+// Store: malformed session entries are dropped; legacy heart challenges carry their concepts.
+const corrupt = normalizeStore({ version: 2, events: [], exams: { sessions: [null, 'x', { id: 'ok', at: 1 }] } });
+ok('normalizeStore keeps only well-formed exam sessions', corrupt.exams.sessions.length === 1 && corrupt.exams.sessions[0].id === 'ok');
+const legacy = migrate(memStorage({ [V1_KEY]: JSON.stringify({ challenges: { shock: true }, quiz: { ana: { best: 3, total: 4 } } }) }));
+ok('legacy heart challenges are imported with the Heart Lab concepts', legacy.events.some((e) => e.type === 'lab_challenge_completed' && e.concepts.includes('shock')));
+ok('legacy quiz results have usable evidence', legacy.events.some((e) => e.type === 'quiz_completed' && e.concepts.includes('anaphylaxis') && /quiz completed/.test(evidenceLine(conceptStats(legacy.events, 'anaphylaxis', now)))));
+// Diagnostics: empty microscopy arrays never render a blank row.
+const uaRows = dataRows('urinalysis', { microscopy: { rbc_per_hpf: 1, wbc_per_hpf: 0, casts: [], crystals: ['calcium oxalate'], bacteria: [] } });
+ok('urinalysis rows skip or describe empty microscopy arrays', !uaRows.some((r) => r.value === '') && uaRows.some((r) => r.label === 'Bacteria' && r.value === 'none seen') && uaRows.some((r) => r.label === 'Crystals' && r.value === 'calcium oxalate'));
 
 console.log(`ALL CORE CHECKS PASSED (${passed} checks)`);

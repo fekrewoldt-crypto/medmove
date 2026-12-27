@@ -1205,3 +1205,20 @@ button, a, input, select, textarea { touch-action: manipulation; }
   .cs-cols { grid-template-columns: minmax(0, 1fr); }
   .cs-foot .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ---------- Bug sweep fixes ---------- */
+[hidden] { display: none !important; }
+.brand, .brand-mark { flex: 0 0 auto; }
+@media (max-width: 420px) {
+  .topbar { gap: 4px; padding: 8px 8px; }
+  .brand-mark { width: 28px; height: 28px; }
+  .topbar .nav-link { padding: 9px 5px; font-size: 0.74rem; }
+  .lang-select { max-width: 78px; padding: 6px 3px; font-size: 0.68rem; }
+}
+@media (max-width: 480px) {
+  .view .btn { white-space: normal; max-width: 100%; }
+  .gexp-item { white-space: normal; }
+  .pl-mrow, .pl-mrow-title, .pl-evidence { min-width: 0; overflow-wrap: anywhere; }
+  .pl-mlink { max-width: 100%; white-space: normal; height: auto; text-align: left; }
+  .cs-rel-link { overflow-wrap: anywhere; }
+}

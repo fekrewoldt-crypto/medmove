@@ -57,6 +57,7 @@ export function renderLabs(container) {
 
       <div class="labs-count muted" id="labCount" aria-live="polite"></div>
       <div class="lab-grid-list" id="labList"></div>
+      <p class="lo-note muted">All labs are draft educational models with simplified physiology. They are not clinically reviewed and must not be used for real patient care.</p>
     </div>`;
 
   const listEl = container.querySelector('#labList');

@@ -36,7 +36,7 @@ export function renderCases(container) {
       </div>
       <div class="lo-count muted" id="csCount" aria-live="polite"></div>
       <div class="cs-list" id="csList"></div>
-      <p class="lo-note muted">More cases are in development and will appear here only when their simulation works. Scores are saved in this browser. Each case is draft study material with cited background sources; none has been clinically reviewed.</p>
+      <p class="lo-note muted">Only cases whose simulation works are listed here. Scores are saved in this browser. Each case is draft study material with cited background sources; none has been clinically reviewed.</p>
     </div>`;
 
   const listEl = container.querySelector('#csList');

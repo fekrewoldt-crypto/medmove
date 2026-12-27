@@ -64,7 +64,7 @@ export function renderHeart(container) {
   container.innerHTML = `
     <div class="heart-head">
       <div>
-        <div class="intro-top" style="margin-bottom:8px"><a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a><span class="pill pill-info">Sim Lab</span></div>
+        <div class="intro-top" style="margin-bottom:8px"><a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a><span class="pill pill-info">Lab Library</span><span class="pill pill-amber">Draft teaching model</span></div>
         <h1>Heart Lab</h1>
         <p class="muted">Change one variable. Watch the heart, the ECG and the numbers answer. Then explain why.</p>
       </div>
@@ -426,8 +426,8 @@ export function renderHeart(container) {
       state: { heart_rate_bpm: Math.round(hs.hr), contractility: hs.contractility, preload: hs.preload, afterload: hs.afterload, stroke_volume_mL: d.sv, cardiac_output_L_min: d.co, MAP_mmHg: d.map, BP: d.sbp + '/' + d.dbp, SVR: d.svr },
       lastAction: hs.lastAction
     });
-    if (!document.body.contains(tutorEl)) return;
     if (busyTimer) { clearInterval(busyTimer); busyTimer = null; }
+    if (!document.body.contains(tutorEl)) return;
     if (res.ok) tutorLog.push({ role: 'tutor', text: res.text, live: true, ms: Date.now() - busyStarted });
     else tutorLog.push({ role: 'tutor', text: heartFallback(hs, d), note: 'scripted' + (res.reason ? ' · ' + res.reason : '') });
     busy = false;

@@ -85,7 +85,7 @@ export function optionOrder(seed, n) {
   const order = Array.from({ length: n }, (_, i) => i);
   let s = (Number(seed) || 1) & 0x7fffffff;
   for (let i = n - 1; i > 0; i--) {
-    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff;
     const j = s % (i + 1);
     const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
   }

@@ -145,7 +145,7 @@ export function dataRows(modality, d = {}) {
       add('White cells (/hpf)', n(d.microscopy.wbc_per_hpf));
       add('Casts', Array.isArray(d.microscopy.casts) ? (d.microscopy.casts.join(', ') || 'none seen') : '');
       add('Crystals', Array.isArray(d.microscopy.crystals) ? (d.microscopy.crystals.join(', ') || 'none seen') : '');
-      add('Bacteria', d.microscopy.bacteria);
+      add('Bacteria', Array.isArray(d.microscopy.bacteria) ? (d.microscopy.bacteria.join(', ') || 'none seen') : d.microscopy.bacteria);
     }
   }
   return rows;

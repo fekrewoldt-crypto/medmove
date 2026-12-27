@@ -61,7 +61,7 @@ export function renderHome(container) {
     <section class="why-band" aria-label="Why I built this">
       <div class="why-eyebrow">Why I built this</div>
       <p class="why-lead">I learned DKA from a textbook. I never got to make a mistake and watch what happened to the patient.</p>
-      <p class="why-sub">Most of my classmates study from notes on a phone. MedMove is built for that phone. The simulations, labs and scoring run in the browser, about 85 KB on first load, and work offline once loaded. No account and no data bundle. The AI tutor needs a network connection, and every reply says whether it came from the AI or from a scripted fallback.</p>
+      <p class="why-sub">Most of my classmates study from notes on a phone. MedMove is built for that phone. The simulations, labs and scoring run in the browser and work offline once loaded. No account and no data bundle. The AI tutor needs a network connection, and every reply says whether it came from the AI or from a scripted fallback.</p>
     </section>
 
     <section class="section" id="cases">
@@ -105,7 +105,7 @@ export function renderHome(container) {
       <div class="how-grid platform-grid">
         <a class="how-card how-link" href="#/cases"><div class="how-num">Cases</div><h4>Case Library</h4><p>Both live patient cases with their systems, concepts, learning objectives, skills practised, related resources and background sources.</p></a>
         <a class="how-card how-link" href="#/lounge"><div class="how-num">Lounge</div><h4>Learning Lounge</h4><p>Seven sourced physiology lessons with knowledge checks, 26 original diagrams, a glossary and a learning pathway. Draft content, labelled as such.</p></a>
-        <a class="how-card how-link" href="#/labs"><div class="how-num">Labs</div><h4>Lab Library</h4><p>Heart, Respiratory and Renal labs with guided experiments, challenges and mastery tests. More labs are shown as in development until they work.</p></a>
+        <a class="how-card how-link" href="#/labs"><div class="how-num">Labs</div><h4>Lab Library</h4><p>Heart Lab with four challenges, plus Respiratory and Renal labs with guided experiments, challenges and mastery tests. Three more labs are shown as in development until they work.</p></a>
         <a class="how-card how-link" href="#/diagnostics"><div class="how-num">Read</div><h4>Diagnostic Studio</h4><p>15 exercises: blood gases, described ECGs, full blood counts, urea and electrolytes, urinalysis. Spot the abnormality, name the pattern, read the interpretation.</p></a>
         <a class="how-card how-link" href="#/osce"><div class="how-num">Say</div><h4>OSCE Studio</h4><p>Six stations for history taking, examination and communication. A scripted patient who only knows the station's facts, an observable checklist and feedback against the published rubric.</p></a>
         <a class="how-card how-link" href="#/exams"><div class="how-num">Test</div><h4>Assessment Centre</h4><p>40 original questions across seven systems. Practise with hints, per-option explanations and confidence rating, or sit a timed paper with flagging and a full review report.</p></a>
@@ -118,7 +118,7 @@ export function renderHome(container) {
         <div>
           <div class="eyebrow" style="color:var(--blue)">Lab Library</div>
           <h3>Labs you can change, predict and explain</h3>
-          <p>In Heart Lab, change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss, and watch the ECG, the pressure wave and the numbers respond. In the Respiratory Lab, set rate, tidal volume, dead space, resistance, compliance, oxygen and shunt, then read alveolar ventilation, blood gases and the oxygen dissociation curve. In the Renal &amp; Fluid Lab, adjust GFR, ADH, aldosterone and solute load, then follow sodium, potassium and water. Each lab has guided experiments, challenges and a mastery test. Three more labs are listed as in development.</p>
+          <p>In Heart Lab, change heart rate, contractility, preload and afterload. Give adrenaline, a beta blocker, fluids, or a litre of blood loss, and watch the ECG, the pressure wave and the numbers respond. In the Respiratory Lab, set rate, tidal volume, dead space, resistance, compliance, oxygen and shunt, then read alveolar ventilation, blood gases and the oxygen dissociation curve. In the Renal &amp; Fluid Lab, adjust GFR, ADH, aldosterone and solute load, then follow sodium, potassium and water. Respiratory and Renal have guided experiments and mastery tests; Heart Lab has four challenges. Three more labs are listed as in development.</p>
           <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn btn-primary" href="#/labs">Open Lab Library ${icon('arrow', 16)}</a><a class="btn btn-ghost" href="#/heart">${icon('heart', 16)} Heart Lab</a></div>
         </div>
         <div class="heart-promo-art">
