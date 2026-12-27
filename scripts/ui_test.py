@@ -489,6 +489,9 @@ def block_offline(browser):
     page.evaluate("location.hash = '#/exams'")
     page.wait_for_selector(".ex-config", timeout=8000)
     check("assessment centre loads offline", page.locator("#exStart").count() == 1 and page.locator(".ex-bank-row").count() == 7, page.locator(".ex-bank-row").count())
+    page.evaluate("location.hash = '#/plan'")
+    page.wait_for_selector(".pl-mrow", timeout=8000)
+    check("study planner loads offline with all concepts", page.locator(".pl-mrow").count() == 26 and page.locator(".pl-section").count() == 3, page.locator(".pl-mrow").count())
 
     ctx.set_offline(False)
     page.wait_for_selector("#offlinePill", state="hidden", timeout=3000)
@@ -1037,6 +1040,153 @@ def block_exams(browser):
     ctx.close()
 
 
+def block_plan(browser):
+    print("\n== 12. Study Planner and Mastery Coach ==")
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "questions")
+    items = []
+    for f in sorted(os.listdir(root)):
+        if f.endswith(".json"):
+            items += json.loads(open(os.path.join(root, f), encoding="utf-8").read())["items"]
+    by_id = {i["id"]: i for i in items}
+
+    def correct_text(item):
+        t = item["type"]
+        if t == "single_best_answer":
+            return next(o["text"] for o in item["options"] if o["id"] == item["answer"])
+        if t == "multiple_select":
+            return " + ".join(o["text"] for o in item["options"] if o["id"] in item["answer"])
+        if t == "calculation":
+            return f"{item['answer']['value']} {item['answer']['unit']}"
+        return item["answer"]["accepted"][0]
+
+    def answer_wrong(page, item):
+        t = item["type"]
+        if t in ("single_best_answer", "multiple_select"):
+            opts = [o["id"] for o in item["options"]]
+            want = item["answer"] if t == "multiple_select" else [item["answer"]]
+            wrong = [o for o in opts if o not in want][:1]
+            for oid in wrong:
+                page.locator(f"#exAnswer [data-opt='{oid}']").click()
+                page.wait_for_timeout(40)
+        elif t == "calculation":
+            page.fill("#exNum", str(item["answer"]["value"] + 50))
+        else:
+            page.fill("#exText", "zzzz")
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+    page.goto(BASE + "/#/plan", wait_until="networkidle")
+    page.wait_for_selector(".pl-mrow")
+    empty = page.locator("#view").inner_text().lower()
+    check("planner starts empty with honest states", page.locator(".pl-rec").count() == 0 and "nothing to recommend yet" in empty and "review queue is empty" in empty)
+    check("planner lists all 26 concepts as not started", page.locator(".pl-mrow").count() == 26 and page.locator('.pl-mrow[data-level="not_started"]').count() == 26)
+    stats0 = page.locator("#plStats").inner_text()
+    check("planner stats show no activity yet", "0/26" in stats0 and "0 of 0 answers" in stats0.lower() and "\u2014" in stats0, stats0)
+    shot(page, "35_plan_empty")
+
+    # Miss ten questions in a practice paper to create review cards and weak-topic evidence.
+    page.goto(BASE + "/#/exams", wait_until="networkidle")
+    page.wait_for_selector(".ex-config")
+    page.select_option("#exCount", "10")
+    page.click("#exStart")
+    page.wait_for_selector(".ex-q[data-qid]")
+    missed_concepts = set()
+    for i in range(10):
+        page.wait_for_selector(".ex-q[data-qid]")
+        item = by_id[page.locator(".ex-q").get_attribute("data-qid")]
+        missed_concepts.update(item.get("concepts") or [])
+        answer_wrong(page, item)
+        page.click("#exCheck")
+        page.wait_for_selector(".ex-explain")
+        page.click("#exNext")
+        page.wait_for_timeout(50)
+    page.wait_for_selector("#exReport")
+    check("exam report links missed questions to the study planner", "open the study planner" in page.locator("#exReport").inner_text().lower() and page.locator('#exReport a[href="#/plan"]').count() >= 1)
+    page.click('#exReport a[href="#/plan"]')
+    page.wait_for_selector(".pl-mrow")
+    stats = page.locator("#plStats").inner_text()
+    check("planner stats now count the review cards due", page.locator(".pl-stat-big").nth(2).inner_text().strip() == "10", page.locator(".pl-stat-big").nth(2).inner_text())
+    check("planner shows recommendations citing the missed answers", page.locator(".pl-rec").count() >= 3)
+    crecs = page.locator('.pl-rec[data-type="concept"]')
+    check("concept recommendations carry a reason built from real events", crecs.count() >= 1 and any(w in crecs.first.locator(".pl-rec-reason").inner_text().lower() for w in ["missed", "confidently"]), crecs.first.locator(".pl-rec-reason").inner_text() if crecs.count() else "")
+    crecs.first.locator(".pl-rec-why summary").click()
+    why = crecs.first.locator(".pl-rec-why").inner_text().lower()
+    check("recommendation explains its priority arithmetic", "0.30 x weakness" in why and "0.25 x overdue" in why)
+    rrec = page.locator('.pl-rec[data-type="review"]')
+    prios = [float(re.search(r"\d+\.\d+", t).group(0)) for t in page.locator(".pl-rec .pl-rec-top .pill:last-child").all_inner_texts()]
+    check("recommendations are ranked by priority and review cards link to the review runner", prios == sorted(prios, reverse=True) and page.locator('.pl-rec[data-type="review"] a[href="#/plan/review"]').count() == rrec.count() and page.locator('.pl-rec[data-type="review"]').evaluate_all("els => els.every(e => e.innerText.toLowerCase().includes('due now'))"), prios)
+    check("review queue lists the ten due cards", page.locator("#plQueue .pl-qrow").count() == 10 and page.locator("#plQueue .pl-qrow .pill-amber").count() == 10)
+    check("mastery tracks touched concepts as in progress", page.locator('.pl-mrow[data-level="in_progress"]').count() == len(missed_concepts) and page.locator('.pl-mrow[data-level="not_started"]').count() == 26 - len(missed_concepts), f"{len(missed_concepts)} concepts")
+    check("mastery rows show evidence from real answers", "answers correct" in page.locator('.pl-mrow[data-level="in_progress"]').first.inner_text().lower())
+    page.click('#plFilters [data-level="not_started"]')
+    check("mastery level filter narrows the list", page.locator(".pl-mrow").count() == 26 - len(missed_concepts))
+    page.click('#plFilters [data-level="all"]')
+    page.select_option("#plSystem", "resp")
+    systems = set(page.locator(".pl-mrow").evaluate_all("els => els.map(e => e.dataset.system)"))
+    check("mastery system filter narrows the list", systems == {"resp"} and 0 < page.locator(".pl-mrow").count() < 26, systems)
+    page.select_option("#plSystem", "all")
+    shot(page, "36_plan_dashboard")
+
+    # Review session: reveal, self-rate and reschedule every card.
+    page.click('#plQueue a[href="#/plan/review"]')
+    page.wait_for_selector(".pl-card")
+    ratings = [2, 1, 0, 3, 2, 2, 0, 1, 2, 3]
+    for i in range(10):
+        page.wait_for_selector(".pl-card")
+        card_id = page.locator(".pl-card").get_attribute("data-card")
+        item = by_id.get(card_id[2:]) if card_id.startswith("q:") else None
+        check(f"review card {i + 1} starts without the answer", page.locator("#plAnswer").count() == 0 and page.locator("#plReveal").count() == 1)
+        if i == 0 and item:
+            check("review card front shows the question and its options", item["question"][:30].lower() in page.locator(".pl-card").inner_text().lower())
+        page.click("#plReveal")
+        page.wait_for_selector("#plAnswer")
+        ans = page.locator("#plAnswer").inner_text().lower()
+        if i == 0 and item:
+            check("revealing shows the correct answer and why", correct_text(item)[:25].lower() in ans and item["explanation"]["correct"][:25].lower() in ans)
+            check("all four rating buttons are offered", page.locator("#plRate [data-q]").count() == 4)
+        page.locator(f"#plRate [data-q='{ratings[i]}']").click()
+        page.wait_for_timeout(50)
+    page.wait_for_selector("#plDone")
+    done_txt = page.locator("#plDone").inner_text().lower()
+    check("review session ends with a summary and the next due labels", "review session complete" in done_txt and page.locator("#plDone .pl-uprow").count() == 10)
+    st = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2') || '{}')")
+    reviews = st.get("reviews", {})
+    rc = [e for e in st.get("events", []) if e.get("type") == "review_completed"]
+    rs = [e for e in st.get("events", []) if e.get("type") == "review_scheduled"]
+    check("all ten cards are saved with future due dates", len(reviews) == 10 and all(r["due"] > r["created"] - 1 and r["due"] > 0 for r in reviews.values()))
+    check("review ratings drive the schedule (again in 10 min, good for a day)", sum(1 for r in reviews.values() if r["interval"] == 0 and r["lapses"] == 1) == 2 and sum(1 for r in reviews.values() if r["interval"] >= 1) == 8, [(r["interval"], r["lapses"]) for r in reviews.values()])
+    check("every review is logged with its quality and correctness", len(rc) == 10 and len(rs) == 10 and sorted(e["meta"]["quality"] for e in rc) == sorted(ratings) and all(e["correct"] == (e["meta"]["quality"] > 0) for e in rc))
+    shot(page, "37_plan_review_done")
+    page.click('#plDone a[href="#/plan"]')
+    page.wait_for_selector(".pl-mrow")
+    qtxt = page.locator("#plQueue").inner_text().lower()
+    check("planner shows nothing due and ten scheduled later", page.locator("#plQueue .pill-amber").count() == 0 and page.locator("#plQueue .pl-uprow").count() == 8 and "scheduled later (10)" in qtxt and "and 2 more" in qtxt and page.locator('.pl-rec[data-type="review"]').count() == 0, qtxt[:120])
+    check("planner stat counts scheduled cards", page.locator(".pl-stat-big").nth(2).inner_text().strip() == "0" and "10 scheduled later" in page.locator("#plStats").inner_text())
+    check("concept recommendations remain after review", page.locator('.pl-rec[data-type="concept"]').count() >= 1)
+
+    # Progress page links to the planner.
+    page.goto(BASE + "/#/progress", wait_until="networkidle")
+    page.wait_for_selector(".progress-grid")
+    check("progress page links to the study planner", page.locator('a[href="#/plan"]').count() >= 1)
+
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    mp = m.new_page()
+    watch(mp, "mobile-plan")
+    no_ai(mp)
+    for route in ["/#/plan", "/#/plan/review"]:
+        mp.goto(BASE + route, wait_until="networkidle")
+        mp.wait_for_timeout(300)
+        sw, iw = scroll_pair(mp)
+        check(f"390x844 {route} has no horizontal scroll", sw <= iw + 1, f"{sw} > {iw}")
+    scrolled = mp.evaluate("() => { window.scrollTo(500, 0); return window.scrollX; }")
+    mp.wait_for_timeout(100)
+    check("390x844 top bar fits with the planner route active", scrolled == 0)
+    m.close()
+    ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -1082,6 +1232,10 @@ def main():
             block_exams(browser)
         except Exception as e:
             check("block 11 exams completed", False, repr(e))
+        try:
+            block_plan(browser)
+        except Exception as e:
+            check("block 12 plan completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

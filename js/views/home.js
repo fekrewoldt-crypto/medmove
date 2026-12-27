@@ -98,7 +98,7 @@ export function renderHome(container) {
         <div>
           <div class="eyebrow">The platform</div>
           <h2 class="sec-title">Understand it, read it, practise it</h2>
-          <p class="sec-sub">The Lounge teaches the concept. The Lab lets you change it. The Diagnostic Studio trains you to read the numbers. The OSCE Studio trains you to talk to the patient. The Assessment Centre checks what stuck.</p>
+          <p class="sec-sub">The Lounge teaches the concept. The Lab lets you change it. The Diagnostic Studio trains you to read the numbers. The OSCE Studio trains you to talk to the patient. The Assessment Centre checks what stuck. The Study Planner tells you what to do next.</p>
         </div>
       </div>
       <div class="how-grid platform-grid">
@@ -107,6 +107,7 @@ export function renderHome(container) {
         <a class="how-card how-link" href="#/diagnostics"><div class="how-num">Read</div><h4>Diagnostic Studio</h4><p>15 exercises: blood gases, described ECGs, full blood counts, urea and electrolytes, urinalysis. Spot the abnormality, name the pattern, read the interpretation.</p></a>
         <a class="how-card how-link" href="#/osce"><div class="how-num">Say</div><h4>OSCE Studio</h4><p>Six stations for history taking, examination and communication. A scripted patient who only knows the station's facts, an observable checklist and feedback against the published rubric.</p></a>
         <a class="how-card how-link" href="#/exams"><div class="how-num">Test</div><h4>Assessment Centre</h4><p>40 original questions across seven systems. Practise with hints, per-option explanations and confidence rating, or sit a timed paper with flagging and a full review report.</p></a>
+        <a class="how-card how-link" href="#/plan"><div class="how-num">Plan</div><h4>Study Planner</h4><p>Your next steps built from your own answers and confidence ratings: a spaced review queue, weak-topic recommendations that show their reasons, and mastery by concept.</p></a>
       </div>
     </section>
 

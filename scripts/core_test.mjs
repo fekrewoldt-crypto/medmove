@@ -14,6 +14,7 @@ import { clamp, applyInputs, stateFrom, createSession, optionOrder, inputDef } f
 import { gradeStep, stepFeedback, dataRows, dataNotes, filterDiagnostics, MODALITIES } from '../js/core/diagnostics.js';
 import { matchFact, scoreStation, suggestedQuestion, ratingBand, filterStations, normalize, STATION_TYPES, patientFallbackText } from '../js/core/osce.js';
 import { seededShuffle, buildSession, timeLimitSeconds, optionOrderFor, gradeQuestion, correctAnswerText, answerText, optionFeedback, summarizeSession, filterQuestions, QUESTION_TYPES, EXAM_MODES } from '../js/core/exams.js';
+import { cardFromQuestion, buildCardRegistry, scheduleMissedQuestion, applyReview, upcomingReviews, reviewSummary, dueLabel } from '../js/core/cards.js';
 import fs from 'node:fs';
 
 let passed = 0;
@@ -233,5 +234,33 @@ const realItems = fs.readdirSync(qDir).filter((f) => f.endsWith('.json')).flatMa
 ok('every bank question grades its own answer as correct', realItems.length >= 40 && realItems.every((it) => gradeQuestion(it, it.type === 'calculation' ? it.answer.value : it.type === 'short_answer' ? it.answer.accepted[0] : it.answer).correct));
 ok('every bank question has an explanation, concepts and hints', realItems.every((it) => it.explanation && it.explanation.correct && it.explanation.concept && it.concepts && it.concepts.length && Array.isArray(it.hints)));
 ok('every single-best-answer option has its own explanation', realItems.filter((it) => it.options).every((it) => it.options.every((o) => o.explain && o.text)));
+
+// ---------- 10. study planner cards ----------
+const missItem = { id: 'q.miss.1', type: 'single_best_answer', system: 'resp', difficulty: 2, concepts: ['oxygen_transport'], topic: 'Oxygen transport', question: 'Which?', options: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], answer: 'a' };
+const missCard = cardFromQuestion(missItem);
+ok('a review card is built from a missed question', missCard.cardId === 'q:q.miss.1' && missCard.title === 'Oxygen transport' && missCard.conceptId === 'oxygen_transport' && missCard.refId === 'q.miss.1' && missCard.href === '#/plan/review');
+const reg = buildCardRegistry([missItem, qSingle]);
+ok('card registry is keyed by card id and falls back to the question text', Object.keys(reg).length === 2 && reg['q:q.one'].title === 'Which?' && reg['q:q.miss.1'].concepts.join() === 'oxygen_transport');
+const dst = memStorage();
+const c1 = scheduleMissedQuestion(missItem, now, dst);
+let pst = getStore(dst);
+ok('a missed question becomes a card due now', Boolean(c1) && pst.reviews['q:q.miss.1'].due === now && pst.reviews['q:q.miss.1'].ease === 2.5 && pst.reviews['q:q.miss.1'].reps === 0 && pst.reviews['q:q.miss.1'].title === 'Oxygen transport');
+ok('the first miss logs review_scheduled once', pst.events.filter((e) => e.type === 'review_scheduled' && e.objectId === 'card:q:q.miss.1').length === 1 && pst.events[0].concepts.includes('oxygen_transport'));
+const firstGood = applyReview(pst.reviews['q:q.miss.1'], 2, now, dst);
+pst = getStore(dst);
+ok('a good review schedules the card for tomorrow', firstGood.interval === 1 && firstGood.due === now + DAY_MS && firstGood.reps === 1 && pst.reviews['q:q.miss.1'].due === now + DAY_MS);
+ok('review completion is logged with its quality', pst.events.some((e) => e.type === 'review_completed' && e.objectId === 'card:q:q.miss.1' && e.correct === true && e.meta.quality === 2 && e.meta.interval === 1));
+const secondGood = applyReview(pst.reviews['q:q.miss.1'], 2, now + DAY_MS, dst);
+ok('a second good review multiplies the interval by ease', secondGood.interval === 3 && secondGood.due === now + 4 * DAY_MS);
+const lapsedCard = applyReview(getStore(dst).reviews['q:q.miss.1'], 0, now + DAY_MS, dst);
+ok('an again rating returns the card in ten minutes and lowers ease', lapsedCard.interval === 0 && lapsedCard.due === now + DAY_MS + RELEARN_MS && lapsedCard.ease < secondGood.ease && lapsedCard.lapses === 1);
+ok('a wrong review is logged as incorrect', getStore(dst).events.some((e) => e.type === 'review_completed' && e.correct === false && e.meta.quality === 0));
+ok('scheduled cards are future-dated, sorted and counted', upcomingReviews(pst.reviews, now).length === 1 && reviewSummary(pst.reviews, now).upcoming === 1 && reviewSummary(pst.reviews, now).due === 0 && reviewSummary(pst.reviews, now + DAY_MS + RELEARN_MS).due === 1);
+ok('due labels explain when a card returns', dueLabel(now + 3 * DAY_MS, now) === 'in 3 days' && dueLabel(now - 1, now) === 'due now' && dueLabel(now + RELEARN_MS, now) === 'in 10 min');
+scheduleMissedQuestion(missItem, now, dst);
+pst = getStore(dst);
+ok('missing the same question again brings its card back without a second schedule event', pst.reviews['q:q.miss.1'].due === now && pst.events.filter((e) => e.type === 'review_scheduled').length === 1);
+const planRecs = recommend({ events: [], reviews: pst.reviews, cards: reg, now });
+ok('a due card becomes a review recommendation pointing at the review runner', planRecs.some((r) => r.type === 'review' && r.cardId === 'q:q.miss.1' && r.href === '#/plan/review' && /due now/.test(r.reason)));
 
 console.log(`ALL CORE CHECKS PASSED (${passed} checks)`);

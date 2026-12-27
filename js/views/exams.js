@@ -5,6 +5,7 @@ import {
 } from '../core/exams.js';
 import { SYSTEMS, conceptTitle } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
+import { scheduleMissedQuestion } from '../core/cards.js';
 import { esc, icon, toast } from '../utils.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
@@ -261,6 +262,7 @@ export async function renderExams(container) {
       session.responses[item.id] = { response, correct: g.correct, confidence: session.confidence ? Number(session.confidence) : undefined };
       item._lastCorrect = g.correct;
       session.checked = true;
+      if (!g.correct) scheduleMissedQuestion(item);
       logEvent({ type: 'question_answered', objectId: `q:${item.id}`, concepts: item.concepts || [], objectives: item.objectives || [], correct: g.correct, confidence: session.confidence ? Number(session.confidence) : undefined, difficulty: item.difficulty, meta: { exam: 'practice', session: session.id, system: item.system } });
       renderPractice(session);
     });
@@ -387,6 +389,7 @@ export async function renderExams(container) {
       const response = session.raw[qid] !== undefined ? session.raw[qid] : (item.type === 'multiple_select' ? [] : '');
       const g = gradeQuestion(item, response);
       session.responses[qid] = { response, correct: g.correct };
+      if (!g.correct) scheduleMissedQuestion(item);
       logEvent({ type: 'question_answered', objectId: `q:${item.id}`, concepts: item.concepts || [], objectives: item.objectives || [], correct: g.correct, difficulty: item.difficulty, meta: { exam: 'timed', session: session.id, system: item.system } });
     }
     finishSession(session);
@@ -452,7 +455,7 @@ export async function renderExams(container) {
         <section class="panel">
           <div class="panel-title">Topics to revisit</div>
           ${summary.weakConcepts.length ? `<p class="muted lo-side-note">Concepts where at least half of the questions were missed:</p><div class="lab-concept-row">${summary.weakConcepts.map((c) => `<span class="pill pill-amber">${esc(conceptTitle(c))}${summary.conceptMisses[c] ? ` (${summary.conceptMisses[c]} missed)` : ''}</span>`).join('')}</div>` : '<p class="muted lo-side-note">No concept was missed in at least half of its questions. Well done.</p>'}
-          <p class="muted lo-side-note">Open the Study Planner to turn these into a personal plan.</p>
+          <p class="muted lo-side-note">Missed questions are added to your review queue. <a class="how-link" href="#/plan" style="color:var(--mint);font-weight:650">Open the Study Planner</a> to review them and see what to do next.</p>
         </section>
       </div>
       <section class="panel" style="margin-top:14px">

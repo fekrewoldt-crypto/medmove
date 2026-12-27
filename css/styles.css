@@ -1127,3 +1127,60 @@ button, a, input, select, textarea { touch-action: manipulation; }
 @media (max-width: 520px) {
   .ex-modes, .ex-opts-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Study Planner ---------- */
+.nav-wide { display: none; }
+@media (min-width: 1000px) { .nav-wide { display: inline-flex; } }
+.btn-danger-soft { background: rgba(255, 93, 115, 0.14); border-color: rgba(255, 93, 115, 0.45); color: #ffb3bd; }
+.pl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.pl-stat { padding: 14px 16px; }
+.pl-stat-big { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.pl-stat-label { font-size: 0.85rem; font-weight: 650; margin-top: 2px; }
+.pl-stat-sub { font-size: 0.78rem; margin-top: 3px; line-height: 1.4; }
+.pl-section { margin-bottom: 14px; }
+.pl-recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+.pl-rec { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; display: flex; flex-direction: column; gap: 7px; }
+.pl-rec-top { display: flex; gap: 6px; flex-wrap: wrap; }
+.pl-rec-title { margin: 0; font-size: 1.02rem; line-height: 1.35; }
+.pl-rec-concept { font-size: 0.8rem; }
+.pl-rec-reason { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+.pl-rec-why { font-size: 0.82rem; }
+.pl-rec-why summary { cursor: pointer; color: var(--muted); font-weight: 650; }
+.pl-rec-why p { margin: 6px 0 0; line-height: 1.45; overflow-wrap: anywhere; }
+.pl-rec .btn { align-self: flex-start; margin-top: 2px; }
+.pl-rec-nolink { font-size: 0.82rem; }
+.pl-queue-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 8px; }
+.pl-qlist { display: grid; gap: 6px; }
+.pl-qrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px; font-size: 0.9rem; }
+.pl-qrow .muted { font-size: 0.78rem; }
+.pl-up-head { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 650; }
+.pl-filters { margin: 10px 0 8px; }
+.pl-syssel { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; margin-bottom: 10px; }
+.pl-syssel select { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; color: var(--text); font: inherit; }
+.pl-mlist { display: grid; gap: 8px; }
+.pl-mrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; }
+.pl-mrow-main { min-width: 0; flex: 1 1 260px; }
+.pl-mrow-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.pl-mtitle { font-weight: 650; font-size: 0.95rem; }
+.pl-evidence { font-size: 0.8rem; margin-top: 3px; line-height: 1.4; }
+.pl-mlink { flex: 0 0 auto; }
+.pl-levels-help { margin-top: 12px; font-size: 0.86rem; }
+.pl-levels-help summary { cursor: pointer; color: var(--muted); font-weight: 650; }
+.pl-levels-help ul { margin: 8px 0 6px; padding-left: 20px; display: grid; gap: 4px; line-height: 1.45; }
+.pl-card { max-width: 760px; }
+.pl-card .dx-card-head { margin-bottom: 10px; }
+.pl-card-opts { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 5px; font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
+.pl-answer { display: grid; gap: 8px; margin-top: 6px; }
+.pl-rate { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.pl-rate-btn { display: grid; gap: 2px; justify-items: center; padding: 10px 6px; text-align: center; }
+.pl-rate-btn span { font-size: 0.72rem; opacity: 0.8; font-weight: 500; }
+.pl-done { max-width: 760px; margin: 0 auto; }
+.pl-empty { text-align: left; }
+.pl-empty .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .pl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .pl-rate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pl-recs { grid-template-columns: minmax(0, 1fr); }
+}

@@ -23,6 +23,7 @@ export function renderProgress(container) {
       <div class="eyebrow">Saved on this device, online or offline</div>
       <h1 style="font-size:clamp(1.7rem,3.6vw,2.3rem);margin:6px 0 6px">Progress</h1>
       <p class="muted">Everything here is stored on your phone. No account, no internet needed.</p>
+      <div style="margin:12px 0 4px"><a class="btn btn-primary btn-sm" href="#/plan">Open Study Planner ${icon('arrow', 14)}</a></div>
 
       <div class="progress-grid">
         <div class="prog-card">
