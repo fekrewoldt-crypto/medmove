@@ -1,0 +1,126 @@
+// Shared helpers: storage, toasts, tiny icon set, formatting.
+
+const KEY = 'medmove.v1';
+
+export const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function getData() {
+  const base = { language: 'en', cases: {}, quiz: {}, challenges: {}, heartUses: 0 };
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return { ...base, ...raw, cases: raw.cases || {}, quiz: raw.quiz || {}, challenges: raw.challenges || {} };
+  } catch { return base; }
+}
+
+export function setData(patch) {
+  const cur = getData();
+  const next = { ...cur, ...patch };
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* private mode */ }
+  return next;
+}
+
+export function recordCaseResult(caseId, report) {
+  const d = getData();
+  const prev = d.cases[caseId] || { best: 0, attempts: 0, last: 0 };
+  const next = {
+    ...d.cases,
+    [caseId]: { best: Math.max(prev.best || 0, report.total), last: report.total, grade: report.grade, attempts: (prev.attempts || 0) + 1, at: Date.now() }
+  };
+  return setData({ cases: next }).cases[caseId];
+}
+
+export function recordQuizResult(caseId, correct, total) {
+  const d = getData();
+  const prev = d.quiz[caseId] || { best: 0, total };
+  return setData({ quiz: { ...d.quiz, [caseId]: { best: Math.max(prev.best || 0, correct), total } } }).quiz[caseId];
+}
+
+export function el(html) {
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+export function formatClock(mins) {
+  if (mins < 60) return mins + ' min';
+  const h = Math.floor(mins / 60);
+  const m = Math.round(mins % 60);
+  return h + ' h' + (m ? ' ' + m + ' min' : '');
+}
+
+let toastCount = 0;
+export function toast(severity, title, text = '', ms) {
+  const root = document.getElementById('toast-root');
+  if (!root) return;
+  // Dedupe the same title within 3 seconds, and keep at most two toasts on screen.
+  for (const n of Array.from(root.children)) {
+    if (n.dataset.title === title && Date.now() - Number(n.dataset.at || 0) < 3000) return;
+  }
+  while (root.children.length >= 2) root.firstElementChild.remove();
+  const node = el(`<div class="toast ${severity}" role="${severity === 'danger' ? 'alert' : 'status'}">
+    <div><b>${esc(title)}</b>${text ? `<span>${esc(text)}</span>` : ''}</div>
+  </div>`);
+  node.dataset.title = title;
+  node.dataset.at = String(Date.now());
+  node.addEventListener('click', () => node.remove());
+  root.appendChild(node);
+  toastCount++;
+  const life = ms || (severity === 'danger' ? 9000 : severity === 'warn' ? 7000 : 5000);
+  setTimeout(() => node.remove(), life);
+}
+
+export function clearToasts() {
+  const root = document.getElementById('toast-root');
+  if (root) root.innerHTML = '';
+}
+
+// Modal focus helper: Escape closes, Tab cycles inside, focus returns on release.
+export function trapFocus(panel, onClose) {
+  const prev = document.activeElement;
+  const sel = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  let released = false;
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+    if (e.key !== 'Tab') return;
+    const f = Array.from(panel.querySelectorAll(sel)).filter((n) => n.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  };
+  document.addEventListener('keydown', onKey, true);
+  return {
+    release() {
+      if (released) return;
+      released = true;
+      document.removeEventListener('keydown', onKey, true);
+      if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch { /* ignore */ } }
+    }
+  };
+}
+
+export function icon(name, size = 18) {
+  const paths = {
+    back: '<path d="M15 18l-6-6 6-6"/>',
+    arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+    play: '<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',
+    heart: '<path d="M12 20s-7-4.4-9.3-8.6A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 5.4C19 15.6 12 20 12 20z"/>',
+    activity: '<path d="M3 12h4l2.5-7 5 14 2.5-7h4"/>',
+    body: '<circle cx="12" cy="5" r="2.2"/><path d="M12 8v6m0 0l-3 6m3-6l3 6M6 11h12"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/>',
+    send: '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+    close: '<path d="M18 6L6 18M6 6l12 12"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>',
+    spark: '<path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    steth: '<path d="M5 3v6a4 4 0 0 0 8 0V3"/><path d="M9 13v3a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="11" r="2"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
+    share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/>'
+  };
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
+}
+
+export function scrollTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }

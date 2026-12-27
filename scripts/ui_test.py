@@ -1,0 +1,514 @@
+"""MedMove end-to-end test suite.
+
+Run the server first (node server.mjs), then:
+    python3 scripts/ui_test.py            # offline-safe: /api/ai is aborted, scripted fallbacks only
+    python3 scripts/ui_test.py --live-ai  # slow pass against the real AI proxy
+    MEDMOVE_URL=https://... python3 scripts/ui_test.py
+
+Exit code 0 only when every check passes and no console or page errors occurred.
+Screenshots are written to /tmp/medmove/ (not part of the repo).
+"""
+import os, sys, time, re
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("MEDMOVE_URL", "http://localhost:4173").rstrip("/")
+LIVE = "--live-ai" in sys.argv
+OUT = "/tmp/medmove"
+os.makedirs(OUT, exist_ok=True)
+
+RESULTS = []
+CONSOLE = []
+
+
+def check(name, ok, detail=""):
+    RESULTS.append((name, bool(ok), str(detail)[:160]))
+    print(("PASS " if ok else "FAIL ") + name + ((" | " + str(detail)[:160]) if detail and not ok else ""))
+
+
+def shot(page, name):
+    page.wait_for_timeout(200)
+    page.screenshot(path=f"{OUT}/{name}.png")
+
+
+def watch(page, tag="desktop"):
+    # In no-AI mode the suite aborts /api/ai on purpose and goes offline on purpose; the browser
+    # logs those deliberate failures as console errors. Anything else is a real error.
+    ignore = ("net::ERR_FAILED", "net::ERR_INTERNET_DISCONNECTED") if not LIVE else ()
+    def on_console(m):
+        if m.type == "error" and not any(x in m.text for x in ignore):
+            CONSOLE.append(f"{tag} console: {m.text}")
+    page.on("console", on_console)
+    page.on("pageerror", lambda e: CONSOLE.append(f"{tag} pageerror: {e}"))
+
+
+def no_ai(page):
+    if not LIVE:
+        page.route("**/api/ai", lambda r: r.abort())
+
+
+def answer_dka(page):
+    """Deterministic correct DKA sequence. Assumes IV access is not yet placed."""
+    page.click(".tab[data-tab=treat]")
+    page.locator("[data-treat=iv_access]").click()
+    page.wait_for_timeout(80)
+    for label in ["0.9% saline bolus", "IV fluids: deficit + maintenance", "Insulin infusion", "Potassium chloride"]:
+        page.locator(f"[data-treat] >> text={label}").first.click()
+        page.wait_for_timeout(80)
+
+
+def advance(page, n=1):
+    for _ in range(n):
+        page.locator("#advanceBtn").click()
+        page.wait_for_timeout(90)
+        if page.locator("#harmContinue").count():
+            page.click("#harmContinue")
+            page.wait_for_timeout(90)
+
+
+def scroll_pair(page):
+    return page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+
+
+# --------------------------------------------------------------------------------------
+def block_dka(browser):
+    print("\n== 1. DKA loop (no-AI deterministic path) ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page)
+    no_ai(page)
+
+    page.goto(BASE, wait_until="networkidle")
+    page.wait_for_selector(".hero-title")
+    shot(page, "01_home")
+    check("home hero renders", page.locator(".hero-title").count() == 1)
+
+    page.goto(BASE + "/#/room/dka", wait_until="networkidle")
+    page.wait_for_selector(".vitals-grid .vital")
+    clock0 = page.locator("#clock").inner_text()
+    check("room opens at 0 min", "0" in clock0, clock0)
+
+    # --- Ask: chip question -> scripted reply (or live)
+    page.click("text=How long have you felt thirsty?")
+    page.wait_for_selector(f".msg.patient .msg-name:has-text('{'Live AI' if LIVE else 'scripted'}')", timeout=40000)
+    check("chip question answered", True)
+    shot(page, "02_chip_answer")
+
+    # --- Examine & test: live findings appear after ordering one test
+    page.click(".tab[data-tab=tests]")
+    page.locator("[data-exam=dehydration]").click()
+    page.wait_for_timeout(80)
+    page.locator("[data-test=glucose]").click()
+    page.wait_for_timeout(120)
+    finding = page.locator(".ai-finding").all_inner_texts()
+    check("exam/test findings render", any(re.search(r"\d", f) for f in finding), finding[:2])
+    shot(page, "03_tests")
+
+    # --- Inside-the-body overlay: dialog, keyboard, chips, Escape restores focus
+    page.click("#bodyBtn")
+    page.wait_for_selector(".body-overlay")
+    in_dialog = page.evaluate("!!document.activeElement.closest('.body-overlay')")
+    check("body overlay takes focus", in_dialog)
+    chips = page.locator(".body-overlay [data-organ-chip]")
+    check("organ chips carry metrics", page.locator(".body-overlay .chip-metric").count() >= 1)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+    check("Escape closes body overlay", page.locator(".body-overlay").count() == 0)
+    check("focus returns to body button", page.evaluate("document.activeElement && document.activeElement.id") == "bodyBtn")
+    shot(page, "04_body_overlay")
+
+    # --- Harm: bicarbonate early -> consequence card -> rewind
+    page.click(".tab[data-tab=treat]")
+    page.locator("[data-treat=iv_access]").click()
+    page.wait_for_timeout(80)
+    page.locator("[data-treat=bicarbonate]").click()
+    page.wait_for_selector(".harm-card", timeout=4000)
+    rows = page.locator(".harm-card .harm-table tr").count()
+    check("harm card explains the consequence", rows >= 2, f"{rows} table rows")
+    shot(page, "05_harm_card")
+    page.click("#harmRewind")
+    page.wait_for_timeout(150)
+    check("rewind closes harm card", page.locator(".harm-card").count() == 0)
+    check("rewind undoes the action", "active" not in (page.get_attribute("[data-treat=bicarbonate]", "class") or ""))
+
+    # --- Correct sequence + delta panel + Why? -> tutor
+    for label in ["0.9% saline bolus", "IV fluids: deficit + maintenance", "Insulin infusion", "Potassium chloride"]:
+        page.locator(f"[data-treat] >> text={label}").first.click()
+        page.wait_for_timeout(80)
+    advance(page, 1)
+    check("delta panel appears after time passes", page.locator("#deltaPanel .delta-row, #deltaPanel [data-why]").count() >= 1 or page.locator("#deltaPanel").inner_text().strip() != "")
+    shot(page, "06_delta")
+    if page.locator("#deltaPanel [data-why]").count():
+        page.locator("#deltaPanel [data-why]").first.click()
+        page.wait_for_selector("#tutorForm", timeout=4000)
+        page.wait_for_selector(f".msg.tutor .msg-name:has-text('{'Live AI' if LIVE else 'scripted'}')", timeout=40000)
+        check("Why? opens the tutor with an answer", True)
+        page.click(".tab[data-tab=treat]")
+
+    # --- Finish the case
+    advance(page, 3)
+    page.locator("[data-treat] >> text=Dextrose 5%").first.click()
+    advance(page, 8)
+    status = page.locator("#statusPill").inner_text()
+    check("DKA stabilizes on the correct sequence", "STABILIZED" in status.upper(), status)
+    shot(page, "07_stabilized")
+
+    # --- Decision modal: focus trap, Escape, submit
+    page.click("#decideBtn")
+    page.wait_for_selector(".modal-card")
+    check("decision modal takes focus", page.evaluate("!!document.activeElement.closest('.modal-card')"))
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(120)
+    check("Escape closes decision modal", page.locator(".modal-card").count() == 0)
+    check("focus returns to Lock in decision", page.evaluate("document.activeElement && document.activeElement.id") == "decideBtn")
+    page.click("#decideBtn")
+    page.wait_for_selector(".modal-card")
+    page.click("text=Diabetic ketoacidosis")
+    page.click("#dxSubmit")
+    page.wait_for_selector(".ring-wrap")
+    page.wait_for_function("() => { const n = document.getElementById('debriefNote'); return n && n.textContent.length > 0; }", timeout=45000)
+    score_txt = page.locator(".score-num").inner_text().strip()
+    check("DKA score is numeric and strong", score_txt.isdigit() and int(score_txt) >= 70, score_txt)
+    note = page.locator("#debriefNote").inner_text()
+    check("debrief source is labelled honestly", ("Live AI" if LIVE else "Scripted") in note, note)
+    check("debrief text is not empty", len(page.locator("#debriefText").inner_text().strip()) > 40)
+    shot(page, "08_score")
+
+    # --- Viva
+    check("viva asks about the weakest line", page.locator(".viva-card .viva-q").count() == 1 and "lost the most points" in page.locator(".viva-card").inner_text())
+    page.fill("#vivaAnswer", "Glucose, ketones, electrolytes, and a venous blood gas. Check GCS and hydration, Kussmaul breathing and acetone breath, capillary refill and mucous membranes, potassium before insulin, and watch for cerebral oedema and hypokalaemia.")
+    page.click("#vivaSubmit")
+    page.wait_for_selector("#vivaResult:not([hidden])", timeout=45000)
+    vres = page.locator("#vivaResult").inner_text()
+    check("viva returns a grade of 0-2", bool(re.search(r"\d\s*/\s*2", vres)), vres[:80])
+    check("viva shows key points and model answer", page.locator(".viva-points li").count() >= 2 and page.locator(".viva-model").count() == 1)
+    shot(page, "09_viva")
+
+    # --- Learn: metrics chips, shuffled quiz, answer feedback
+    page.goto(BASE + "/#/learn/dka", wait_until="networkidle")
+    page.wait_for_selector(".learn-steps .learn-step")
+    check("learn steps show metric chips", page.locator(".metric-chip").count() >= 1)
+    firsts = page.evaluate("""() => {
+      const opts = [...document.querySelectorAll('.quiz-opt')];
+      return opts.length;
+    }""")
+    check("quiz has options", firsts >= 3, firsts)
+    if firsts:
+        page.locator(".quiz-opt").first.click()
+        page.wait_for_timeout(150)
+        check("quiz marks the chosen option", page.locator(".quiz-opt.correct, .quiz-opt.wrong").count() >= 1)
+    shot(page, "10_learn")
+
+    # --- Persistence: same context, new tab -> score card still there
+    print("\n== 2. Persistence ==")
+    tab = ctx.new_page()
+    tab.goto(BASE + "/#/score/dka", wait_until="networkidle")
+    tab.wait_for_selector(".ring-wrap")
+    check("new tab shows saved score card", tab.locator(".score-num").inner_text().strip() == score_txt, tab.locator(".score-num").inner_text())
+    ctx.close()
+
+    fresh = browser.new_context(viewport={"width": 1366, "height": 900})
+    fp = fresh.new_page()
+    fp.goto(BASE + "/#/score/dka", wait_until="networkidle")
+    fp.wait_for_selector(".intro-card")
+    check("fresh device shows empty score state", "No score card yet" in fp.locator(".intro-card").inner_text() and fp.locator(".ring-wrap").count() == 0)
+    fresh.close()
+    return score_txt
+
+
+# --------------------------------------------------------------------------------------
+def block_ana(browser):
+    print("\n== 3. Anaphylaxis: wrong push vs correct path ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+
+    # (a) Wrong route: 1 mg IV push -> harm card -> continue -> capped score, critical outcome
+    p = ctx.new_page()
+    watch(p, "ana-wrong")
+    no_ai(p)
+    p.goto(BASE + "/#/room/ana", wait_until="networkidle")
+    p.wait_for_selector(".vitals-grid .vital")
+    p.click(".tab[data-tab=treat]")
+    p.locator("[data-treat=epiWrong]").click()
+    p.wait_for_selector(".harm-card", timeout=4000)
+    check("wrong IV adrenaline raises a harm card", "Wrong route" in p.locator(".harm-card").inner_text() or "arrhythmia" in p.locator(".harm-card").inner_text().lower())
+    shot(p, "11_ana_harm")
+    p.click("#harmContinue")
+    p.wait_for_timeout(150)
+    advance(p, 2)
+    p.click("#decideBtn")
+    p.wait_for_selector(".modal-card")
+    p.click(".dx-option:has(input[value=anaphylaxis])")
+    p.click("#dxSubmit")
+    p.wait_for_selector(".ring-wrap")
+    p.wait_for_function("() => { const n = document.getElementById('debriefNote'); return n && n.textContent.length > 0; }", timeout=45000)
+    bad_score = int(p.locator(".score-num").inner_text().strip())
+    outcome = p.locator(".score-outcome").inner_text()
+    check("wrong route caps the score at 49", bad_score <= 49, bad_score)
+    check("wrong route outcome names the mistake", "undiluted" in outcome.lower() or "arrhythmia" in outcome.lower(), outcome[:100])
+    shot(p, "12_ana_wrong_score")
+    p.close()
+
+    # (b) Correct path: IM adrenaline first, O2, fluids, help -> stabilized -> strong score
+    q = ctx.new_page()
+    watch(q, "ana-good")
+    no_ai(q)
+    q.goto(BASE + "/#/room/ana", wait_until="networkidle")
+    q.wait_for_selector(".vitals-grid .vital")
+    q.click(".tab[data-tab=treat]")
+    for tid in ["epiIM", "oxygen", "fluids", "callHelp"]:
+        q.locator(f"[data-treat={tid}]").click()
+        q.wait_for_timeout(80)
+    stabilized = False
+    for _ in range(10):
+        advance(q, 1)
+        if "STABILIZED" in q.locator("#statusPill").inner_text().upper():
+            stabilized = True
+            break
+    check("anaphylaxis stabilizes after IM adrenaline", stabilized, q.locator("#statusPill").inner_text())
+    shot(q, "13_ana_stabilized")
+    q.click("#decideBtn")
+    q.wait_for_selector(".modal-card")
+    q.click(".dx-option:has(input[value=anaphylaxis])")
+    q.click("#dxSubmit")
+    q.wait_for_selector(".ring-wrap")
+    q.wait_for_function("() => { const n = document.getElementById('debriefNote'); return n && n.textContent.length > 0; }", timeout=45000)
+    good_score = int(q.locator(".score-num").inner_text().strip())
+    good_outcome = q.locator(".score-outcome").inner_text().lower()
+    check("correct ANA path scores strongly", good_score >= 70, good_score)
+    check("correct ANA outcome is stabilized", ("stable" in good_outcome or "stabil" in good_outcome) and "arrest" not in good_outcome, good_outcome[:100])
+    shot(q, "14_ana_good_score")
+    ctx.close()
+
+
+# --------------------------------------------------------------------------------------
+def block_heart(browser):
+    print("\n== 4. Heart Lab: counters, predict, challenge, reduced motion ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page, "heart")
+    no_ai(page)
+    page.goto(BASE + "/#/heart", wait_until="networkidle")
+    page.wait_for_selector("#ecgCanvas")
+    page.wait_for_timeout(300)
+    uses = lambda: page.evaluate("JSON.parse(localStorage.getItem('medmove.v1') || '{}').heartUses || 0")
+    u0 = uses()
+    page.wait_for_timeout(400)
+    check("opening Heart Lab does not count as an action", uses() == u0, f"{u0} -> {uses()}")
+
+    # Drug click counts +1. Predict-first is on by default, so the action applies when the
+    # prediction is answered.
+    page.locator("[data-preset=fluids]").click()
+    page.wait_for_selector("#predictBar:not([hidden])", timeout=3000)
+    page.locator("[data-pred=up]").click()
+    page.wait_for_timeout(150)
+    u1 = uses()
+    check("drug click increments the action counter", u1 == u0 + 1, f"{u0} -> {u1}")
+    pred = page.evaluate("JSON.parse(localStorage.getItem('medmove.v1') || '{}').predict || {}")
+    check("MAP prediction was recorded", pred.get("total", 0) >= 1, pred)
+    shot(page, "15_heart")
+
+    # Slider release counts +1 (keyboard change event)
+    page.locator("#in-hr").focus()
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(100)
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(100)
+    u2 = uses()
+    check("slider release increments the action counter", u2 == u1 + 1, f"{u1} -> {u2}")
+
+    # Challenge: shock solved by two fluid boluses
+    page.click("#hReset")
+    page.wait_for_timeout(120)
+    page.click(".challenge[data-ch=shock]")
+    for _ in range(2):
+        page.locator("[data-preset=fluids]").click()
+        page.wait_for_timeout(120)
+        if page.locator("[data-pred=up]").count():
+            page.locator("[data-pred=up]").click()
+            page.wait_for_timeout(120)
+    cls = page.get_attribute(".challenge[data-ch=shock]", "class") or ""
+    check("shock challenge is solved by refilling the tank", "done" in cls, cls)
+    acc = page.locator("#hPredictAcc").inner_text()
+    check("prediction accuracy line rendered", "correct" in acc.lower() or "right" in acc.lower(), acc)
+
+    # Explain off-line: scripted note
+    page.click("#hExplain")
+    page.wait_for_selector(f"#hTutor .msg.tutor .msg-name:has-text('{'Live AI' if LIVE else 'scripted'}')", timeout=40000)
+    check("Heart Lab explainer answers", True)
+    shot(page, "16_heart_explain")
+    ctx.close()
+
+    # Reduced motion: page still draws a non-blank ECG without animation errors
+    rctx = browser.new_context(viewport={"width": 1366, "height": 900}, reduced_motion="reduce")
+    rp = rctx.new_page()
+    watch(rp, "reduced")
+    no_ai(rp)
+    rp.goto(BASE + "/#/heart", wait_until="networkidle")
+    rp.wait_for_selector("#ecgCanvas")
+    rp.wait_for_timeout(400)
+    check("reduced-motion preference is honoured", rp.evaluate("window.matchMedia('(prefers-reduced-motion: reduce)').matches"))
+    nonblank = rp.evaluate("""() => {
+      const c = document.getElementById('ecgCanvas');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let lit = 0;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 0 && (d[i - 1] + d[i - 2] + d[i - 3]) > 60) lit++;
+      return lit;
+    }""")
+    check("reduced-motion ECG still draws", nonblank > 50, nonblank)
+    rctx.close()
+
+
+# --------------------------------------------------------------------------------------
+def block_mobile(browser):
+    print("\n== 5. Mobile layout metrics ==")
+    for w, h in [(390, 844), (360, 800)]:
+        ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True)
+        page = ctx.new_page()
+        watch(page, f"m{w}")
+        no_ai(page)
+        tag = f"{w}x{h}"
+
+        page.goto(BASE, wait_until="networkidle")
+        page.wait_for_selector(".hero-title")
+        page.wait_for_timeout(250)
+        h1 = page.locator(".hero-title").bounding_box()
+        ctas = page.locator(".hero-actions .btn, .hero-cta .btn, a.btn:has-text('Start with Aster')").all()
+        cta_boxes = [ctas[0].bounding_box()] if ctas else []
+        open_heart = page.locator("a.btn:has-text('Open Heart Lab')").first.bounding_box()
+        check(f"{tag} home headline in first screen", h1 and h1["y"] + h1["height"] <= h, h1)
+        check(f"{tag} primary CTA above the fold", cta_boxes and cta_boxes[0] and cta_boxes[0]["y"] + cta_boxes[0]["height"] <= h, cta_boxes)
+        check(f"{tag} second CTA above the fold", open_heart and open_heart["y"] + open_heart["height"] <= h, open_heart)
+        sw = scroll_pair(page)
+        check(f"{tag} home has no horizontal scroll", sw[0] <= sw[1], sw)
+        shot(page, f"17_home_{w}")
+
+        page.goto(BASE + "/#/room/dka", wait_until="networkidle")
+        page.wait_for_selector(".vitals-grid .vital")
+        page.wait_for_timeout(250)
+        tabs = page.locator(".tab")
+        boxes = [tabs.nth(i).bounding_box() for i in range(tabs.count())]
+        in_row = all(b and b["x"] >= 0 and b["x"] + b["width"] <= w and b["y"] + b["height"] <= h for b in boxes)
+        tall = all(b and b["height"] >= 40 for b in boxes)
+        check(f"{tag} four room tabs visible on first screen", tabs.count() == 4 and in_row, boxes)
+        check(f"{tag} room tab targets are large enough (>= 40 px)", tall, [round(b["height"]) for b in boxes if b])
+        strip = page.locator("#vitalsStrip")
+        check(f"{tag} vitals strip shown", strip.is_visible())
+        page.evaluate("window.scrollTo(0, 700)")
+        page.wait_for_timeout(200)
+        sb = strip.bounding_box()
+        check(f"{tag} vitals strip stays stuck on scroll", sb and -1 <= sb["y"] <= 80, sb)
+        sw = scroll_pair(page)
+        check(f"{tag} room has no horizontal scroll", sw[0] <= sw[1], sw)
+        page.click("#stripBody")
+        page.wait_for_selector(".body-overlay")
+        page.wait_for_timeout(200)
+        check(f"{tag} strip opens the inside-body view", page.locator(".body-overlay").is_visible())
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(150)
+        shot(page, f"18_room_{w}")
+
+        for route in ["/#/learn/dka", "/#/heart", "/#/progress", "/#/score/dka"]:
+            page.goto(BASE + route, wait_until="networkidle")
+            page.wait_for_timeout(300)
+            sw = scroll_pair(page)
+            check(f"{tag} {route} has no horizontal scroll", sw[0] <= sw[1], sw)
+
+        page.goto(BASE + "/#/heart", wait_until="networkidle")
+        page.wait_for_selector("#ecgCanvas")
+        page.wait_for_timeout(300)
+        collapsed = "collapsed" in (page.get_attribute(".ctrl-panel", "class") or "")
+        check(f"{tag} Heart Lab controls start collapsed", collapsed and page.locator("#ctrlToggle").is_visible())
+        stage = page.locator(".stage-panel").bounding_box()
+        mini = page.locator("#hMiniNums").bounding_box()
+        check(f"{tag} Heart Lab shows stage and key numbers before controls", stage and mini and stage["y"] < mini["y"])
+        page.click("#ctrlToggle")
+        page.wait_for_timeout(150)
+        check(f"{tag} controls expand on tap", "collapsed" not in (page.get_attribute(".ctrl-panel", "class") or ""))
+        shot(page, f"19_heart_{w}")
+        ctx.close()
+
+
+# --------------------------------------------------------------------------------------
+def block_offline(browser):
+    print("\n== 6. Offline (service worker, no network) ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    watch(page, "offline")
+    page.goto(BASE, wait_until="networkidle")
+    page.wait_for_selector(".hero-title")
+    if not BASE.startswith("http://localhost") and not BASE.startswith("http://127."):
+        check("offline block requires a secure origin (localhost or https)", BASE.startswith("https://"), BASE)
+    page.evaluate("navigator.serviceWorker.ready")
+    try:
+        page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=8000)
+    except Exception:
+        page.reload(wait_until="networkidle")
+        page.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=8000)
+    cached = page.evaluate("caches.open('medmove-v3').then(c => c.keys()).then(k => k.length)")
+    check("service worker controls the page and cache is filled", cached >= 20, f"{cached} cached entries")
+    shot(page, "20_online")
+
+    ctx.set_offline(True)
+    page.goto(BASE + "/#/room/dka", wait_until="domcontentloaded")
+    page.wait_for_selector(".vitals-grid .vital", timeout=10000)
+    check("room loads with no network", page.locator(".vitals-grid .vital").count() >= 1)
+    pill = page.locator("#offlinePill")
+    check("offline pill is shown", pill.is_visible() and "Offline" in pill.inner_text(), pill.inner_text() if pill.is_visible() else "hidden")
+
+    page.click("text=How long have you felt thirsty?")
+    page.wait_for_selector(".msg.patient .msg-name:has-text('scripted')", timeout=15000)
+    check("AI falls back to scripted reply offline", True)
+    before = page.locator("#clock").inner_text()
+    advance(page, 1)
+    after = page.locator("#clock").inner_text()
+    check("time advances offline", before != after, f"{before} -> {after}")
+    shot(page, "21_offline_room")
+
+    ctx.set_offline(False)
+    page.wait_for_selector("#offlinePill", state="hidden", timeout=3000)
+    check("offline pill hides when back online", not pill.is_visible())
+    ctx.close()
+
+
+def main():
+    t0 = time.time()
+    print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            block_dka(browser)
+        except Exception as e:
+            check("block 1 DKA completed", False, repr(e))
+        try:
+            block_ana(browser)
+        except Exception as e:
+            check("block 3 anaphylaxis completed", False, repr(e))
+        try:
+            block_heart(browser)
+        except Exception as e:
+            check("block 4 Heart Lab completed", False, repr(e))
+        try:
+            block_mobile(browser)
+        except Exception as e:
+            check("block 5 mobile completed", False, repr(e))
+        try:
+            block_offline(browser)
+        except Exception as e:
+            check("block 6 offline completed", False, repr(e))
+        browser.close()
+
+    fails = [r for r in RESULTS if not r[1]]
+    print("\n=== SUMMARY ===")
+    print(f"{len(RESULTS) - len(fails)}/{len(RESULTS)} checks passed in {time.time() - t0:.1f}s")
+    for name, ok, detail in fails:
+        print("FAIL", name, "|", detail)
+    if CONSOLE:
+        print("=== CONSOLE ERRORS ===")
+        for e in CONSOLE:
+            print(e)
+    else:
+        print("console errors: none")
+    sys.exit(1 if fails or CONSOLE else 0)
+
+
+if __name__ == "__main__":
+    main()

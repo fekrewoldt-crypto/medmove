@@ -1,0 +1,28 @@
+# dependencies and local caches
+node_modules/
+.npm-cache/
+.npm/
+
+# build and deploy output
+.vercel/
+dist/
+build/
+
+# secrets and local environment
+.env
+.env.*
+*.pem
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+.idea/
+.vscode/
+
+# test output
+test-results/
+playwright-report/
+__pycache__/
+*.pyc

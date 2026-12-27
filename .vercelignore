@@ -1,0 +1,14 @@
+.npm-cache
+.npm
+node_modules
+.vercel
+.git
+.gitignore
+scripts
+README.md
+SUBMISSION.md
+.DS_Store
+*.py
+*.log
+__pycache__
+test-results
