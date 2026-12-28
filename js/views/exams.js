@@ -7,6 +7,7 @@ import { SYSTEMS, conceptTitle } from '../core/concepts.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
 import { scheduleMissedQuestion } from '../core/cards.js';
 import { esc, icon, toast, bindRetry, focusEl } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 const DIFF_LABEL = { 1: 'Foundation', 2: 'Intermediate', 3: 'Advanced' };
 const MISSING = '<div class="panel" style="max-width:640px;margin:40px auto"><h2>Could not load the question bank</h2><p class="muted" style="margin:8px 0 14px">Check your connection and try again. Everything else in MedMove still works.</p><button class="btn btn-primary" id="retryLoad" type="button">Try again</button></div>';
@@ -45,7 +46,7 @@ export async function renderExams(container) {
     container.innerHTML = `
       <div class="dx-wrap">
         <div class="intro-top">
-          <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a>
+          ${crumbHtml([{ label: 'Practise', href: '#/practice', back: true }])}
           <span class="pill pill-info">Assessment Centre</span>
           <span class="pill pill-good">Works offline</span>
         </div>

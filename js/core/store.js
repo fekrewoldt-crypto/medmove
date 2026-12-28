@@ -59,6 +59,39 @@ export function updateStore(mutator, storage = defaultStorage()) {
   return saveStore(draft, storage);
 }
 
+// In-progress practice runs (Night Shift, Skill Drill, Dose Doctor) live under store.runs, one plain
+// object per mode, saved on every step so a student can leave and pick the run up again. Mode-specific
+// validation happens in each core module (cleanShiftRun, cleanDrillRun, cleanDoseRun).
+export const RUN_MODES = ['shift', 'drill', 'dose'];
+
+export function getRuns(store) {
+  const raw = store && typeof store === 'object' ? store.runs : null;
+  const r = isObj(raw) ? raw : {};
+  const out = {};
+  for (const m of RUN_MODES) if (isObj(r[m])) out[m] = r[m];
+  return out;
+}
+
+export function saveRun(mode, data, storage = defaultStorage()) {
+  if (!RUN_MODES.includes(mode)) return getRuns(getStore(storage));
+  updateStore((s) => {
+    const cur = getRuns(s);
+    if (isObj(data)) cur[mode] = data; else delete cur[mode];
+    if (Object.keys(cur).length) s.runs = cur; else delete s.runs;
+  }, storage);
+  return getRuns(getStore(storage));
+}
+
+export function clearRun(mode, storage = defaultStorage()) {
+  if (!RUN_MODES.includes(mode)) return getRuns(getStore(storage));
+  updateStore((s) => {
+    const cur = getRuns(s);
+    delete cur[mode];
+    if (Object.keys(cur).length) s.runs = cur; else delete s.runs;
+  }, storage);
+  return getRuns(getStore(storage));
+}
+
 // Adds one baseline event per record that already exists in medmove.v1. Idempotent through store.migratedV1.
 export function importV1(v1, draft) {
   if (!isObj(v1) || draft.migratedV1) return 0;

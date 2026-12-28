@@ -3,6 +3,7 @@ import { HEART_CHALLENGES } from '../sim/heart.js';
 import { isStandalone } from '../ui/pwa.js';
 import { getData, setData, esc, icon, toast } from '../utils.js';
 import { V2_KEY } from '../core/store.js';
+import { crumbHtml, areaTabsHtml } from '../data/catalog.js';
 
 export function renderProgress(container) {
   const data = getData();
@@ -18,9 +19,10 @@ export function renderProgress(container) {
   container.innerHTML = `
     <div class="progress-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a>
+        ${crumbHtml([{ label: 'Plan', href: '#/plan', back: true }])}
         <span class="pill">Your progress</span>
       </div>
+      ${areaTabsHtml('progress')}
       <div class="eyebrow">Saved on this device, online or offline</div>
       <h1 style="font-size:clamp(1.7rem,3.6vw,2.3rem);margin:6px 0 6px">Progress</h1>
       <p class="muted">Everything here is stored on your phone. No account, no internet needed.</p>

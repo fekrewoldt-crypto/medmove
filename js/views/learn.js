@@ -3,6 +3,7 @@ import { bodySVG, setBodyState, organReport } from '../ui/body.js';
 import * as Dka from '../sim/dka.js';
 import * as Ana from '../sim/ana.js';
 import { getData, recordQuizResult, esc, icon } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 export function renderLearn(container, caseId) {
   if (!Object.prototype.hasOwnProperty.call(CASES, caseId)) { container.innerHTML = '<p>Case not found. <a href="#/">Go home</a></p>'; return; }
@@ -38,7 +39,7 @@ export function renderLearn(container, caseId) {
   container.innerHTML = `
     <div class="learn-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/case/${caseId}">${icon('back', 15)} Case</a>
+        ${crumbHtml([{ label: 'Case', href: '#/case/${caseId}', back: true }])}
         <span class="pill pill-violet">Disease decoder</span>
         ${best.total ? `<span class="pill pill-good">Quiz best ${best.best}/${best.total}</span>` : ''}
       </div>

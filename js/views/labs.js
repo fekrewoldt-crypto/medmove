@@ -3,6 +3,7 @@ import { LABS } from '../data/labs.js';
 import { SYSTEMS, conceptsForResource, conceptTitle } from '../core/concepts.js';
 import { getStore } from '../core/store.js';
 import { esc, icon, togglePressed } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 function labProgress(lab, store) {
   const p = store.labs[lab.id];
@@ -24,7 +25,7 @@ export function renderLabs(container) {
   container.innerHTML = `
     <div class="labs-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a>
+        ${crumbHtml([{ label: 'Learn', href: '#/lounge', back: true }])}
         <span class="pill pill-info">Lab Library</span>
       </div>
       <div class="section-head">

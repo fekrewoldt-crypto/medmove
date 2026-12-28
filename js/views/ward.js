@@ -9,6 +9,7 @@ import {
   shareText, msUntilNextRound, formatCountdown
 } from '../core/ward.js';
 import { esc, icon, toast } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 const TONE_PILL = { good: 'pill-good', warn: 'pill-warn', bad: 'pill-danger' };
 
@@ -79,7 +80,7 @@ export async function renderWard(container) {
 
   container.innerHTML = `<div class="dx-wrap wd-wrap">
     <div class="intro-top">
-      <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a>
+      ${crumbHtml([{ label: 'Practise', href: '#/practice', back: true }])}
       <span class="pill pill-info">Daily Ward Round</span>
       <span class="pill pill-good">Works offline</span>
     </div>

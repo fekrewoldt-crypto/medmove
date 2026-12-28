@@ -8,6 +8,7 @@ import { dueQueue } from '../core/srs.js';
 import { loadQuestions, correctAnswerText, optionOrderFor } from '../core/exams.js';
 import { buildCardRegistry, applyReview, upcomingReviews, dueLabel } from '../core/cards.js';
 import { esc, icon, toast, focusEl } from '../utils.js';
+import { crumbHtml, areaTabsHtml } from '../data/catalog.js';
 
 const KIND_ORDER = ['lesson', 'lab', 'dx', 'decoder', 'case', 'card', 'osce', 'q'];
 const LEVEL_CLASS = { not_started: '', in_progress: 'pill-info', practised: 'pill-good', provisional: 'pill-violet', review_due: 'pill-amber' };
@@ -130,8 +131,8 @@ async function renderPlanner(container) {
         <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a>
         <span class="pill pill-info">Study Planner</span>
         <span class="pill pill-good">Works offline</span>
-        <a class="btn btn-ghost btn-sm" href="#/map">Concept map ${icon('arrow', 13)}</a>
       </div>
+      ${areaTabsHtml('plan')}
       <div class="section-head">
         <div class="eyebrow">Know what to do next</div>
         <h1 class="page-title">Study Planner</h1>
@@ -216,7 +217,7 @@ async function renderReview(container) {
   function shell(inner) {
     container.innerHTML = `<div class="dx-wrap pl-review-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/plan">${icon('back', 15)} Study Planner</a>
+        ${crumbHtml([{ label: 'Study Planner', href: '#/plan', back: true }])}
         <span class="pill pill-info">Review session</span>
       </div>
       <h1 class="sr-only">Review session</h1>

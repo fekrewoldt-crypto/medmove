@@ -5,6 +5,7 @@ import { lessonConcepts, lessonResources, LEVEL_LABELS, SYSTEM_NAME_TO_ID } from
 import { SYSTEMS, RESOURCES, conceptTitle } from '../core/concepts.js';
 import { optionOrder } from '../core/lab.js';
 import { esc, icon, bindRetry, focusEl } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 function hashStr(s) {
   let h = 7;
@@ -74,7 +75,7 @@ export async function renderLesson(container, id) {
   container.innerHTML = `
     <div class="lesson-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/lounge">${icon('back', 15)} Learning Lounge</a>
+        ${crumbHtml([{ label: 'Learning Lounge', href: '#/lounge', back: true }])}
         <span class="pill" style="border-color:${sys.color};color:${sys.color}">${esc(sys.name)}</span>
         <span class="pill">${esc(LEVEL_LABELS[lesson.level] || lesson.level)}</span>
         <span class="pill">${icon('clock', 12)} ${lesson.estimatedMinutes} min</span>

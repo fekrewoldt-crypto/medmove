@@ -5,6 +5,7 @@ import { createSession, optionOrder } from '../core/lab.js';
 import { getStore, updateStore, logEvent } from '../core/store.js';
 import { SYSTEMS, RESOURCES, resourcesForConcept, conceptTitle } from '../core/concepts.js';
 import { esc, icon, toast } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 function hashStr(s) {
   let h = 7;
@@ -53,7 +54,7 @@ export function renderLabShell(container, lab) {
   container.innerHTML = `
     <div class="lab-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/labs">${icon('back', 15)} Lab Library</a>
+        ${crumbHtml([{ label: 'Lab Library', href: '#/labs', back: true }])}
         <span class="pill" style="border-color:${sys.color};color:${sys.color}">${esc(sys.name)}</span>
         <span class="pill pill-good">Works offline</span>
       </div>

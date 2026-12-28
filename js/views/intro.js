@@ -2,6 +2,7 @@ import { CASES } from '../data/cases.js';
 import * as Dka from '../sim/dka.js';
 import * as Ana from '../sim/ana.js';
 import { icon, esc } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 export function renderIntro(container, caseId) {
   if (!Object.prototype.hasOwnProperty.call(CASES, caseId)) { container.innerHTML = '<p>Case not found. <a href="#/">Go home</a></p>'; return; }
@@ -17,7 +18,7 @@ export function renderIntro(container, caseId) {
   container.innerHTML = `
     <div class="intro-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/cases">${icon('back', 15)} Case Library</a>
+        ${crumbHtml([{ label: 'Case Library', href: '#/cases', back: true }])}
         <span class="pill">${esc(c.tag)}</span>
         <span class="pill pill-amber">${esc(c.difficulty)}</span>
       </div>

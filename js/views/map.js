@@ -6,6 +6,7 @@ import { CONCEPTS, SYSTEMS, conceptTitle, resourcesForConcept, dependantsOf } fr
 import { getStore } from '../core/store.js';
 import { masteryLevel, conceptStats, evidenceLine, LEVEL_LABELS } from '../core/mastery.js';
 import { esc, icon } from '../utils.js';
+import { crumbHtml, areaTabsHtml } from '../data/catalog.js';
 
 const KIND_ORDER = ['lab', 'case', 'lesson', 'dx', 'decoder', 'osce', 'card', 'q'];
 const KIND_LABEL = { lab: 'Lab', case: 'Case', lesson: 'Lesson', decoder: 'Decoder', dx: 'Diagnostic', osce: 'OSCE', card: 'Review card', q: 'Question' };
@@ -170,10 +171,11 @@ export function renderMap(container) {
 
   container.innerHTML = `<div class="dx-wrap cm-wrap">
     <div class="intro-top">
-      <a class="btn btn-ghost btn-sm" href="#/plan">${icon('back', 15)} Study Planner</a>
+      ${crumbHtml([{ label: 'Study Planner', href: '#/plan', back: true }])}
       <span class="pill pill-info">Concept Map</span>
       <span class="pill pill-good">Works offline</span>
     </div>
+    ${areaTabsHtml('map')}
     <div class="section-head">
       <div class="eyebrow">See how the ideas connect</div>
       <h1 class="page-title">Concept Map</h1>

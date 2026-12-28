@@ -2,6 +2,7 @@ import { createHeart, derivedHeart, applyHeartAction, setHeartParam, HEART_ACTIO
 import { askAI } from '../ai.js';
 import { getData, setData, esc, toast, icon } from '../utils.js';
 import { vizPalette, FONT } from '../core/viz.js';
+import { crumbHtml } from '../data/catalog.js';
 
 const SLIDERS = [
   { key: 'hr', label: 'Heart rate', min: 35, max: 190, step: 1, fmt: (v) => Math.round(v) + ' bpm' },
@@ -65,7 +66,7 @@ export function renderHeart(container) {
   container.innerHTML = `
     <div class="heart-head">
       <div>
-        <div class="intro-top" style="margin-bottom:8px"><a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a><span class="pill pill-info">Lab Library</span><span class="pill pill-amber">Draft teaching model</span></div>
+        <div class="intro-top" style="margin-bottom:8px">${crumbHtml([{ label: 'Labs', href: '#/labs', back: true }])}<span class="pill pill-info">Lab Library</span><span class="pill pill-amber">Draft teaching model</span></div>
         <h1>Heart Lab</h1>
         <p class="muted">Change one variable. Watch the heart, the ECG and the numbers answer. Then explain why.</p>
       </div>

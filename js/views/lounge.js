@@ -45,6 +45,10 @@ export async function renderLounge(container) {
         <span class="pill pill-violet">Learning Lounge</span>
         <span class="pill pill-good">Works offline</span>
       </div>
+      <div class="hub-links" aria-label="More in Learn">
+        <a class="hub-link" href="#/labs">${icon('activity', 16)} Lab Library</a>
+        <a class="hub-link" href="#/map">${icon('map', 16)} Concept Map</a>
+      </div>
       <div class="section-head">
         <div class="eyebrow">Understand it before you practise it</div>
         <h1 class="page-title">Learning Lounge</h1>

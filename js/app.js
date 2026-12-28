@@ -3,10 +3,15 @@
 // so all routes work offline after the first load.
 import { renderHome } from './views/home.js';
 import { initPWA } from './ui/pwa.js';
+import { AREAS, areaForRoute } from './data/catalog.js';
 import { getData, setData, esc, clearToasts, icon, getTheme, setTheme, applyTheme } from './utils.js';
 import { migrate } from './core/store.js';
 
 const app = document.getElementById('app');
+
+const navItems = AREAS.map((a) =>
+  `<a class="nav-link" href="${esc(a.href)}" data-nav="${esc(a.id)}"><span class="nav-ic" aria-hidden="true">${icon(a.icon, 18)}</span><span class="nav-label">${esc(a.label)}</span></a>`
+).join('');
 
 app.innerHTML = `
   <a class="skip-link" href="#view" id="skipLink">Skip to main content</a>
@@ -15,14 +20,9 @@ app.innerHTML = `
       <img class="brand-mark" src="icon.svg" alt="" />
       <span class="brand-name">Med<span>Move</span></span>
     </a>
-    <nav class="nav" aria-label="Main">
-      <a class="nav-link" href="#/" data-nav="home">Home</a>
-      <a class="nav-link" href="#/labs" data-nav="labs">Labs</a>
-      <a class="nav-link" href="#/lounge" data-nav="lounge">Learn</a>
-      <a class="nav-link nav-wide" href="#/plan" data-nav="plan">Plan</a>
-      <a class="nav-link" href="#/progress" data-nav="progress">Progress</a>
-    </nav>
+    <nav class="nav" aria-label="Main">${navItems}</nav>
     <div class="top-actions">
+      <button class="btn btn-ghost btn-sm jump-btn" id="jumpBtn" type="button" aria-label="Jump to a feature" title="Jump to a feature (Ctrl or Cmd + K)" aria-haspopup="dialog">${icon('search', 15)}<span class="jump-label">Jump</span><kbd class="jump-kbd">⌘K</kbd></button>
       <button class="btn btn-ghost btn-sm install-btn" id="installBtn" hidden>Install</button>
       <button class="btn btn-ghost btn-sm theme-toggle" id="themeToggle" type="button" aria-label="Day mode" aria-pressed="false" title="Switch to day mode"></button>
       <select class="lang-select" id="langSelect" aria-label="Language for AI answers">
@@ -73,6 +73,28 @@ function setActiveNav(name) {
   });
 }
 
+// Quick-jump palette: lazy-loaded on first open so the home page pays nothing for it.
+let jumpMod = null;
+let jumpLoading = false;
+async function openJump() {
+  if (jumpLoading || document.getElementById('jmpPanel')) return;
+  jumpLoading = true;
+  try {
+    if (!jumpMod) jumpMod = await import('./ui/jump.js');
+    jumpMod.openJump();
+  } finally { jumpLoading = false; }
+}
+document.getElementById('jumpBtn').addEventListener('click', openJump);
+window.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && String(e.key).toLowerCase() === 'k') {
+    const t = e.target;
+    const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    if (typing) return;
+    e.preventDefault();
+    openJump();
+  }
+});
+
 const SIM_MODULES = {
   resp: () => import('./sim/respiratory.js'),
   renal: () => import('./sim/renal.js')
@@ -104,7 +126,8 @@ const BASE_TITLE = 'MedMove — Treat the patient. See the body. Learn the why.'
 const PAGE_TITLES = {
   case: 'Case briefing', room: 'Patient room', score: 'Score report', learn: 'Inside the body', heart: 'Heart Lab',
   labs: 'Lab Library', lab: 'Lab', diagnostics: 'Diagnostic Studio', osce: 'OSCE Studio', exams: 'Assessment Centre',
-  plan: 'Study Planner', cases: 'Case Library', progress: 'Progress', map: 'Concept Map', ward: 'Daily Ward Round'
+  plan: 'Study Planner', cases: 'Case Library', progress: 'Progress', map: 'Concept Map', ward: 'Daily Ward Round',
+  shift: 'Night Shift', drill: 'Skill Drill', dose: 'Dose Doctor', practice: 'Practise'
 };
 function pageTitle(first, sub) {
   if (!first || !ROUTES[first]) return BASE_TITLE;
@@ -131,7 +154,11 @@ const ROUTES = {
   exams: { load: () => import('./views/exams.js'), run: (m, view) => m.renderExams(view) },
   plan: { load: () => import('./views/plan.js'), run: (m, view, sub) => m.renderPlan(view, sub) },
   map: { load: () => import('./views/map.js'), run: (m, view) => m.renderMap(view) },
+  practice: { load: () => import('./views/practice.js'), run: (m, view) => m.renderPractice(view) },
   ward: { load: () => import('./views/ward.js'), run: (m, view) => m.renderWard(view) },
+  shift: { load: () => import('./views/shift.js'), run: (m, view) => m.renderShift(view) },
+  drill: { load: () => import('./views/drill.js'), run: (m, view) => m.renderDrill(view) },
+  dose: { load: () => import('./views/dose.js'), run: (m, view) => m.renderDose(view) },
   cases: { load: () => import('./views/cases.js'), run: (m, view) => m.renderCases(view) },
   progress: { load: () => import('./views/progress.js'), run: (m, view) => m.renderProgress(view) }
 };
@@ -148,10 +175,10 @@ function route() {
   view.dispatchEvent(new CustomEvent('medmove:leave'));
   view.innerHTML = '';
   window.scrollTo(0, 0);
-  let nav = null;
   const first = parts[0] || '';
   const entry = first ? ROUTES[first] : null;
-  if (!entry) nav = 'home';
+  const nav = areaForRoute(entry ? first : '');
+  document.body.dataset.route = entry ? first : 'home';
   document.title = pageTitle(first, parts[1]);
 
   const showError = (err) => {
@@ -180,11 +207,6 @@ function route() {
     } else if (!isFirstPaint) {
       focusViewHeading();
     }
-    if (first === 'heart' || first === 'labs' || first === 'lab') nav = 'labs';
-    else if (first === 'ward') nav = 'home';
-    else if (first === 'lounge') nav = 'lounge';
-    else if (first === 'plan' || first === 'map') nav = 'plan';
-    else if (first === 'progress') nav = 'progress';
   } catch (err) {
     console.error(err);
     showError(err);

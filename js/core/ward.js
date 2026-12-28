@@ -5,8 +5,8 @@
 import { SYSTEMS } from './concepts.js';
 
 // Same linear-congruential shuffle the Assessment Centre uses (kept local so the home page does not
-// pull in the exam engine on first load).
-function seededShuffle(arr, seed = 1) {
+// pull in the exam engine on first load). Shared with the other daily/practice modes.
+export function seededShuffle(arr, seed = 1) {
   let s = (Number(seed) >>> 0) || 1;
   const out = arr.slice();
   for (let i = out.length - 1; i > 0; i--) {
@@ -82,7 +82,7 @@ export function wardTheme(dateKey) {
   return { id, name: sys.name, color: sys.color, round };
 }
 
-function hashSeed(str) {
+export function hashSeed(str) {
   let h = 2166136261;
   for (const ch of String(str)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   return (h >>> 0) || 1;

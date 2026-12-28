@@ -2,6 +2,7 @@ import { CASES, debriefFallback } from '../data/cases.js';
 import { pickVivaItem, parseViva, scriptedViva, VIVA_LABELS } from '../data/viva.js';
 import { askAI } from '../ai.js';
 import { getData, esc, icon, toast } from '../utils.js';
+import { crumbHtml } from '../data/catalog.js';
 
 export function renderScore(container, caseId) {
   if (!Object.prototype.hasOwnProperty.call(CASES, caseId)) { container.innerHTML = '<p>Case not found.</p>'; return; }
@@ -36,7 +37,7 @@ export function renderScore(container, caseId) {
   container.innerHTML = `
     <div class="score-wrap">
       <div class="intro-top">
-        <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} All cases</a>
+        ${crumbHtml([{ label: 'Case Library', href: '#/cases', back: true }])}
         <span class="pill">${esc(c.short)}</span>
       </div>
 

@@ -1,25 +1,111 @@
 import { CASES } from '../data/cases.js';
 import { bodySVG } from '../ui/body.js';
+import { workById } from '../data/catalog.js';
 import { getData, icon } from '../utils.js';
-import { getStore } from '../core/store.js';
+import { getStore, getRuns } from '../core/store.js';
 import { WARD_SIZE, OUTCOMES, localDateKey, roundNumberOf, wardTheme, wardDays, wardStreak } from '../core/ward.js';
 
 export function renderHome(container) {
   const data = getData();
+  const store = getStore();
   const dkaBest = data.cases.dka;
   const anaBest = data.cases.ana;
   // Today's Ward Round status, read straight from the shared store (cheap, no question bank needed).
   const wKey = localDateKey();
   const wRound = roundNumberOf(wKey);
   const wTheme = wardTheme(wKey);
-  const wDays = wardDays(getStore());
+  const wDays = wardDays(store);
   const wDone = wDays[wKey] || null;
   const wStreak = wardStreak(wDays, wKey);
+
+  // Live status for the showcase cards, read with small guards so malformed records can never break home.
+  const count = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.round(n))) : 0; };
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const shRaw = obj(store.shift);
+  const shPlayed = count(shRaw.played, 0, 100000), shCleared = count(shRaw.cleared, 0, 100000), shBest = count(shRaw.bestSettled, 0, 4);
+  const drRec = obj(store.drill);
+  const drBest = obj(drRec.best), drDone = obj(drRec.done);
+  const drTried = new Set([...Object.keys(drBest), ...Object.keys(drDone)]).size;
+  const drTop = Object.values(drBest).reduce((m, v) => Math.max(m, count(v, 0, 100)), 0);
+  const doRaw = obj(store.dose);
+  const doSets = count(doRaw.sets, 0, 100000), doBest = count(doRaw.best, 0, 100);
+  const osceN = Object.values(obj(store.osce)).filter((v) => v && typeof v === 'object').length;
+  const dxN = Object.values(obj(store.dx)).filter((v) => v && typeof v === 'object').length;
+  const examSessions = ((store.exams && Array.isArray(store.exams.sessions)) ? store.exams.sessions : [])
+    .filter((s) => s && typeof s === 'object' && Number.isFinite(Number(s.percent)));
+  const examTop = examSessions.reduce((m, s) => Math.max(m, count(s.percent, 0, 100)), 0);
+  const labsN = Object.keys(obj(store.labs)).length;
+  const lessonsN = Object.keys(obj(store.lessons)).length;
+  // In-progress practice runs, read with the same small guards so home never depends on a mode's core.
+  const runs = getRuns(store);
+  const shiftRun = (() => {
+    const r = obj(runs.shift); const st = obj(r.state);
+    const pts = Array.isArray(st.patients) ? st.patients.filter((p) => p && typeof p === 'object') : [];
+    if (!pts.length || pts.length > 8) return '';
+    const settled = pts.filter((p) => p.settled === true).length;
+    if (settled >= pts.length) return '';
+    return `In progress · ${settled} of ${pts.length} settled · ${count(st.clock, 0, 26)} min left`;
+  })();
+  const drillRun = (() => {
+    const r = obj(runs.drill); const st = obj(r.state);
+    if (!r.drillId || !Number.isFinite(Number(st.placed))) return '';
+    const title = typeof r.title === 'string' && r.title ? r.title.slice(0, 60) : 'Skill Drill';
+    return `In progress · ${title}`;
+  })();
+  const doseRun = (() => {
+    const r = obj(runs.dose);
+    if (!Number.isFinite(Number(r.seed)) || Number(r.seed) < 1) return '';
+    const idx = count(r.idx, 0, 4);
+    return `In progress · question ${idx + 1} of 5`;
+  })();
+
+  const homeStatus = {
+    ward: wDone ? `Today: ${wDone.correct}/${wDone.total} calls right · stability ${wDone.stability}%` : (wStreak ? `${wStreak}-day streak · not done today` : 'Five calls today · one stability meter'),
+    shift: shiftRun || (shPlayed ? `${shPlayed} worked · ${shCleared} cleared · best ${shBest}/4 settled` : 'Not tried yet · four patients, one clock'),
+    drill: drillRun || (drTried ? `${drTried} drilled · best ${drTop}/100` : 'Not tried yet · 8 procedures'),
+    dose: doseRun || (doSets ? `${doSets} set${doSets === 1 ? '' : 's'} · best ${doBest}%` : 'No sets yet · five sums a set'),
+    osce: osceN ? `${osceN} station${osceN === 1 ? '' : 's'} attempted` : 'Six scripted stations',
+    diagnostics: dxN ? `${dxN} exercise${dxN === 1 ? '' : 's'} attempted` : '15 exercises',
+    exams: examSessions.length ? `${examSessions.length} paper${examSessions.length === 1 ? '' : 's'} sat · best ${examTop}%` : '40 questions · practice or timed',
+    labs: labsN ? `${labsN} lab${labsN === 1 ? '' : 's'} opened` : 'Heart, Respiratory, Renal',
+    lounge: lessonsN ? `${lessonsN} lesson${lessonsN === 1 ? '' : 's'} opened` : '7 lessons · 26 diagrams',
+    heart: 'ECG · pressure wave · drugs',
+    plan: 'Next steps from your own answers',
+    progress: 'Scores saved on this device',
+    map: '26 concepts · mastery colours'
+  };
+  const homeTone = {
+    ward: wDone ? 'good' : (wStreak ? 'warn' : 'todo'),
+    shift: shiftRun ? 'warn' : (shCleared ? 'good' : (shPlayed ? 'warn' : 'todo')),
+    drill: drillRun ? 'warn' : (drTop >= 70 ? 'good' : (drTried ? 'warn' : 'todo')),
+    dose: doseRun ? 'warn' : (doBest >= 80 ? 'good' : (doSets ? 'warn' : 'todo')),
+    osce: osceN ? 'good' : 'todo',
+    diagnostics: dxN ? 'warn' : 'todo',
+    exams: examSessions.length ? (examTop >= 60 ? 'good' : 'warn') : 'todo',
+    labs: labsN ? 'good' : 'todo',
+    lounge: lessonsN ? 'good' : 'todo'
+  };
+  const showCard = (id, { feature = false, extra = '' } = {}) => {
+    const w = workById(id);
+    if (!w) return '';
+    const tone = homeTone[id] || 'todo';
+    return `<a class="how-card show-card${feature ? ' show-card--feature' : ''}" href="${esc(w.href)}" data-work="${esc(w.id)}">
+      <div class="show-card-top">
+        <span class="show-ic" aria-hidden="true">${icon(w.icon, 18)}</span>
+        <span class="show-tag">${esc(w.tag)}</span>
+      </div>
+      <h3>${esc(w.title)}</h3>
+      <p>${esc(w.blurb)}</p>
+      ${extra}
+      <div class="show-status show-status--${tone}"><span class="show-dot" aria-hidden="true"></span><span>${esc(homeStatus[id] || '')}</span></div>
+    </a>`;
+  };
   const wSquares = wDone
     ? (wDone.answers.length ? wDone.answers : Array.from({ length: wDone.total }, (_, i) => ({ correct: i < wDone.correct })))
     : [];
   const wPips = Array.from({ length: wDone ? wDone.total : WARD_SIZE }, (_, i) => `<span class="wd-pip ${wDone ? (wSquares[i] && wSquares[i].correct ? 'ok' : 'miss') : 'todo'}"></span>`).join('');
   const wOutcome = wDone ? (OUTCOMES[wDone.outcome] || OUTCOMES.guarded) : null;
+  const wardExtra = `<span class="show-pips" aria-hidden="true">${wPips}</span>`;
 
   const caseCard = (c, best) => `
     <article class="case-card" style="--accent:${c.accent}">
@@ -123,24 +209,74 @@ export function renderHome(container) {
       </div>
     </section>
 
-    <section class="section" aria-label="More of the platform">
+    <section class="section show" aria-label="Explore the platform">
       <div class="sec-head">
         <div>
           <div class="eyebrow">The platform</div>
           <h2 class="sec-title">Understand it, read it, practise it</h2>
-          <p class="sec-sub">The Lounge teaches the concept. The Lab lets you change it. The Diagnostic Studio trains you to read the numbers. The OSCE Studio trains you to talk to the patient. The Assessment Centre checks what stuck. The Study Planner tells you what to do next.</p>
+          <p class="sec-sub">Three areas hold the rest of the work. <b>Practise</b> puts the knowledge under pressure: a timed ward, a daily round, emergency procedures, dose calculations, stations and papers. <b>Learn</b> teaches the concept and lets you change the physiology. <b>Plan</b> turns your own answers into the next step.</p>
         </div>
       </div>
-      <div class="how-grid platform-grid">
-        <a class="how-card how-link" href="#/cases"><div class="how-num">Cases</div><h3>Case Library</h3><p>Both live patient cases with their systems, concepts, learning objectives, skills practised, related resources and background sources.</p></a>
-        <a class="how-card how-link" href="#/lounge"><div class="how-num">Lounge</div><h3>Learning Lounge</h3><p>Seven sourced physiology lessons with knowledge checks, 26 original diagrams, a glossary and a learning pathway. Draft content, labelled as such.</p></a>
-        <a class="how-card how-link" href="#/labs"><div class="how-num">Labs</div><h3>Lab Library</h3><p>Heart Lab with four challenges, plus Respiratory and Renal labs with guided experiments, challenges and mastery tests. Three more labs are shown as in development until they work.</p></a>
-        <a class="how-card how-link" href="#/diagnostics"><div class="how-num">Read</div><h3>Diagnostic Studio</h3><p>15 exercises: blood gases, described ECGs, full blood counts, urea and electrolytes, urinalysis. Spot the abnormality, name the pattern, read the interpretation.</p></a>
-        <a class="how-card how-link" href="#/osce"><div class="how-num">Say</div><h3>OSCE Studio</h3><p>Six stations for history taking, examination and communication. A scripted patient who only knows the station's facts, an observable checklist and feedback against the published rubric.</p></a>
-        <a class="how-card how-link" href="#/exams"><div class="how-num">Test</div><h3>Assessment Centre</h3><p>40 original questions across seven systems. Practise with hints, per-option explanations and confidence rating, or sit a timed paper with flagging and a full review report.</p></a>
-        <a class="how-card how-link" href="#/plan"><div class="how-num">Plan</div><h3>Study Planner</h3><p>Your next steps built from your own answers and confidence ratings: a spaced review queue, weak-topic recommendations that show their reasons, and mastery by concept.</p></a>
-        <a class="how-card how-link" href="#/map"><div class="how-num">Map</div><h3>Concept Map</h3><p>All 26 concepts as one constellation, coloured by your mastery, with prerequisite lines and the evidence behind every node.</p></a>
-        <a class="how-card how-link" href="#/ward"><div class="how-num">Daily</div><h3>Daily Ward Round</h3><p>One ward a day: five bedside calls drawn from the question bank, a patient stability meter, a streak and a shareable result.</p></a>
+
+      <section class="show-group" aria-labelledby="show-practice">
+        <div class="show-head">
+          <div>
+            <div class="eyebrow">On call, skills and tests</div>
+            <h3 class="show-title" id="show-practice">Practise</h3>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="#/practice">Open the Practise hub ${icon('arrow', 14)}</a>
+        </div>
+        <div class="show-grid show-grid--practice">
+          ${showCard('ward', { feature: true, extra: wardExtra })}
+          ${showCard('shift', { feature: true })}
+          ${showCard('drill')}
+          ${showCard('dose')}
+          ${showCard('osce')}
+          ${showCard('diagnostics')}
+          ${showCard('exams')}
+        </div>
+      </section>
+
+      <section class="show-group" aria-labelledby="show-learn">
+        <div class="show-head">
+          <div>
+            <div class="eyebrow">The concept and the experiment</div>
+            <h3 class="show-title" id="show-learn">Learn</h3>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="#/lounge">Open the Learning Lounge ${icon('arrow', 14)}</a>
+        </div>
+        <div class="show-grid show-grid--learn">
+          ${showCard('labs', { feature: true })}
+          ${showCard('lounge')}
+          ${showCard('heart')}
+        </div>
+      </section>
+
+      <section class="show-group" aria-labelledby="show-plan">
+        <div class="show-head">
+          <div>
+            <div class="eyebrow">Know what to do next</div>
+            <h3 class="show-title" id="show-plan">Plan</h3>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="#/plan">Open the Study Planner ${icon('arrow', 14)}</a>
+        </div>
+        <div class="show-grid show-grid--plan">
+          ${showCard('plan', { feature: true })}
+          ${showCard('progress')}
+          ${showCard('map')}
+        </div>
+      </section>
+
+      <div class="show-foot">
+        <a class="how-card show-card show-card--wide" href="#/cases" data-work="cases">
+          <div class="show-card-top">
+            <span class="show-ic" aria-hidden="true">${icon('cases', 18)}</span>
+            <span class="show-tag">Cases</span>
+          </div>
+          <h3>Case Library</h3>
+          <p>Both live patient cases with their systems, concepts, learning objectives, skills practised, related resources and background sources.</p>
+          <span class="show-more">Browse the Case Library ${icon('arrow', 14)}</span>
+        </a>
       </div>
     </section>
 
