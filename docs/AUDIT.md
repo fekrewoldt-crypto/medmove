@@ -77,4 +77,4 @@ Every gap in section 3 is now closed:
 | Study Planner | Event-sourced dashboard, recommendations with reasons, spaced review queue, mastery by concept (`#/plan`). |
 | Cross-feature IDs | 26 concepts and typed resources shared by every view through `js/core/concepts.js` and `js/core/store.js`. |
 
-Item 7 in section 2 is resolved: the home page source note no longer cites unverifiable figures and now states the draft content governance and disclaimer. Item 8 is enforced by `scripts/check_assets.mjs` on every run (cache `medmove-v17`).
+Item 7 in section 2 is resolved: the home page source note no longer cites unverifiable figures and now states the draft content governance and disclaimer. Item 8 is enforced by `scripts/check_assets.mjs` on every run (cache `medmove-v18`).

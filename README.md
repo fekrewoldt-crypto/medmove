@@ -49,10 +49,16 @@ Around the two patient cases sits a learning platform that shares one concept gr
 - **Review queue:** questions missed in the Assessment Centre become spaced-repetition cards due now. `#/plan/review` shows the card, reveals the answer and explanation, takes a self-rating (Again / Hard / Good / Easy) and reschedules the card.
 - **Mastery by concept:** all 26 concepts with a level (Not started, In progress, Practised, Provisional mastery, Review due), evidence line, best linked resource, level chips and a system filter.
 
+### Concept Map (`#/map`)
+- All 26 concepts across 7 systems drawn as one interactive constellation, each circle coloured by the same mastery model the Study Planner uses and numbered with the pieces of evidence behind it.
+- A line runs from a prerequisite into the concept that builds on it. Selecting a concept highlights its lines and dims the rest.
+- The detail panel shows the evidence line behind the level, what the concept builds on, what it unlocks and the linked activities that are built (labs, lessons, cases, diagnostics, OSCE, review cards, questions). Suggested starts mark concepts whose prerequisites are already practised.
+- On a phone the map becomes a grouped list of all 26 concepts with the same detail panel. Works offline from the same store.
+
 ### Language and access
 - The top-bar switch sets the language for AI answers: patient role-play, tutor, debrief, viva, and Heart Lab explainer reply in English or Amharic. The patient also answers in Amharic when the student writes in Amharic.
 - The interface is in English, with Amharic captions for every step in the inside-the-body walkthrough.
-- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). The first visit loads only the shell, the home page and two self-hosted fonts (12 resources, about 286 KB of code, styles and fonts, roughly 108 KB compressed on the wire); every other view and simulation loads on demand and is cached for offline use. Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, case library. AI outages show replies labelled "scripted".
+- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). The first visit loads only the shell, the home page and two self-hosted fonts (12 resources, about 286 KB of code, styles and fonts, roughly 108 KB compressed on the wire); every other view and simulation loads on demand and is cached for offline use. Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, concept map, case library. AI outages show replies labelled "scripted".
 - Phone-first layout: verified at 390 px and 360 px with no horizontal scroll on every major screen, a sticky vitals strip in the room, and controls below the numbers in Heart Lab.
 - Keyboard and screen-reader basics: focus outlines, focus-trapped dialogs, Escape to close, live regions for chat and toasts.
 
@@ -115,7 +121,7 @@ Playwright (Python) is needed for the end-to-end suite. Start the server first.
 
 ```
 npm run test:unit                                 # all unit and content suites (Node, no browser)
-TMPDIR=/tmp python3 scripts/ui_test.py            # Playwright suite, /api/ai aborted on purpose, about 165 s
+TMPDIR=/tmp python3 scripts/ui_test.py            # Playwright suite, /api/ai aborted on purpose, about 195 s
 TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy
 ```
 
@@ -129,7 +135,7 @@ TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real A
 - `scripts/check_assets.mjs`: every module imported by the app is in the service worker cache list.
 - `scripts/lounge_check.mjs`: lesson structure, checks, glossary and pathway.
 
-`scripts/ui_test.py` runs 18 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library, plus regression blocks for the bug sweep, keyboard focus and ARIA, touch targets and reduced motion, first-load weight with lazy routes and offline cold start, and day mode with the animated lab canvases. Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
+`scripts/ui_test.py` runs 19 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library, plus regression blocks for the bug sweep, keyboard focus and ARIA, touch targets and reduced motion, first-load weight with lazy routes and offline cold start, day mode with the animated lab canvases, and the concept map. Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
 
 Set `MEDMOVE_URL` to run the same suite against a deployed URL.
 
@@ -154,7 +160,7 @@ On any other static host, the simulations still work. Only the AI endpoint needs
 ```
 index.html                App shell
 manifest.webmanifest      PWA manifest
-sw.js                     Service worker and offline cache (medmove-v17)
+sw.js                     Service worker and offline cache (medmove-v18)
 css/styles.css            All styles
 js/app.js                 Hash router and page shell
 js/utils.js               Storage, escaping, toasts, focus trap, icons
@@ -197,6 +203,7 @@ js/views/diagnostics.js   Diagnostic Studio hub and exercise runner
 js/views/osce.js          OSCE Studio hub and station runner
 js/views/exams.js         Assessment Centre: hub, practice, timed exam, report
 js/views/plan.js          Study Planner, review runner and mastery coach
+js/views/map.js           Concept Map constellation over the shared concept graph
 js/views/cases.js         Clinical Case Library directory
 content/                  Question, diagnostic, OSCE and lounge packages (JSON)
 assets/diagrams/          26 original SVG diagrams

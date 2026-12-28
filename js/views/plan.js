@@ -130,6 +130,7 @@ async function renderPlanner(container) {
         <a class="btn btn-ghost btn-sm" href="#/">${icon('back', 15)} Home</a>
         <span class="pill pill-info">Study Planner</span>
         <span class="pill pill-good">Works offline</span>
+        <a class="btn btn-ghost btn-sm" href="#/map">Concept map ${icon('arrow', 13)}</a>
       </div>
       <div class="section-head">
         <div class="eyebrow">Know what to do next</div>

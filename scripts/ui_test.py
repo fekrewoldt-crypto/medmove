@@ -1914,6 +1914,89 @@ def block_daymode(browser):
         m.close()
 
 
+
+def block_conceptmap(browser):
+    print("\n== 19. Concept Map ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page, "conceptmap")
+    no_ai(page)
+    page.goto(BASE + "/#/map", wait_until="networkidle")
+    page.wait_for_selector(".cm-node")
+    page.wait_for_timeout(200)
+    n_nodes, n_edges = page.locator(".cm-node").count(), page.locator(".cm-edge").count()
+    check("concept map draws all 26 concepts and 19 prerequisite lines", n_nodes == 26 and n_edges == 19, f"{n_nodes} nodes, {n_edges} edges")
+    check("concept map header, legend and summary render", "Concept Map" in page.locator("h1").inner_text() and page.locator(".cm-legend .cm-lg").count() == 5 and "0 of 26 explored" in page.locator("#cmSummary").inner_text(), page.locator("#cmSummary").inner_text())
+    check("fresh profile has every node not started and shows suggested starts", page.locator('.cm-node[data-level="not_started"]').count() == 26 and page.locator(".cm-start").count() >= 4 and page.locator("#cmDetailTitle").count() == 0)
+    page.locator('.cm-node[data-concept="alveolar_ventilation"]').click(force=True)
+    page.wait_for_timeout(150)
+    det = page.locator("#cmDetail").inner_text()
+    check("clicking a node opens its detail panel with evidence, prerequisites and unlocks", "Alveolar ventilation" in det and "No activity yet" in det and "Pulmonary ventilation" in det and "Alveolar gas exchange" in det and "Acid-base balance" in det, det[:140])
+    check("node selection highlights its prerequisite lines and dims the rest", page.locator(".cm-edge.cm-on").count() == 3 and page.locator(".cm-edge.cm-dim").count() == 16 and page.locator(".cm-node.sel").count() == 1)
+    hrefs = page.evaluate("[...document.querySelectorAll('#cmDetail a.cm-res')].map(a => a.getAttribute('href'))")
+    check("detail panel links the best available resources, never planned ones", "#/lab/resp" in hrefs and "#/lounge/lesson/resp-alveolar-ventilation" in hrefs and not any("endocrine" in h or "neuro" in h for h in hrefs), hrefs)
+    page.locator('#cmDetail [data-goto="pulmonary_ventilation"]').first.click()
+    page.wait_for_timeout(120)
+    check("prerequisite chips jump to the linked concept", "Pulmonary ventilation" in page.locator("#cmDetailTitle").inner_text() and page.locator('.cm-node[data-concept="pulmonary_ventilation"].sel').count() == 1)
+    page.locator('.cm-node[data-concept="shock"]').focus()
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(120)
+    check("concept nodes work from the keyboard", page.locator('.cm-node[data-concept="shock"].sel').count() == 1 and "Shock patterns" in page.locator("#cmDetailTitle").inner_text())
+
+    # seed real activity and reload: levels must match the Study Planner's mastery model
+    page.evaluate("""() => { const now = Date.now(), day = 86400000; const ev = (i, type, concepts, correct, ts) => ({ id: 'e' + i, type, ts: ts || now, objectId: 'seed', concepts, objectives: [], meta: {}, ...(correct === null ? {} : { correct }) });
+      const events = [];
+      for (let i = 0; i < 3; i++) events.push(ev(i + 1, 'question_answered', ['alveolar_ventilation'], true, now - day));
+      for (let i = 0; i < 2; i++) events.push(ev(i + 4, 'question_answered', ['alveolar_ventilation'], true, now));
+      events.push(ev(9, 'lab_experiment_completed', ['cardiac_output'], null));
+      events.push(ev(10, 'lesson_completed', ['action_potential'], null));
+      events.push(ev(11, 'question_answered', ['shock'], false));
+      localStorage.setItem('medmove.v2', JSON.stringify({ version: 2, seq: 11, events, reviews: {}, labs: {}, lessons: {}, exams: { sessions: [] }, osce: {}, dx: {}, migratedV1: true })); }""")
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector(".cm-node")
+    page.wait_for_timeout(200)
+    lv = page.evaluate("Object.fromEntries([...document.querySelectorAll('.cm-node')].map(n => [n.dataset.concept, n.dataset.level]))")
+    want = {"alveolar_ventilation": "provisional", "cardiac_output": "practised", "action_potential": "in_progress", "shock": "in_progress", "anaphylaxis": "not_started"}
+    check("node colours follow the real mastery model", all(lv.get(k) == v for k, v in want.items()), {k: lv.get(k) for k in want})
+    check("summary and node evidence counts update from the store", "4 of 26 explored" in page.locator("#cmSummary").inner_text() and page.locator('.cm-node[data-concept="alveolar_ventilation"] .cm-num').text_content() == "5" and page.locator('.cm-node[data-concept="cardiac_output"] .cm-num').text_content() == "1", page.locator("#cmSummary").inner_text())
+    page.locator('.cm-node[data-concept="alveolar_ventilation"]').click(force=True)
+    page.wait_for_timeout(150)
+    det2 = page.locator("#cmDetail").inner_text()
+    check("seeded concept shows its evidence and mastery pill", "5 of 5 answers correct" in det2 and "provisional mastery" in det2.lower(), det2[:120])
+    shot(page, "40_concept_map")
+    page.click("#themeToggle")
+    page.wait_for_timeout(250)
+    check("concept map renders in day mode with all 26 labels", page.evaluate("document.documentElement.dataset.theme") == "light" and page.locator(".cm-label").count() == 26)
+    ctx.close()
+
+    for w, h in [(390, 844), (320, 700)]:
+        m = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True, service_workers="block")
+        mp = m.new_page()
+        watch(mp, f"conceptmap-{w}")
+        no_ai(mp)
+        mp.goto(BASE + "/#/map", wait_until="networkidle")
+        mp.wait_for_selector(".cm-lrow")
+        mp.wait_for_timeout(200)
+        sw, iw = scroll_pair(mp)
+        check(f"{w}px concept map uses the list layout with no horizontal scroll", mp.locator("#cmMapPanel").is_hidden() and mp.locator("#cmListPanel").is_visible() and mp.locator(".cm-lrow").count() == 26 and sw <= iw + 1, f"scroll {sw}/{iw}")
+        mp.locator('.cm-lrow[data-concept="shock"]').click()
+        mp.wait_for_timeout(350)
+        check(f"{w}px tapping a concept opens its detail panel", "Shock patterns" in mp.locator("#cmDetailTitle").inner_text() and mp.locator('.cm-lrow[data-concept="shock"].sel').count() == 1 and mp.locator("#cmDetail").is_visible())
+        m.close()
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page, "conceptmap-plan")
+    no_ai(page)
+    page.goto(BASE + "/#/plan", wait_until="networkidle")
+    page.wait_for_selector(".pl-mrow", timeout=8000)
+    check("Study Planner links to the concept map", page.locator('a[href="#/map"]').count() >= 1)
+    page.locator('a[href="#/map"]').first.click()
+    page.wait_for_selector(".cm-node", timeout=8000)
+    check("the plan link opens the map and keeps Plan highlighted in the nav", page.locator('nav [data-nav="plan"].active').count() == 1 and page.locator(".cm-node").count() == 26)
+    ctx.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -1987,6 +2070,10 @@ def main():
             block_daymode(browser)
         except Exception as e:
             check("block 18 day mode completed", False, repr(e))
+        try:
+            block_conceptmap(browser)
+        except Exception as e:
+            check("block 19 concept map completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

@@ -104,7 +104,7 @@ const BASE_TITLE = 'MedMove — Treat the patient. See the body. Learn the why.'
 const PAGE_TITLES = {
   case: 'Case briefing', room: 'Patient room', score: 'Score report', learn: 'Inside the body', heart: 'Heart Lab',
   labs: 'Lab Library', lab: 'Lab', diagnostics: 'Diagnostic Studio', osce: 'OSCE Studio', exams: 'Assessment Centre',
-  plan: 'Study Planner', cases: 'Case Library', progress: 'Progress'
+  plan: 'Study Planner', cases: 'Case Library', progress: 'Progress', map: 'Concept Map'
 };
 function pageTitle(first, sub) {
   if (!first || !ROUTES[first]) return BASE_TITLE;
@@ -130,6 +130,7 @@ const ROUTES = {
   osce: { load: () => import('./views/osce.js'), run: (m, view, id) => m.renderOsce(view, id) },
   exams: { load: () => import('./views/exams.js'), run: (m, view) => m.renderExams(view) },
   plan: { load: () => import('./views/plan.js'), run: (m, view, sub) => m.renderPlan(view, sub) },
+  map: { load: () => import('./views/map.js'), run: (m, view) => m.renderMap(view) },
   cases: { load: () => import('./views/cases.js'), run: (m, view) => m.renderCases(view) },
   progress: { load: () => import('./views/progress.js'), run: (m, view) => m.renderProgress(view) }
 };
@@ -180,7 +181,7 @@ function route() {
     }
     if (first === 'heart' || first === 'labs' || first === 'lab') nav = 'labs';
     else if (first === 'lounge') nav = 'lounge';
-    else if (first === 'plan') nav = 'plan';
+    else if (first === 'plan' || first === 'map') nav = 'plan';
     else if (first === 'progress') nav = 'progress';
   } catch (err) {
     console.error(err);

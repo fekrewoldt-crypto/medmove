@@ -1,5 +1,5 @@
 // MedMove service worker: shell + assets cached for offline study.
-const CACHE = 'medmove-v17';
+const CACHE = 'medmove-v18';
 const ASSETS = [
   './', './index.html', './css/styles.css', './icon.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',
@@ -12,7 +12,7 @@ const ASSETS = [
   './js/ui/body.js', './js/ui/pwa.js',
   './js/views/home.js', './js/views/intro.js', './js/views/room.js', './js/views/score.js',
   './js/views/learn.js', './js/views/heart.js', './js/views/progress.js',
-  './js/views/labs.js', './js/views/labShell.js', './js/views/lounge.js', './js/views/lesson.js', './js/views/diagnostics.js', './js/views/osce.js', './js/views/exams.js', './js/views/plan.js', './js/views/cases.js',
+  './js/views/labs.js', './js/views/labShell.js', './js/views/lounge.js', './js/views/lesson.js', './js/views/diagnostics.js', './js/views/osce.js', './js/views/exams.js', './js/views/plan.js', './js/views/map.js', './js/views/cases.js',
   './content/questions/cardio.json', './content/questions/endocrine.json', './content/questions/heme.json', './content/questions/immune-clinical.json', './content/questions/neuro.json', './content/questions/renal.json', './content/questions/resp.json',
   './content/osce/history.json',
   './content/osce/examination.json',
