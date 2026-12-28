@@ -1,6 +1,6 @@
 # MedMove — Testing Report
 
-Last full regression: 28 December 2026, the AIGEN Hackathon submission deadline (section 12).
+Last full regression: 28 December 2026, the AIGEN Hackathon submission deadline (section 13).
 
 ## 1. Strategy
 
@@ -18,7 +18,7 @@ node server.mjs
 
 # terminal 2
 npm run test:unit                                 # every unit and content suite
-TMPDIR=/tmp python3 scripts/ui_test.py            # full Playwright suite, AI aborted (about 195 s)
+TMPDIR=/tmp python3 scripts/ui_test.py            # full Playwright suite, AI aborted (about 265 s)
 TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy (server needs a key)
 MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same suite against a deployed URL
 ```
@@ -32,12 +32,13 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 | `scripts/heart_check.mjs` | pass | No Heart Lab challenge is pre-solved or solved by one action; 16 slider-extreme states stay physiologically plausible. |
 | `scripts/ai_core_test.mjs` | pass | AI gateway validation, language rules, prompt grounding, viva grading and output normalisation, retry after an upstream error, timeout budget, tutor next-step leak guard. |
 | `scripts/core_test.mjs` | 141 | Concept graph integrity (26 concepts, typed resources, planned resources never linked); v2 store normalisation, event clamping, v1 migration and idempotence; SRS intervals, ease floor, due queue; mastery levels and weakness; recommender weights, reasons, priority arithmetic, review recommendations; lab contract helpers; diagnostic grading and data rows; OSCE trigger matching, scoring, penalties and rating bands; assessment shuffling, grading for all four types, summaries, and self-grading of the real 40-question bank; review cards, scheduling and due labels; case library metadata, filters and sources; bug-sweep regressions (SRS hard intervals, lab option shuffle, answer-only mastery stats, legacy import, malformed sessions, microscopy rows). |
+| `scripts/ward_check.mjs` | 46 | Date keys (leap days, month and year boundaries, invalid keys), round numbers against the epoch, the seven-system theme cycle, and a whole year of daily rounds drawn from the real question bank: five calls every day, more than half the SBA pool used across the year, at least four distinct concepts per round, concept-fresh picks wherever the pool allows, and correct answers landing in all four option slots across the year. Stability and outcome bands at 95 and 65, malformed store records dropped, streak maths (today, yesterday, gaps, month boundary, best streak), share text and countdown. |
 | `scripts/labs_check.mjs` | 185 | Respiratory and Renal lab physics against hand-computed values, guided experiment checks and predicted answers, challenge solutions and windows, mastery answer keys. |
 | `scripts/content_check.mjs` | 40 questions, 15 diagnostics, 6 OSCE stations | Package schema, ids, answer keys, option explanations, refs (org, title, year, link) and draft review metadata. One warning (see section 6). |
 | `scripts/lounge_check.mjs` | 128 | Lesson structure, section ids, knowledge checks and distractor explanations, glossary, pathway steps, diagram index against files on disk, references. |
-| `scripts/check_assets.mjs` | 107 cached entries, 44 app modules | Every module reachable from `js/app.js` through static imports is listed in `sw.js`, and every listed asset exists. Fails if a new module is missing from the cache list. |
+| `scripts/check_assets.mjs` | 109 cached entries, 46 app modules | Every module reachable from `js/app.js` through static imports is listed in `sw.js`, and every listed asset exists. Fails if a new module is missing from the cache list. |
 
-## 4. Browser suite (19 blocks)
+## 4. Browser suite (20 blocks)
 
 | Block | Checks | What it covers |
 |---|---|---|
@@ -60,14 +61,15 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 | 17. Polish round 3 | 11 | First load is 14 resources or fewer and 260 KB or less transferred, including the two self-hosted fonts (the local server gzips text assets the same way Vercel does in production); room, exams and lab engines are not downloaded on first load and load on demand; lazy lesson, plan and case routes render; manifest has id, lang, dir and categories; head has colour-scheme and link preview metadata; an offline cold start to a deep link boots from the cached shell, shows the offline pill and runs an assessment. |
 | 18. Day mode and animated labs | 22 | Night mode is the default; the header sun/moon toggle switches to a light theme, updates the button state, theme-colour meta and `localStorage` (`medmove.theme`), and survives a reload; day mode paints a light body with dark heading and readable subtitle contrast; Respiratory Lab shows the breathing and gas-exchange canvas (640x290) and the ODC canvas (640x260), both with real content, both animating and both redrawing when a control changes; Renal Lab shows the animated nephron (640x300), animating and redrawing on control change; toggling back to night mode repaints the lab canvas in the dark palette; Heart Lab monitors repaint in the light palette; at 390, 360 and 320 px the header fits with the theme toggle, day mode toggles on touch, and the sticky room vitals strip stays below the header with no sideways scroll. |
 | 19. Concept Map | 18 | The map draws all 26 concepts and 19 prerequisite lines from the shared graph; header, legend and summary render; a fresh profile shows every node not started and offers suggested starts; clicking a node opens its detail panel with evidence, prerequisites and unlocks; selection highlights the concept's prerequisite lines (3 on, 16 dimmed) and dims unrelated nodes; the detail panel links only built resources and never planned ones; prerequisite chips jump to the linked concept; nodes work from the keyboard (Enter); node colours follow the real mastery model; a seeded store updates the summary and node evidence counts, shows the evidence line and the provisional pill; the map renders all 26 labels in day mode; at 390 and 320 px it uses the list layout with no horizontal scroll and tapping a concept opens its detail panel; the Study Planner links to the map and the map keeps Plan highlighted in the nav. |
+| 20. Daily Ward Round | 22 | The home banner announces today's round with its number, today's ward and a start button and opens `#/ward` with Home still highlighted; the lobby shows the round, the five-call mix and a full 100% stability meter; starting focuses the first question and the step heading; four right calls hold 100% and move focus to Next; a wrong fifth call drops stability to 85%, shows Patient guarded and a Near miss with the correct and wrong options marked and the other options faded; the round is five distinct single-best-answer questions; the result shows 4/5, stability 85%, accuracy 80%, streak 1 day, the exact share text and a five-item review with only the miss expanded; the store saves today's record and the events are five ward question answers plus one ward quiz; a reload keeps the result and hides the start button; the home banner flips to the done state with the score and pips; a seeded yesterday gives a 2-day streak and best 2; day mode keeps dark title text on a light meter track; a fresh profile gets the same round; at 390 and 320 px there is no horizontal scroll, options are at least 44 px tall, and a perfect round reads Patient stable, 100%, five green squares. |
 
 ## 5. Latest results
 
 | Run | Result |
 |---|---|
-| `npm run test:unit` | All suites pass. Core 141 checks, labs 185, lounge 128, heart, AI core, content OK (40 questions, 15 diagnostics, 6 OSCE; 1 warning), assets OK (107 entries, 44 modules). |
-| `TMPDIR=/tmp python3 scripts/ui_test.py` | 410/410 checks passed in 196.7 s. Console errors: none. Exit code 0. The total varies slightly (about 408 to 412) because a few practice-paper checks only run when the randomly drawn paper happens to put an option-based question in that slot. |
-| `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai` | 380/382 checks passed in 298.4 s on the final tree. The two failures were the live-reply waits in block 1 (patient "Live AI") and block 4 (Heart Lab "Live AI"): at submission time the NVIDIA NIM upstream was degraded, returning a 157-token reply in about 55 s (roughly 3 tokens/s) against the 11.5 s per-attempt budget, so every live call timed out and the app fell back to labelled scripted replies as designed. The AI path (`lib/`, `api/`, `server.mjs`, `js/ai.js`, the room, score and Heart Lab AI calls) is unchanged since commit `ea2d706`, where the same suite passed 391/391 in 200.0 s (section 11). See section 7. |
+| `npm run test:unit` | All suites pass. Core 141 checks, ward 46, labs 185, lounge 128, heart, AI core, content OK (40 questions, 15 diagnostics, 6 OSCE; 1 warning), assets OK (109 entries, 46 modules). |
+| `TMPDIR=/tmp python3 scripts/ui_test.py` | 430/430 checks passed in 263.9 s. Console errors: none. Exit code 0. The total varies slightly (a few practice-paper checks only run when the randomly drawn paper happens to put an option-based question in that slot). |
+| `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai` | 432/432 checks passed in 301.6 s on the final tree, zero console errors, exit code 0. The NVIDIA NIM upstream had recovered since the earlier degraded runs (section 12); every live-reply check passed with real AI replies and no AI code changed in this commit. See sections 7 and 13. |
 
 ## 6. Known warnings and gaps
 
@@ -80,18 +82,19 @@ MEDMOVE_URL=https://<deployment> TMPDIR=/tmp python3 scripts/ui_test.py   # same
 
 ## 7. Live AI run
 
-The server reads `NVIDIA_API_KEY` from its environment (or `~/.hermes/.env`); the key is never present in the repository, the client bundle, or this report. The `--live-ai` run repeats the same 19 blocks with the real proxy enabled; its result is recorded here after the final pre-submission run:
+The server reads `NVIDIA_API_KEY` from its environment (or `~/.hermes/.env`); the key is never present in the repository, the client bundle, or this report. The `--live-ai` run repeats the same 20 blocks with the real proxy enabled; its result is recorded here after the final pre-submission run:
 
 - Result (after the bug sweep, three polish rounds, the design renovation, day mode and the animated lab visuals; commit `ea2d706`): 391/391 checks passed in 200.0 s against the real NVIDIA NIM proxy (local server, key read from the server environment only). Console errors: none. Exit code 0. The AI modes (patient role-play, tutor, debrief, viva, Heart Lab explainer) answered within the timeout budget, and guarded or failed calls fell back to labelled scripted replies. The suite ignores `net::ERR_FAILED` only where the test itself aborts a request on purpose (the /api/ai abort in no-AI mode, the offline block, the deliberately failed content loads in the sweep block, and a client-side /api/ai timeout abort in live mode) and logs the URL of anything else.
-- Result on the final tree (concept map commit, 28 December 2026): 380/382 checks passed in 298.4 s. The two failures were the waits for a "Live AI" reply in block 1 (DKA patient) and block 4 (Heart Lab explainer). The NVIDIA NIM upstream was degraded at the time: a direct completion with thinking off took about 55 s for 157 tokens, and two isolated `handleAI` calls (tutor and patient) both hit the 24 s budget and threw a timeout. With no reply inside the budget the app showed its labelled scripted fallback and the `/api/ai` calls returned 500, which is the designed failure path. No AI code changed between `ea2d706` (where the live suite passed 391/391) and this commit; the only changes are the concept map view, its route, link, styles, cache entry, test block and documentation.
+- Result on the concept map commit (28 December 2026): 380/382 checks passed in 298.4 s. The two failures were the waits for a "Live AI" reply in block 1 (DKA patient) and block 4 (Heart Lab explainer). The NVIDIA NIM upstream was degraded at the time: a direct completion with thinking off took about 55 s for 157 tokens, and two isolated `handleAI` calls (tutor and patient) both hit the 24 s budget and threw a timeout. With no reply inside the budget the app showed its labelled scripted fallback and the `/api/ai` calls returned 500, which is the designed failure path. No AI code changed between `ea2d706` (where the live suite passed 391/391) and that commit; the only changes are the concept map view, its route, link, styles, cache entry, test block and documentation.
+- Result on the final tree (daily ward round commit, 28 December 2026): 432/432 checks passed in 301.6 s, zero console errors, exit code 0. The upstream had recovered: every live-reply wait passed with a real AI reply, and no AI code changed in this commit either (the diff touches the ward core and view, the home banner, the router, styles, the service worker, tests and docs).
 
 ## 8. Final regression log
 
 Recorded on 28 December 2026 immediately before the deploy handoff:
 
 - Unit suites: all pass (see section 5).
-- No-AI Playwright suite: 410/410, zero console errors.
-- Live-AI Playwright suite: 391/391 on commit `ea2d706` (200.0 s); on the final tree 380/382 because the NVIDIA upstream was degraded at submission time (two live-reply waits timed out, scripted fallback shown; see sections 5 and 7).
+- No-AI Playwright suite: 430/430 (20 blocks, including the Daily Ward Round), zero console errors.
+- Live-AI Playwright suite: 432/432 in 301.6 s on the final tree, zero console errors (the upstream had recovered since the degraded 380/382 run on the concept map commit; see sections 5 and 7).
 - Working tree committed; `git status` clean apart from ignored archives (`*.zip`).
 
 Commands for a fresh machine are in section 2 and in `README.md`.
@@ -112,6 +115,8 @@ Every reported finding was reproduced independently before fixing. Commit `0c5d7
 - Round 3: lazy-loaded routes, first-load weight cut from 45 requests / 611 KB to 10 resources / 189 KB, service worker navigation-first with stale-while-revalidate content, per-asset install tolerance, manifest and meta completion (block 17, 11 checks).
 
 Final state after the rounds, the design renovation, sections 11 and 12: unit suites all pass (core 141, labs 185, lounge 128, heart, AI core, content OK, assets OK 107 entries, 44 modules); no-AI Playwright 410/410 in 196.7 s with zero console errors; live-AI Playwright recorded in sections 7 and 12.
+
+Note: the check counts and cache version in section 10 describe the tree at the renovation commit `77cbcf1`. Section 11 supersedes them with cache `medmove-v17` (106 entries, 43 modules); section 12 supersedes section 11 with cache `medmove-v18` (107 entries, 44 modules), the concept map block and 410 checks; section 13 supersedes section 12 with cache `medmove-v19` (109 entries, 46 modules), the daily ward round block and its check totals.
 
 ### Verification log (renovation state, 27 December 2026)
 
@@ -184,3 +189,25 @@ Verification on the final tree (28 December 2026):
 - `TMPDIR=/tmp python3 scripts/ui_test.py`: 410/410 checks passed in 196.7 s (new block 19: 18 checks). Console errors: none. Exit code 0.
 - `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai`: 380/382 checks passed in 298.4 s. Only the two live-reply waits timed out (block 1 DKA patient and block 4 Heart Lab explainer) because the NVIDIA NIM upstream was degraded at the time (about 55 s for a short completion against the 11.5 s per-attempt budget); the app fell back to labelled scripted replies as designed. No AI code changed in this commit, and the same suite passed 391/391 in 200.0 s on the previous commit `ea2d706` (section 11). See section 7 for the measurements.
 - Screenshots at 1440x900 in day and night mode and at 390 and 320 px: nodes and labels legible in both themes, selected node and its prerequisite lines clearly highlighted, mobile list layout with no horizontal scroll.
+
+## 13. Daily Ward Round (28 December 2026)
+
+After the concept map, Fikrewold asked for another keystone feature and chose a Daily Ward Round: one five-call shift a day drawn from the real question bank, with a patient stability meter, a streak and a shareable result.
+
+What changed:
+
+- **Pure core `js/core/ward.js`.** Local date keys, round numbers (round 1 is 1 January 2026; 28 December 2026 is round 362), a seven-system theme cycle by round number, deterministic daily selection (`buildWardRound`) from the real single-best-answer bank: two calls from the day's ward and three from across the hospital, preferring concepts the round has not covered yet, with the option order shuffled per day so the stored answer position never shows. Stability starts at 100 and loses 15 points per wrong call; outcome bands are Patient stable (95 and above), Patient guarded (65 to 94) and Patient deteriorating (below 65). The module also holds the sanitised view of saved records, streak and best-streak maths, share text and the countdown to the next local midnight. It imports only `concepts.js`, so the home page reads today's banner state without pulling in the exam engine on first load.
+- **New view `js/views/ward.js` (`#/ward`).** Lobby with the round number, date, today's ward, the five-call mix, the stability meter at 100% and the streak; then five calls one at a time with the system and topic, vignette, question and shuffled options. After each call: Right call or Near miss, the correct answer, the explanation, the reason the picked option was wrong and the misconception to watch out for, with the meter and five pips updated. The result shows the outcome pill, calls right, stability, accuracy, streak and best streak, a Copy result button, the countdown to the next round and the exact share text (round, score, green and red squares, outcome, stability, streak), followed by a review of all five calls with the misses expanded.
+- **Shared store and events.** Finishing writes one record per day to `store.ward.days[dateKey]`; a reload shows the result and offers no second attempt. Every call logs a normal `question_answered` event with its concepts, so mastery, the Concept Map and the Study Planner move with it, and the finished round logs one `quiz_completed` event. Reading and writing work offline.
+- **Home page banner.** `js/views/home.js` adds a Daily Ward Round banner between the hero and the "Why I built this" band: round number, today's ward, five progress pips, the streak and a "Start today's round" or "See today's result" button, plus a platform card linking to `#/ward`.
+- **Shell and cache.** `js/app.js` adds the `ward` route and page title and keeps Home highlighted for `#/ward`; `css/styles.css` adds the ward layer using the existing theme variables so day mode follows without extra code; `sw.js` caches `js/core/ward.js` and `js/views/ward.js` and bumps the cache to `medmove-v19`.
+- **Tests.** `scripts/ward_check.mjs` adds 46 unit checks (date keys, round numbers, the theme cycle, a full year of daily rounds from the real bank, stability bands, malformed records, streak maths, share text, countdown) and is part of `npm run test:unit`. `scripts/ui_test.py` gains block 20 (22 checks): the banner, lobby, five calls with right and wrong feedback and stability changes, the result and exact share text, the review, the saved record and events, reload persistence, the done banner, a seeded two-day streak, day mode, determinism on a fresh profile, and the 390 and 320 px layouts.
+
+Verification on the final tree (28 December 2026):
+
+- `npm run test:unit`: heart, AI core, core (141), ward (46), labs (185), content (40/15/6, 1 expected warning), lounge (128) all pass.
+- `node scripts/check_assets.mjs`: `check_assets OK: 109 cached entries, 46 app modules, 4 manifest icons`.
+- `TMPDIR=/tmp python3 scripts/ui_test.py`: 430/430 checks passed in 263.9 s (new block 20: 22 checks). Console errors: none. Exit code 0.
+- First load after the change: 13 resources, 328,755 bytes decoded (code, styles and two fonts), 118,276 bytes transferred; block 17 still passes (14 resources and 260 KB encoded at most).
+- `TMPDIR=/tmp python3 scripts/ui_test.py --live-ai`: 432/432 checks passed in 301.6 s against the real NVIDIA NIM proxy (local server, key read from the server environment only). Console errors: none. Exit code 0. The upstream had recovered since the degraded runs recorded in section 12: every live AI mode (patient role-play, tutor, debrief, viva, Heart Lab explainer) answered inside the budget and passed its live-reply check. No AI code changed in this commit.
+- Screenshots at 1366x900 in night and day mode and at 390 px: the lobby, a near-miss feedback card, the result with the review, and the home banner in its fresh and done states are legible in both themes, with no horizontal scroll.

@@ -1,11 +1,25 @@
 import { CASES } from '../data/cases.js';
 import { bodySVG } from '../ui/body.js';
 import { getData, icon } from '../utils.js';
+import { getStore } from '../core/store.js';
+import { WARD_SIZE, OUTCOMES, localDateKey, roundNumberOf, wardTheme, wardDays, wardStreak } from '../core/ward.js';
 
 export function renderHome(container) {
   const data = getData();
   const dkaBest = data.cases.dka;
   const anaBest = data.cases.ana;
+  // Today's Ward Round status, read straight from the shared store (cheap, no question bank needed).
+  const wKey = localDateKey();
+  const wRound = roundNumberOf(wKey);
+  const wTheme = wardTheme(wKey);
+  const wDays = wardDays(getStore());
+  const wDone = wDays[wKey] || null;
+  const wStreak = wardStreak(wDays, wKey);
+  const wSquares = wDone
+    ? (wDone.answers.length ? wDone.answers : Array.from({ length: wDone.total }, (_, i) => ({ correct: i < wDone.correct })))
+    : [];
+  const wPips = Array.from({ length: wDone ? wDone.total : WARD_SIZE }, (_, i) => `<span class="wd-pip ${wDone ? (wSquares[i] && wSquares[i].correct ? 'ok' : 'miss') : 'todo'}"></span>`).join('');
+  const wOutcome = wDone ? (OUTCOMES[wDone.outcome] || OUTCOMES.guarded) : null;
 
   const caseCard = (c, best) => `
     <article class="case-card" style="--accent:${c.accent}">
@@ -56,6 +70,21 @@ export function renderHome(container) {
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="section wd-home" aria-label="Daily Ward Round">
+      <a class="wd-banner${wDone ? ' done' : ''}" href="#/ward">
+        <div class="wd-banner-main">
+          <div class="eyebrow">Daily Ward Round · Round #${wRound} · Today's ward: <span style="color:${wTheme.color}">${esc(wTheme.name)}</span></div>
+          <h2 class="wd-banner-title">${wDone ? `Today's round: ${wDone.correct}/${wDone.total} calls right` : 'Five calls to keep your patient stable'}</h2>
+          <p class="wd-banner-sub">${wDone ? `${esc(wOutcome.label)} · stability ${wDone.stability}% · a new ward tomorrow` : "Two calls from today's ward and three from across the hospital. One patient stability meter. A new ward every day."}</p>
+        </div>
+        <div class="wd-banner-side">
+          <span class="wd-banner-pips" aria-hidden="true">${wPips}</span>
+          <span class="wd-banner-streak">${icon('bolt', 14)} ${wStreak ? `${wStreak}-day streak` : 'No streak yet'}</span>
+          <span class="btn ${wDone ? 'btn-ghost' : 'btn-primary'} btn-sm">${wDone ? "See today's result" : "Start today's round"} ${icon('arrow', 14)}</span>
+        </div>
+      </a>
     </section>
 
     <section class="why-band" aria-label="Why I built this">
@@ -110,6 +139,8 @@ export function renderHome(container) {
         <a class="how-card how-link" href="#/osce"><div class="how-num">Say</div><h3>OSCE Studio</h3><p>Six stations for history taking, examination and communication. A scripted patient who only knows the station's facts, an observable checklist and feedback against the published rubric.</p></a>
         <a class="how-card how-link" href="#/exams"><div class="how-num">Test</div><h3>Assessment Centre</h3><p>40 original questions across seven systems. Practise with hints, per-option explanations and confidence rating, or sit a timed paper with flagging and a full review report.</p></a>
         <a class="how-card how-link" href="#/plan"><div class="how-num">Plan</div><h3>Study Planner</h3><p>Your next steps built from your own answers and confidence ratings: a spaced review queue, weak-topic recommendations that show their reasons, and mastery by concept.</p></a>
+        <a class="how-card how-link" href="#/map"><div class="how-num">Map</div><h3>Concept Map</h3><p>All 26 concepts as one constellation, coloured by your mastery, with prerequisite lines and the evidence behind every node.</p></a>
+        <a class="how-card how-link" href="#/ward"><div class="how-num">Daily</div><h3>Daily Ward Round</h3><p>One ward a day: five bedside calls drawn from the question bank, a patient stability meter, a streak and a shareable result.</p></a>
       </div>
     </section>
 

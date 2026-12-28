@@ -1997,6 +1997,181 @@ def block_conceptmap(browser):
     ctx.close()
 
 
+def block_ward(browser):
+    print("\n== 20. Daily Ward Round ==")
+    import glob
+    bank = {}
+    for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "questions", "*.json")):
+        for q in json.load(open(f, encoding="utf-8"))["items"]:
+            if q["type"] == "single_best_answer":
+                bank[q["id"]] = ([o["id"] for o in q["options"]], q["answer"])
+
+    def today_key(pg):
+        return pg.evaluate("(() => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })()")
+
+    def wrong_opt(qid):
+        ids, ans = bank[qid]
+        return next(i for i in ids if i != ans)
+
+    def play_round(pg, all_correct=True, started=False):
+        if not started:
+            pg.click("#wdStart")
+            pg.wait_for_selector(".wd-opt")
+        for i in range(5):
+            qid = pg.locator(".wd-play").get_attribute("data-qid")
+            opt = bank[qid][1] if (all_correct or i < 4) else wrong_opt(qid)
+            pg.locator(f'.wd-opt[data-opt="{opt}"]').click()
+            pg.wait_for_selector("#wdNext")
+            pg.click("#wdNext")
+            if i < 4:
+                pg.wait_for_selector(".wd-opt")
+        pg.wait_for_selector("#wdResTitle")
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page, "ward")
+    no_ai(page)
+    page.goto(BASE + "/#/", wait_until="networkidle")
+    page.wait_for_selector(".wd-banner")
+    banner = page.locator(".wd-banner").inner_text()
+    bl = banner.lower()
+    check("home banner announces today's ward round with a start button", "daily ward round" in bl and "round #" in bl and "start today's round" in bl and "no streak yet" in bl, banner[:120])
+    page.locator(".wd-banner").click()
+    page.wait_for_selector("#wdStart", timeout=8000)
+    check("the banner opens the ward and keeps Home highlighted in the nav", page.locator('nav [data-nav="home"].active').count() == 1 and "#/ward" in page.url)
+    head = page.locator(".section-head").inner_text()
+    m = re.search(r"Round #(\d+)", head)
+    round_no = int(m.group(1)) if m else 0
+    themes = ["Cardiovascular", "Respiratory", "Renal & fluids", "Endocrine", "Neurological", "Haematology", "Immunology & allergy"]
+    theme = next((t for t in themes if t + " ward" in head), "")
+    lobby = page.locator(".wd-intro").inner_text()
+    check("lobby shows the round number, today's ward, the five-call mix and a full stability meter", round_no >= 1 and bool(theme) and page.locator(".wd-mix-pill").count() == 5 and "100%" in lobby and "Patient stable" in lobby, f"#{round_no} {theme}")
+    page.click("#wdStart")
+    page.wait_for_selector(".wd-opt")
+    check("start opens call 1 of 5 on the question heading with four options", page.locator(".wd-step").inner_text().strip().lower() == "call 1 of 5" and page.locator(".wd-pip").count() == 5 and page.locator(".wd-opt").count() == 4 and page.evaluate("document.activeElement.id") == "wdQ", page.locator(".wd-step").inner_text())
+    qids = []
+    held = True
+    for i in range(4):
+        qid = page.locator(".wd-play").get_attribute("data-qid")
+        qids.append(qid)
+        page.locator(f'.wd-opt[data-opt="{bank[qid][1]}"]').click()
+        page.wait_for_selector("#wdNext")
+        fb = page.locator(".wd-feedback").inner_text()
+        if "Right call" not in fb or "100%" not in page.locator(".wd-meter").inner_text():
+            held = False
+        if i == 0 and page.evaluate("document.activeElement.id") != "wdNext":
+            held = False
+        page.click("#wdNext")
+        page.wait_for_selector(".wd-opt")
+    check("four right calls hold the patient at 100% and move focus to Next", held)
+    qid = page.locator(".wd-play").get_attribute("data-qid")
+    qids.append(qid)
+    page.locator(f'.wd-opt[data-opt="{wrong_opt(qid)}"]').click()
+    page.wait_for_selector("#wdNext")
+    fb = page.locator(".wd-feedback").inner_text()
+    meter = page.locator(".wd-meter").inner_text()
+    opt_cls = page.evaluate("[...document.querySelectorAll('.wd-opt')].map(b => b.className)")
+    check("a wrong fifth call drops stability to 85% and shows a near miss with the right answer", "Near miss" in fb and "85%" in meter and "Patient guarded" in meter and "Correct answer:" in fb and any("wrong" in c for c in opt_cls) and any("correct" in c for c in opt_cls), fb[:90])
+    check("today's five calls are five different single-best-answer questions", len(set(qids)) == 5 and all(q in bank for q in qids), qids)
+    page.click("#wdNext")
+    page.wait_for_selector("#wdResTitle")
+    res = page.locator(".wd-result").inner_text()
+    check("result reports 4 of 5 calls right, Patient guarded, 85% stability and a one-day streak", "4 of 5 calls right" in res and "Patient guarded" in res and "85%" in res and "80%" in res and "1 day" in res, res[:120].replace("\n", " | "))
+    share = page.locator("#wdShareText").inner_text()
+    check("share text carries the round, score, squares and outcome", f"MedMove Daily Ward Round #{round_no} · 4/5" in share and "🟩🟩🟩🟩🟥" in share and "Patient guarded · stability 85%" in share, share)
+    check("review lists five calls and opens the missed one with its explanation", page.locator(".wd-rev").count() == 5 and page.locator(".wd-rev[open]").count() == 1 and "Correct answer:" in page.locator(".wd-rev[open]").inner_text())
+    shot(page, "41_ward_result")
+    today = today_key(page)
+    state = page.evaluate("JSON.parse(localStorage.getItem('medmove.v2'))")
+    rec = ((state.get("ward") or {}).get("days") or {}).get(today) or {}
+    check("the finished round is saved to the store with its answers and outcome", rec.get("round") == round_no and rec.get("correct") == 4 and rec.get("total") == 5 and rec.get("stability") == 85 and rec.get("outcome") == "guarded" and len(rec.get("answers") or []) == 5, rec)
+    evs = state.get("events", [])
+    qa = [e for e in evs if e.get("type") == "question_answered" and (e.get("meta") or {}).get("source") == "ward"]
+    qc = [e for e in evs if e.get("type") == "quiz_completed" and (e.get("meta") or {}).get("mode") == "ward"]
+    check("the round is logged to the study record as five answers and a completed quiz", len(qa) == 5 and sum(1 for e in qa if e.get("correct")) == 4 and len(qc) == 1 and qc[0].get("objectId") == "ward:" + today and qc[0].get("meta", {}).get("correct") == 4, f"{len(qa)} answers, {len(qc)} quiz")
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector("#wdResTitle")
+    check("a reload keeps today's result and offers no second attempt", "4 of 5 calls right" in page.locator(".wd-result").inner_text() and page.locator("#wdStart").count() == 0)
+    page.goto(BASE + "/#/", wait_until="networkidle")
+    page.wait_for_selector(".wd-banner")
+    hb = page.locator(".wd-banner").inner_text()
+    check("home banner shows today's result, the streak and a link back", "Today's round: 4/5 calls right" in hb and "Patient guarded" in hb and "1-day streak" in hb and "See today's result" in hb, hb[:130].replace("\n", " | "))
+    page.locator(".wd-banner").click()
+    page.wait_for_selector("#wdResTitle")
+    page.evaluate("""() => { const s = JSON.parse(localStorage.getItem('medmove.v2')); const key = Object.keys(s.ward.days)[0]; const [y, m, d] = key.split('-').map(Number);
+      const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() - 1); const p = n => String(n).padStart(2, '0');
+      const yk = dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate()); const t = s.ward.days[key];
+      s.ward.days[yk] = { round: t.round - 1, theme: 'resp', correct: 5, total: 5, percent: 100, stability: 100, outcome: 'stable', answers: [{ qid: 'x', choice: 'a', correct: true }], ts: Date.now() - 86400000, seconds: 50 };
+      localStorage.setItem('medmove.v2', JSON.stringify(s)); }""")
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector("#wdResTitle")
+    top = page.locator("#wdTop").inner_text()
+    stats = page.locator(".wd-stats").inner_text()
+    check("a completed yesterday extends the streak to two days", "2-day streak" in top and "2 days" in stats and "best 2" in top, top)
+    ctx.close()
+
+    # Day mode: light theme on the ward view, and a fresh profile builds the same round for the same day.
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page, "ward-light")
+    no_ai(page)
+    page.goto(BASE + "/#/ward", wait_until="networkidle")
+    page.wait_for_selector("#wdStart")
+    page.click("#themeToggle")
+    page.wait_for_timeout(250)
+    title_col = page.evaluate("getComputedStyle(document.querySelector('#wdLobbyTitle')).color")
+    meter_bg = page.evaluate("getComputedStyle(document.querySelector('.wd-intro-meter')).backgroundColor")
+    check("day mode renders the ward round with dark text on a light panel", page.evaluate("document.documentElement.dataset.theme") == "light" and _luminance(title_col) < 0.2 and _luminance(meter_bg) > 0.5, f"{title_col} / {meter_bg}")
+    page.click("#wdStart")
+    page.wait_for_selector(".wd-opt")
+    first_light = page.locator(".wd-play").get_attribute("data-qid")
+    check("the same day builds the same round on a fresh profile", first_light == qids[0], f"{first_light} vs {qids[0]}")
+    ctx.close()
+
+    # 390 px: full perfect round on a phone.
+    m = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, service_workers="block")
+    mp = m.new_page()
+    watch(mp, "ward-390")
+    no_ai(mp)
+    mp.goto(BASE + "/#/ward", wait_until="networkidle")
+    mp.wait_for_selector("#wdStart")
+    sw0, iw0 = scroll_pair(mp)
+    mp.click("#wdStart")
+    mp.wait_for_selector(".wd-opt")
+    sw1, iw1 = scroll_pair(mp)
+    hmin = mp.evaluate("Math.min(...[...document.querySelectorAll('.wd-opt')].map(b => b.getBoundingClientRect().height))")
+    check("390px ward round fits without horizontal scroll and options are 44px tall", sw0 <= iw0 + 1 and sw1 <= iw1 + 1 and hmin >= 44, f"{sw0}/{iw0}, {sw1}/{iw1}, opt {hmin:.0f}")
+    shot(mp, "42_ward_m_q")
+    play_round(mp, all_correct=True, started=True)
+    res_m = mp.locator(".wd-result").inner_text()
+    share_m = mp.locator("#wdShareText").inner_text()
+    sw2, iw2 = scroll_pair(mp)
+    check("390px perfect round ends Patient stable at 100% with five green squares", "5 of 5 calls right" in res_m and "Patient stable" in res_m and "100%" in res_m and "🟩🟩🟩🟩🟩" in share_m and sw2 <= iw2 + 1, res_m[:100].replace("\n", " | "))
+    st_m = mp.evaluate("JSON.parse(localStorage.getItem('medmove.v2'))")
+    rec_m = ((st_m.get("ward") or {}).get("days") or {}).get(today_key(mp)) or {}
+    check("390px perfect round is saved as stable with the maximum streak of one", rec_m.get("correct") == 5 and rec_m.get("stability") == 100 and rec_m.get("outcome") == "stable", rec_m)
+    shot(mp, "43_ward_m_result")
+    m.close()
+
+    # 320 px: lobby, question and feedback fit the smallest screen.
+    m = browser.new_context(viewport={"width": 320, "height": 700}, has_touch=True, is_mobile=True, service_workers="block")
+    mp = m.new_page()
+    watch(mp, "ward-320")
+    no_ai(mp)
+    mp.goto(BASE + "/#/ward", wait_until="networkidle")
+    mp.wait_for_selector("#wdStart")
+    sw0, iw0 = scroll_pair(mp)
+    mp.click("#wdStart")
+    mp.wait_for_selector(".wd-opt")
+    sw1, iw1 = scroll_pair(mp)
+    check("320px ward round fits without horizontal scroll", sw0 <= iw0 + 1 and sw1 <= iw1 + 1, f"{sw0}/{iw0}, {sw1}/{iw1}")
+    mp.locator(".wd-opt").first.tap()
+    mp.wait_for_selector("#wdNext")
+    sw2, iw2 = scroll_pair(mp)
+    check("320px tapping an option shows feedback and the Next button without sideways scroll", mp.locator(".wd-feedback").is_visible() and mp.locator("#wdNext").is_visible() and sw2 <= iw2 + 1, f"{sw2}/{iw2}")
+    m.close()
+
+
 def main():
     t0 = time.time()
     print(f"MedMove E2E against {BASE} ({'LIVE AI' if LIVE else 'no-AI: /api/ai aborted'})")
@@ -2074,6 +2249,10 @@ def main():
             block_conceptmap(browser)
         except Exception as e:
             check("block 19 concept map completed", False, repr(e))
+        try:
+            block_ward(browser)
+        except Exception as e:
+            check("block 20 daily ward round completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

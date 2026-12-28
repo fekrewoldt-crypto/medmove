@@ -104,7 +104,7 @@ const BASE_TITLE = 'MedMove — Treat the patient. See the body. Learn the why.'
 const PAGE_TITLES = {
   case: 'Case briefing', room: 'Patient room', score: 'Score report', learn: 'Inside the body', heart: 'Heart Lab',
   labs: 'Lab Library', lab: 'Lab', diagnostics: 'Diagnostic Studio', osce: 'OSCE Studio', exams: 'Assessment Centre',
-  plan: 'Study Planner', cases: 'Case Library', progress: 'Progress', map: 'Concept Map'
+  plan: 'Study Planner', cases: 'Case Library', progress: 'Progress', map: 'Concept Map', ward: 'Daily Ward Round'
 };
 function pageTitle(first, sub) {
   if (!first || !ROUTES[first]) return BASE_TITLE;
@@ -131,6 +131,7 @@ const ROUTES = {
   exams: { load: () => import('./views/exams.js'), run: (m, view) => m.renderExams(view) },
   plan: { load: () => import('./views/plan.js'), run: (m, view, sub) => m.renderPlan(view, sub) },
   map: { load: () => import('./views/map.js'), run: (m, view) => m.renderMap(view) },
+  ward: { load: () => import('./views/ward.js'), run: (m, view) => m.renderWard(view) },
   cases: { load: () => import('./views/cases.js'), run: (m, view) => m.renderCases(view) },
   progress: { load: () => import('./views/progress.js'), run: (m, view) => m.renderProgress(view) }
 };
@@ -180,6 +181,7 @@ function route() {
       focusViewHeading();
     }
     if (first === 'heart' || first === 'labs' || first === 'lab') nav = 'labs';
+    else if (first === 'ward') nav = 'home';
     else if (first === 'lounge') nav = 'lounge';
     else if (first === 'plan' || first === 'map') nav = 'plan';
     else if (first === 'progress') nav = 'progress';

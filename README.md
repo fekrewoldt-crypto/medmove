@@ -55,10 +55,16 @@ Around the two patient cases sits a learning platform that shares one concept gr
 - The detail panel shows the evidence line behind the level, what the concept builds on, what it unlocks and the linked activities that are built (labs, lessons, cases, diagnostics, OSCE, review cards, questions). Suggested starts mark concepts whose prerequisites are already practised.
 - On a phone the map becomes a grouped list of all 26 concepts with the same detail panel. Works offline from the same store.
 
+### Daily Ward Round (`#/ward`)
+- One five-call round per calendar day, drawn deterministically from the real 40-question bank: two single-best-answer calls from today's ward and three from across the hospital. The ward theme rotates through the seven systems by round number (round 1 is 1 January 2026; every date has a fixed round number), and today's calls are the same in every tab and on every device that day. The home page carries a banner with the round number, today's ward, progress pips, streak and a start button.
+- Each call is a single best answer with the options shuffled per day. A right call holds the line; a wrong call drops patient stability by 15 points. After every call: Right call or Near miss, the correct answer, the explanation, why your pick was wrong and the common misconception to watch out for. No hints and no going back.
+- The outcome is a stability meter and one of three verdicts: Patient stable (100%, every call right), Patient guarded (65-99%), or Patient deteriorating (below 65%). The result screen shows stability, accuracy, streak and best streak, a copyable share text with a row of green and red squares, and a review of all five calls with misses expanded.
+- A daily streak counts consecutive completed days; completing today's round is what keeps it going. Every call is logged to the shared learning store as a normal question answer, so mastery, the Concept Map and the Study Planner move with it, and each finished round is logged once as a quiz. Works offline, including on the first load after the shell is cached.
+
 ### Language and access
 - The top-bar switch sets the language for AI answers: patient role-play, tutor, debrief, viva, and Heart Lab explainer reply in English or Amharic. The patient also answers in Amharic when the student writes in Amharic.
 - The interface is in English, with Amharic captions for every step in the inside-the-body walkthrough.
-- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). The first visit loads only the shell, the home page and two self-hosted fonts (12 resources, about 286 KB of code, styles and fonts, roughly 108 KB compressed on the wire); every other view and simulation loads on demand and is cached for offline use. Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, concept map, case library. AI outages show replies labelled "scripted".
+- Installable PWA (Android and desktop Chrome or Edge; on iPhone use Share, then Add to Home Screen). The first visit loads only the shell, the home page, the small ward-round core and two self-hosted fonts (13 resources, about 282 KB of code and styles plus 46 KB of fonts, roughly 116 KB compressed on the wire); every other view and simulation loads on demand and is cached for offline use. Everything except live AI runs with no network: simulations, labs, lounge, diagnostics, OSCE, exams, planner, concept map, daily ward round, case library. AI outages show replies labelled "scripted".
 - Phone-first layout: verified at 390 px and 360 px with no horizontal scroll on every major screen, a sticky vitals strip in the room, and controls below the numbers in Heart Lab.
 - Keyboard and screen-reader basics: focus outlines, focus-trapped dialogs, Escape to close, live regions for chat and toasts.
 
@@ -82,6 +88,7 @@ Every feature reads and writes the same core, so a question answered in the Asse
 | `js/core/recommend.js` | Transparent recommender: 0.30 weakness + 0.25 overdue + 0.20 prerequisite + 0.15 confidence + 0.10 goal relevance. Every recommendation carries the reason and the numbers. |
 | `js/core/lab.js` | Lab contract helpers: slider clamping, input history, option ordering. |
 | `js/core/cards.js` | Review cards from missed questions, scheduling and due labels. |
+| `js/core/ward.js` | Daily Ward Round: date keys and round numbers, ward theme rotation, deterministic daily round selection, stability and outcome bands, streaks and share text. |
 | `js/core/exams.js` | Question bank loading, deterministic session building, option shuffling, grading for all four types, and session summaries. |
 
 ## Content and governance
@@ -121,7 +128,7 @@ Playwright (Python) is needed for the end-to-end suite. Start the server first.
 
 ```
 npm run test:unit                                 # all unit and content suites (Node, no browser)
-TMPDIR=/tmp python3 scripts/ui_test.py            # Playwright suite, /api/ai aborted on purpose, about 195 s
+TMPDIR=/tmp python3 scripts/ui_test.py            # Playwright suite, /api/ai aborted on purpose, about 265 s
 TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real AI proxy
 ```
 
@@ -130,12 +137,13 @@ TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real A
 - `scripts/heart_check.mjs`: no Heart Lab challenge is pre-solved or solved by one action; slider extremes stay plausible.
 - `scripts/ai_core_test.mjs`: gateway validation, prompts, viva grading, retry, timeout budget.
 - `scripts/core_test.mjs`: concept graph, v2 store and migration, SRS, mastery, recommender, lab helpers, diagnostic grading, OSCE matching and scoring, assessment grading, planner cards, case library.
+- `scripts/ward_check.mjs`: date keys and round numbers, theme rotation, a year of daily rounds drawn from the real question bank (five calls, distinct concepts, fresh concepts, option order changing across all four slots), stability bands, streak maths, share text and countdown.
 - `scripts/labs_check.mjs`: Respiratory and Renal lab physics, guided checks, challenges and mastery answers.
 - `scripts/content_check.mjs`: structure, references and review metadata of every content package.
 - `scripts/check_assets.mjs`: every module imported by the app is in the service worker cache list.
 - `scripts/lounge_check.mjs`: lesson structure, checks, glossary and pathway.
 
-`scripts/ui_test.py` runs 19 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library, plus regression blocks for the bug sweep, keyboard focus and ARIA, touch targets and reduced motion, first-load weight with lazy routes and offline cold start, day mode with the animated lab canvases, and the concept map. Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
+`scripts/ui_test.py` runs 20 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library, plus regression blocks for the bug sweep, keyboard focus and ARIA, touch targets and reduced motion, first-load weight with lazy routes and offline cold start, day mode with the animated lab canvases, the concept map, and the daily ward round (home banner, lobby, five calls with stability changes and feedback, result, share text, review, saved record and events, reload, streak, day mode, and 390 and 320 px layouts). Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
 
 Set `MEDMOVE_URL` to run the same suite against a deployed URL.
 
@@ -160,7 +168,7 @@ On any other static host, the simulations still work. Only the AI endpoint needs
 ```
 index.html                App shell
 manifest.webmanifest      PWA manifest
-sw.js                     Service worker and offline cache (medmove-v18)
+sw.js                     Service worker and offline cache (medmove-v19)
 css/styles.css            All styles
 js/app.js                 Hash router and page shell
 js/utils.js               Storage, escaping, toasts, focus trap, icons
@@ -176,6 +184,7 @@ js/core/diagnostics.js    Diagnostic modalities, grading, feedback
 js/core/osce.js           OSCE station loading, scripted matching, scoring
 js/core/exams.js          Question bank loading, sessions, grading, summaries
 js/core/cards.js          Review cards from missed questions, scheduling
+js/core/ward.js           Daily Ward Round: round selection, stability, streaks, share text
 js/data/cases.js          Case content, tests, treatments, quiz, scripted fallbacks
 js/data/caseLibrary.js    Case Library metadata, sources, filters
 js/data/viva.js           Viva questions, key points, model answers, scripted grading
@@ -204,6 +213,7 @@ js/views/osce.js          OSCE Studio hub and station runner
 js/views/exams.js         Assessment Centre: hub, practice, timed exam, report
 js/views/plan.js          Study Planner, review runner and mastery coach
 js/views/map.js           Concept Map constellation over the shared concept graph
+js/views/ward.js          Daily Ward Round: lobby, five calls, outcome, review
 js/views/cases.js         Clinical Case Library directory
 content/                  Question, diagnostic, OSCE and lounge packages (JSON)
 assets/diagrams/          26 original SVG diagrams

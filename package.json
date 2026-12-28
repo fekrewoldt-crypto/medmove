@@ -9,6 +9,6 @@
     "start": "node server.mjs",
     "dev": "node server.mjs",
     "test": "python3 scripts/ui_test.py",
-    "test:unit": "node scripts/heart_check.mjs && node scripts/ai_core_test.mjs && node scripts/core_test.mjs && node scripts/labs_check.mjs && node scripts/content_check.mjs && node scripts/lounge_check.mjs && node scripts/check_assets.mjs"
+    "test:unit": "node scripts/heart_check.mjs && node scripts/ai_core_test.mjs && node scripts/core_test.mjs && node scripts/ward_check.mjs && node scripts/labs_check.mjs && node scripts/content_check.mjs && node scripts/lounge_check.mjs && node scripts/check_assets.mjs"
   }
 }
