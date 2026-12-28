@@ -2,6 +2,7 @@
 // Units: volumes in mL or L/min, pressures in mmHg or cmH2O, compliance in mL/cmH2O, resistance as a multiple of normal.
 // See LAB.assumptions for every simplification, and docs/PLAN.md for the lab contract.
 import { clamp, round } from '../core/lab.js';
+import { vizPalette, FONT, DISPLAY, fract, clamp01, rand01, mixHex, roundRect } from '../core/viz.js';
 
 const PATM = 760;          // mmHg, sea level. Gondar (~2,200 m) has a lower barometric pressure.
 const PH2O = 47;           // mmHg, water vapour pressure at 37 C
@@ -147,20 +148,236 @@ export function breathSplit(s) {
   };
 }
 
+// Animated breathing and gas exchange: airway airflow split into dead space and alveolar air, lungs that
+// inflate at the set rate and depth, and a magnified alveolus exchanging O2 and CO2 with a capillary whose
+// colour follows SpO2. A shunted vessel bypasses the alveolus in proportion to the shunt slider.
+export function drawBreathing(ctx, w, h, s, d, t = 0) {
+  const p = vizPalette();
+  const x = d.extra;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = p.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Breath phase: inspiration takes INSP_FRACTION of the cycle, expiration the rest. e runs 0 -> 1 -> 0.
+  const phase = fract((t * s.rr) / 60);
+  const inhaling = phase < INSP_FRACTION;
+  const e = inhaling
+    ? 0.5 - 0.5 * Math.cos(Math.PI * (phase / INSP_FRACTION))
+    : 0.5 + 0.5 * Math.cos(Math.PI * ((phase - INSP_FRACTION) / (1 - INSP_FRACTION)));
+  const deadShare = x.vdvt / 100;
+  const alvFrac = Math.max(0, Math.min(1, (s.vt - Math.min(s.vd, s.vt)) / Math.max(1, s.vt)));
+  const lungTone = mixHex(p.mint, p.dead, deadShare);
+
+  ctx.textBaseline = 'alphabetic';
+
+  // ---- left: airway and lungs ----
+  const tubeX = 142, tubeW = 20, tubeTop = 30, tubeBot = 104;
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = p.axis;
+  roundRect(ctx, tubeX, tubeTop, tubeW, tubeBot - tubeTop, 10);
+  ctx.stroke();
+
+  // air dots travel down the trachea while inhaling and back up while exhaling
+  for (let i = 0; i < 12; i++) {
+    const u = fract((i + 0.5) / 12 + e);
+    const cx = tubeX + tubeW / 2 + (rand01(i, 3) - 0.5) * 8;
+    const cy = tubeTop + 9 + u * (tubeBot - tubeTop - 18);
+    ctx.globalAlpha = inhaling ? 0.95 : 0.6;
+    ctx.fillStyle = (i + 0.5) / 12 < deadShare ? p.dead : p.mint;
+    ctx.beginPath(); ctx.arc(cx, cy, 2.3, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // bronchi
+  ctx.strokeStyle = lungTone;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(152, tubeBot - 4); ctx.lineTo(118, 132); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(152, tubeBot - 4); ctx.lineTo(186, 132); ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // lungs inflate with the breath; the amplitude shrinks when most of the breath is dead space
+  const grow = 4 + 7 * e * alvFrac;
+  const drawLung = (cx, cy) => {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 52 + grow, 62 + grow * 1.1, 0, 0, Math.PI * 2);
+    ctx.globalAlpha = 0.2;
+    ctx.fillStyle = lungTone;
+    ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = lungTone;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    // small alveolar sacs inside the lobe
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + 0.6;
+      const sx = cx + Math.cos(a) * 18, sy = cy + Math.sin(a) * 22;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5 + 2.5 * e * alvFrac, 0, Math.PI * 2);
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = lungTone;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+  drawLung(96, 182);
+  drawLung(196, 182);
+
+  // diaphragm drops on inspiration
+  ctx.strokeStyle = p.amber;
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(34, 258);
+  ctx.quadraticCurveTo(146, 258 + 14 * e, 258, 258);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // labels and legend
+  ctx.font = `600 12px ${FONT}`;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = p.muted;
+  ctx.fillText(`RR ${s.rr}/min`, 132, 52);
+  ctx.fillText(`VT ${s.vt} mL`, 132, 70);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = p.dead;
+  roundRect(ctx, 176, 44, 9, 9, 2); ctx.fill();
+  ctx.fillStyle = p.muted;
+  ctx.fillText('Dead space', 190, 53);
+  ctx.fillStyle = p.mint;
+  roundRect(ctx, 176, 66, 9, 9, 2); ctx.fill();
+  ctx.fillStyle = p.muted;
+  ctx.fillText('To alveoli', 190, 75);
+
+  // ---- right: alveolus and capillary ----
+  const ax = 392, ay = 142;
+  const ar = 50 + 10 * e * alvFrac + 4 * alvFrac;
+  const airTone = mixHex(p.mint, p.dead, deadShare);
+  ctx.beginPath();
+  ctx.arc(ax, ay, ar, 0, Math.PI * 2);
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = airTone;
+  ctx.fill();
+  ctx.globalAlpha = 0.95;
+  ctx.strokeStyle = airTone;
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // O2 moves from the alveolus into the capillary; the amount follows FiO2, shunt and alveolar air
+  const o2Transfer = clamp01((s.fio2 / 100) * (1 - s.shunt / 100) * (0.2 + 0.8 * alvFrac));
+  ctx.fillStyle = p.oxygen;
+  for (let i = 0; i < 12; i++) {
+    if ((i + 0.5) / 12 > 0.06 + o2Transfer * 1.1) continue;
+    const a = rand01(i, 5) * Math.PI * 2;
+    const r0 = ar * 0.55 * (0.4 + 0.6 * rand01(i, 9));
+    const sx = ax + Math.cos(a) * r0, sy = ay + Math.sin(a) * r0;
+    const ex = 322 + i * 26, ey = 222 + rand01(i, 7) * 16;
+    const q = fract(t * 0.42 + i / 12);
+    const mx = (sx + ex) / 2 + 18, my = Math.min(sy, ey) - 6;
+    const px = (1 - q) * (1 - q) * sx + 2 * (1 - q) * q * mx + q * q * ex;
+    const py = (1 - q) * (1 - q) * sy + 2 * (1 - q) * q * my + q * q * ey;
+    ctx.globalAlpha = Math.sin(Math.PI * q) * 0.95;
+    ctx.beginPath(); ctx.arc(px, py, 2.9, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // capillary: venous colour on the left, arterial colour on the right, set by SpO2
+  const capX = 296, capW = 332, capY = 214, capH = 36;
+  const grad = ctx.createLinearGradient(capX, 0, capX + capW, 0);
+  grad.addColorStop(0, p.bloodLo);
+  grad.addColorStop(1, mixHex(p.bloodLo, p.bloodHi, clamp01(x.spo2 / 100)));
+  roundRect(ctx, capX, capY, capW, capH, 18);
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = p.axis;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // CO2 diffuses the other way, more when PaCO2 is high and alveolar ventilation is present
+  const co2Flow = clamp01((x.paco2 - 22) / 70) * (0.15 + 0.85 * alvFrac);
+  ctx.fillStyle = p.co2;
+  for (let i = 0; i < 8; i++) {
+    if ((i + 0.5) / 8 > 0.05 + co2Flow) continue;
+    const sx = 330 + i * 32, sy = 238 + rand01(i, 11) * 8;
+    const a = rand01(i, 13) * Math.PI * 2;
+    const ex = ax + Math.cos(a) * ar * 0.5, ey = ay + Math.sin(a) * ar * 0.5 + 6;
+    const q = fract(t * 0.38 + i / 8 + 0.3);
+    const mx = (sx + ex) / 2 - 14, my = Math.max(sy, ey) + 4;
+    const px = (1 - q) * (1 - q) * sx + 2 * (1 - q) * q * mx + q * q * ex;
+    const py = (1 - q) * (1 - q) * sy + 2 * (1 - q) * q * my + q * q * ey;
+    ctx.globalAlpha = Math.sin(Math.PI * q) * 0.9;
+    ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // shunt: blood that skips the alveolus, drawn below the capillary
+  const sh = clamp01(s.shunt / 30);
+  ctx.strokeStyle = p.coral;
+  ctx.lineWidth = 2 + 3 * sh;
+  ctx.globalAlpha = 0.25 + 0.65 * sh;
+  ctx.setLineDash([7, 6]);
+  ctx.lineDashOffset = -t * 26;
+  ctx.beginPath();
+  ctx.moveTo(capX + 6, capY + capH);
+  ctx.bezierCurveTo(capX + 6, 282, capX + 186, 282, capX + 186, capY + capH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
+  ctx.globalAlpha = 1;
+  ctx.font = `600 11px ${FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = p.coral;
+  ctx.fillText(`Shunt ${s.shunt}%`, capX + 196, 279);
+
+  // readouts and legend
+  ctx.textAlign = 'right';
+  ctx.font = `700 15px ${DISPLAY}`;
+  ctx.fillStyle = p.mint;
+  ctx.fillText(`SpO2 ${x.spo2}%`, w - 14, 40);
+  ctx.font = `600 12px ${FONT}`;
+  ctx.fillStyle = p.co2;
+  ctx.fillText(`PaCO2 ${x.paco2} mmHg`, w - 14, 58);
+  ctx.fillStyle = p.oxygen;
+  ctx.fillText(`PAO2 ${x.pao2Alv} mmHg`, w - 14, 76);
+  ctx.fillStyle = p.oxygen;
+  ctx.fillText('● O2 into blood', w - 14, 102);
+  ctx.fillStyle = p.co2;
+  ctx.fillText('● CO2 into air', w - 14, 118);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = p.muted;
+  ctx.font = `600 10px ${FONT}`;
+  ctx.fillText('ALVEOLUS', ax, ay + 4);
+}
+
+export function breathingCaption(s, d) {
+  const x = d.extra;
+  const va = x.va;
+  return `Breathing ${s.rr}/min at ${s.vt} mL. ${x.vdvt}% of each breath stays in dead space, so ${va} L/min reaches the alveoli. Shunt ${s.shunt}% of blood skips the alveolus.`;
+}
+
 // Oxygen dissociation curve for the current pH, with the pH 7.4 reference and the current arterial point.
-export function drawOdc(ctx, w, h, s, d) {
+// The arterial dot pulses gently so the live point is easy to find.
+export function drawOdc(ctx, w, h, s, d, t = 0) {
+  const p = vizPalette();
   const L = 48, R = 14, T = 16, B = 34;
   const pw = w - L - R, ph = h - T - B;
   const X = (po2) => L + (Math.max(0, Math.min(100, po2)) / 100) * pw;
   const Y = (sat) => T + (1 - Math.max(0, Math.min(100, sat)) / 100) * ph;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#0a1328';
+  ctx.fillStyle = p.bg;
   ctx.fillRect(0, 0, w, h);
-  ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  ctx.font = `12px ${FONT}`;
   ctx.lineWidth = 1;
   // grid and ticks
-  ctx.strokeStyle = 'rgba(148,170,220,0.14)';
-  ctx.fillStyle = '#8ea0c7';
+  ctx.strokeStyle = p.grid;
+  ctx.fillStyle = p.muted;
   for (let v = 0; v <= 100; v += 20) {
     ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), T + ph); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
@@ -180,14 +397,22 @@ export function drawOdc(ctx, w, h, s, d) {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
     ctx.stroke(); ctx.setLineDash([]);
   };
-  if (Math.abs(s.ph - 7.4) > 0.005) curve(P50_BASE, '#8ea0c7', 1.5, [5, 5]);
-  curve(p50Of(s.ph), '#5aa7ff', 3, []);
+  if (Math.abs(s.ph - 7.4) > 0.005) curve(P50_BASE, p.dead, 1.5, [5, 5]);
+  curve(p50Of(s.ph), p.blue, 3, []);
 
-  // current arterial point
+  // current arterial point with a soft pulse ring
   const px = X(d.extra.pao2), py = Y(d.extra.spo2);
-  ctx.fillStyle = '#3ddc97';
+  const pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+  ctx.fillStyle = p.mint;
+  ctx.globalAlpha = 0.28 * (1 - pulse);
+  ctx.beginPath(); ctx.arc(px, py, 6 + 9 * pulse, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
   ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#e9f0ff';
+  ctx.strokeStyle = p.bg;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = p.text;
+  ctx.font = `600 12px ${FONT}`;
   ctx.textAlign = px > L + pw - 180 ? 'right' : 'left';
   const lx = px > L + pw - 180 ? px - 10 : px + 10;
   ctx.fillText(`PaO2 ${d.extra.pao2} · SpO2 ${d.extra.spo2}%`, lx, Math.max(T + 14, py - 10));
@@ -325,5 +550,12 @@ export const LAB = {
   id: 'resp', title: 'Respiratory Lab', system: 'resp', resourceId: 'lab:resp',
   inputs: INPUTS, defaults, setInput, derived,
   guided: GUIDED, challenges: CHALLENGES, mastery: MASTERY, assumptions: ASSUMPTIONS,
-  keyMetrics: KEY_METRICS, breathSplit, drawCanvas: drawOdc, canvasCaption: odcCaption, canvasTitle: 'Oxygen dissociation curve'
+  keyMetrics: KEY_METRICS, breathSplit,
+  // Animated visuals: breathing + gas exchange first (kept as #labCanvas), then the oxygen dissociation curve.
+  canvases: [
+    { id: 'labCanvas', title: 'Breathing and gas exchange', draw: drawBreathing, caption: breathingCaption, width: 640, height: 290, ariaLabel: 'Animated lungs, alveolus and capillary showing airflow, gas exchange and shunt' },
+    { id: 'labCanvas2', title: 'Oxygen dissociation curve', draw: drawOdc, caption: odcCaption, width: 640, height: 260, ariaLabel: 'Oxygen dissociation curve with the current arterial point' }
+  ],
+  // Single-canvas contract kept for older callers.
+  drawCanvas: drawOdc, canvasCaption: odcCaption, canvasTitle: 'Oxygen dissociation curve'
 };

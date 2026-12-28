@@ -19,8 +19,8 @@ Around the two patient cases sits a learning platform that shares one concept gr
 
 ### Lab Library (`#/labs`)
 - **Heart Lab (`#/heart`):** heart rate, contractility, preload and afterload; drugs, fluids, blood loss and exercise; live cardiac output, MAP, stroke volume and SVR; animated ECG and arterial pressure; predict-first tracking; four two-step challenges; AI explainer.
-- **Respiratory Lab (`#/lab/resp`):** rate, tidal volume, dead space, airway resistance, compliance, FiO2, oxygen consumption, shunt and pH. Live alveolar ventilation, PaCO2, PaO2, A-a gradient, CaO2, work of breathing, a breath-split bar and an oxygen dissociation curve. Six guided experiments, three challenges, six mastery questions.
-- **Renal & Fluid Lab (`#/lab/renal`):** GFR, ADH, aldosterone, sodium reabsorption, solute load and plasma electrolytes. Live filtered, reabsorbed and excreted loads, FeNa, urine osmolality and flow, free-water clearance. Six guided experiments, three challenges, six mastery questions.
+- **Respiratory Lab (`#/lab/resp`):** rate, tidal volume, dead space, airway resistance, compliance, FiO2, oxygen consumption, shunt and pH. Live alveolar ventilation, PaCO2, PaO2, A-a gradient, CaO2, work of breathing, a breath-split bar and an oxygen dissociation curve. An animated breathing and gas-exchange canvas shows each breath, airflow to the alveoli, oxygen and carbon dioxide crossing into the capillary, and shunt flow, beside a live oxygen dissociation curve. Six guided experiments, three challenges, six mastery questions.
+- **Renal & Fluid Lab (`#/lab/renal`):** GFR, ADH, aldosterone, sodium reabsorption, solute load and plasma electrolytes. Live filtered, reabsorbed and excreted loads, FeNa, urine osmolality and flow, free-water clearance. An animated nephron shows filtration at the glomerulus, water, sodium and potassium particles travelling the tubule and rejoining the blood, aldosterone-driven potassium secretion, and urine falling into a jar that fills and darkens with concentration. Six guided experiments, three challenges, six mastery questions.
 - Every lab is driven by the same contract (`js/core/lab.js`): sliders, derived metrics, flags, guided experiments with a prediction step, challenges with hints, and a mastery test. Completing them logs events for the planner.
 - Three further labs (Endocrine, Neuron, Haematology) are listed honestly as in development and are not linked until their engines work.
 
@@ -58,8 +58,9 @@ Around the two patient cases sits a learning platform that shares one concept gr
 
 ### Interface and design
 - Dark "Clinical Cinema" look: a deep-ink canvas with a soft aurora gradient and subtle film grain, a floating glass island navigation bar with a mint active pill, and double-bezel glass panels with gradient borders, accent bars and hover lift.
+- Day mode: a sun or moon button in the header switches to a light theme and back. The choice is saved in localStorage (`medmove.theme`), applied before first paint so there is no flash, and every lab canvas repaints in the matching palette.
 - Type: Space Grotesk for headings and numbers, Manrope for body text, both self-hosted from `assets/fonts/` under the SIL Open Font License so they work offline with no third-party request. Balanced heading wraps, tabular numerals, and no pure black or pure white.
-- Motion: one shared custom easing curve, a slow halo behind the home hero, and a full reduced-motion fallback. Interactive focus rings stay 2 px; the page heading no longer shows a focus box after route changes.
+- Motion: one shared custom easing curve, a slow halo behind the home hero, animated lab canvases capped at 30 fps and paused when the tab is hidden, and a full reduced-motion fallback that draws one still frame. Interactive focus rings stay 2 px; the page heading no longer shows a focus box after route changes.
 - No UI framework and no build step: the whole design lives in `css/styles.css`.
 
 ## Shared learning engine
@@ -128,7 +129,7 @@ TMPDIR=/tmp python3 scripts/ui_test.py --live-ai  # same flow against the real A
 - `scripts/check_assets.mjs`: every module imported by the app is in the service worker cache list.
 - `scripts/lounge_check.mjs`: lesson structure, checks, glossary and pathway.
 
-`scripts/ui_test.py` runs 17 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library, plus regression blocks for the bug sweep, keyboard focus and ARIA, touch targets and reduced motion, and first-load weight with lazy routes and offline cold start. Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
+`scripts/ui_test.py` runs 18 blocks against the running app: the full DKA loop, anaphylaxis wrong-route versus correct-path, Heart Lab, mobile layout at 390x844 and 360x800, a real offline block (service worker in control, network cut, room, labs, lounge, diagnostics, OSCE, exams, planner and case library all load offline), Labs, Lounge, Diagnostics, OSCE, Assessment Centre, Study Planner and Case Library, plus regression blocks for the bug sweep, keyboard focus and ARIA, touch targets and reduced motion, first-load weight with lazy routes and offline cold start, and day mode with the animated lab canvases. Any failed check or console error makes it exit non-zero. Screenshots go to `/tmp/medmove`. See `docs/TESTING.md` for the full testing report.
 
 Set `MEDMOVE_URL` to run the same suite against a deployed URL.
 
@@ -153,7 +154,7 @@ On any other static host, the simulations still work. Only the AI endpoint needs
 ```
 index.html                App shell
 manifest.webmanifest      PWA manifest
-sw.js                     Service worker and offline cache (medmove-v16)
+sw.js                     Service worker and offline cache (medmove-v17)
 css/styles.css            All styles
 js/app.js                 Hash router and page shell
 js/utils.js               Storage, escaping, toasts, focus trap, icons

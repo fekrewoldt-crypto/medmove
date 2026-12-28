@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>MedMove — Treat the patient. See the body. Learn the why.</title>
   <meta name="description" content="MedMove is an interactive medical study app for Ethiopian medical students: virtual patients, animated body simulations, and an AI tutor that explains every change." />
-  <meta name="theme-color" content="#05070f" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" id="themeColorMeta" content="#05070f" />
+  <meta name="color-scheme" content="dark light" />
+  <script>
+    (function () {
+      var t = 'dark';
+      try { if (localStorage.getItem('medmove.theme') === 'light') t = 'light'; } catch (e) { /* private mode */ }
+      document.documentElement.dataset.theme = t;
+      if (t === 'light') { var m = document.getElementById('themeColorMeta'); if (m) m.setAttribute('content', '#eef3fb'); }
+    })();
+  </script>
   <meta property="og:title" content="MedMove — Treat the patient. See the body. Learn the why." />
   <meta property="og:description" content="Interactive medical learning: virtual patients, physiology labs, diagnostic and OSCE practice, assessments and a study planner. Works offline." />
   <meta property="og:type" content="website" />

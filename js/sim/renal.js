@@ -3,6 +3,7 @@
 // aldosterone effect on sodium reabsorption and a plasma-potassium effect on potassium secretion so the experiments show.
 // Units: GFR mL/min or L/day, sodium/potassium mmol/L and mmol/day, osmolality mOsm/L or mOsm/kg, volume L/day.
 import { clamp, round } from '../core/lab.js';
+import { vizPalette, FONT, DISPLAY, fract, clamp01, rand01, mixHex, roundRect, sampleSmooth, buildPath, tracePolyline, easeOut } from '../core/viz.js';
 
 const GLUCOSE_MGDL = 90;   // fixed in the plasma osmolality estimate
 const BUN_MGDL = 14;       // fixed
@@ -209,9 +210,209 @@ export const ASSUMPTIONS = [
   'Typical adult values for comparison: urine volume 1-2 L/day, urine osmolality 500-800 mOsm/L, sodium excretion 100-200 mmol/day, potassium excretion 40-80 mmol/day, fractional excretion of sodium below 1%.'
 ];
 
+// ---- animated nephron visual ----
+// A schematic tubule from Bowman's capsule to the collecting duct. Sodium (amber), potassium (violet) and
+// water (blue) particles are filtered at a rate set by GFR. Along the tubule they peel off into the
+// peritubular capillary: most sodium in the proximal tubule (baseline reabsorption), more sodium and
+// secreted potassium at the aldosterone site, and water along the whole tubule plus the collecting duct
+// in proportion to ADH. What is left falls into the urine jar, at a rate and colour set by urine flow
+// and osmolality. Everything is a pure function of the slider state and the clock t.
+const TUBULE_RAW = [
+  [118, 118], [170, 100], [222, 128], [274, 104], [326, 130], [378, 106],
+  [430, 130], [482, 112], [528, 136], [548, 168], [548, 190]
+];
+const TUBULE_DENSE = sampleSmooth(TUBULE_RAW, 8);
+const TUBULE_PATH = buildPath(TUBULE_DENSE);
+const CAP_Y = 52;          // underside of the peritubular capillary at the top of the canvas
+const Z1 = 0.13;           // proximal tubule reabsorption site
+const Z2 = 0.44;           // distal tubule / aldosterone site
+const Z3 = 0.84;           // collecting duct / ADH site
+
+function tubuleStroke(ctx, width, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  tracePolyline(ctx, TUBULE_DENSE);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function dot(ctx, px, py, r, color, alpha) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(px, py, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function drawStream(ctx, t, o) {
+  const { n, salt, gate, color, exits, uStart = 0, D = 8, r = 2.7 } = o;
+  for (let i = 0; i < n; i++) {
+    if ((i + 0.5) / n > gate) continue;
+    const rnd = rand01(i, salt);
+    const u = uStart + (1 - uStart) * fract(t / D + i / n);
+    let handled = false;
+    for (const ex of exits) {
+      if (rnd >= ex.frac) continue;
+      if (u < ex.at) break;                          // still upstream: draw it in the tubule
+      const q = clamp01((u - ex.at) / 0.16);
+      if (q >= 1) { handled = true; break; }         // already merged back into the blood
+      const src = TUBULE_PATH.at(ex.at);
+      const py = src.y + (CAP_Y - src.y) * easeOut(q);
+      dot(ctx, src.x, py, r, color, (1 - q) * 0.95);
+      handled = true;
+      break;
+    }
+    if (handled) continue;
+    const pt = TUBULE_PATH.at(u);
+    const fade = clamp01(Math.min((u - uStart) / 0.04, (1 - u) / 0.05));
+    dot(ctx, pt.x, pt.y, r, color, fade * 0.95);
+  }
+}
+
+export function drawNephron(ctx, w, h, s, d, t = 0) {
+  const p = vizPalette();
+  const x = d.extra;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = p.bg;
+  ctx.fillRect(0, 0, w, h);
+  ctx.textBaseline = 'alphabetic';
+
+  // peritubular capillary along the top
+  roundRect(ctx, 44, 26, 520, 26, 13);
+  ctx.globalAlpha = 0.4; ctx.fillStyle = p.coralSoft; ctx.fill();
+  ctx.globalAlpha = 0.75; ctx.strokeStyle = p.coral; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.font = `600 12px ${FONT}`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = p.coral;
+  ctx.fillText('Back to blood', 50, 19);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = p.text;
+  ctx.fillText(`Urine ${x.urineFlow} L/day · ${x.urineOsm} mOsm/L`, w - 14, 19);
+
+  // afferent arteriole with red cells
+  roundRect(ctx, 2, 110, 52, 16, 8);
+  ctx.globalAlpha = 0.55; ctx.fillStyle = p.coralSoft; ctx.fill();
+  ctx.globalAlpha = 0.8; ctx.strokeStyle = p.coral; ctx.lineWidth = 1.3; ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const px = 8 + fract(t * 0.25 + i / 3) * 40;
+    dot(ctx, px, 118, 2.6, p.coral, 0.85);
+  }
+  ctx.globalAlpha = 1;
+
+  // Bowman's capsule and glomerular tuft
+  const gx = 86, gy = 118;
+  ctx.beginPath(); ctx.arc(gx, gy, 32, 0, Math.PI * 2);
+  ctx.globalAlpha = 0.22; ctx.fillStyle = p.amberSoft; ctx.fill();
+  ctx.globalAlpha = 0.9; ctx.strokeStyle = p.amber; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = p.coral; ctx.lineWidth = 2;
+  for (let k = 0; k < 3; k++) {
+    const a = k * 2.1 + 0.4;
+    ctx.beginPath(); ctx.arc(gx + Math.cos(a) * 10, gy + Math.sin(a) * 10, 9, 0, Math.PI * 2); ctx.stroke();
+  }
+  // link from the glomerulus back to the peritubular capillary
+  ctx.strokeStyle = p.coral; ctx.globalAlpha = 0.4; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(gx, gy - 30); ctx.lineTo(gx, CAP_Y + 2); ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // the tubule: soft outline, then a lighter interior
+  tubuleStroke(ctx, 21, p.axis, 0.65);
+  tubuleStroke(ctx, 16, p.well, 1);
+
+  // particle streams
+  const naReabs = x.naReabsEff;                       // % reabsorbed (93-99.9)
+  const f1Na = 0.55 + 0.35 * clamp01((naReabs - 93) / 6.9);
+  const f2Na = Math.max(0, naReabs / 100 - f1Na);
+  const gate = 0.1 + 0.9 * clamp01((s.gfr - 5) / 115);
+  const adh = s.adh;
+  drawStream(ctx, t, {
+    n: 14, salt: 21, gate, color: p.blue, D: 8, r: 2.6,
+    exits: [{ at: Z1, frac: 0.55 }, { at: Z2, frac: 0.55 + 0.2 * adh }, { at: Z3, frac: 0.55 + 0.8 * adh }]
+  });
+  drawStream(ctx, t, {
+    n: 18, salt: 17, gate, color: p.amber, D: 8, r: 2.8,
+    exits: [{ at: Z1, frac: f1Na }, { at: Z2, frac: f1Na + f2Na }]
+  });
+  drawStream(ctx, t, {
+    n: 10, salt: 29, gate, color: p.violet, D: 8, r: 2.5,
+    exits: [{ at: Z1, frac: 0.9 }]
+  });
+  const secGate = clamp01((x.aldoSecretion - 4) / 36);
+  drawStream(ctx, t, {
+    n: 6, salt: 31, gate: secGate, color: p.violet, D: 8, r: 2.5, uStart: 0.46, exits: []
+  });
+
+  // urine: colour follows osmolality (dilute pale straw to concentrated amber), flow sets speed and volume
+  const urineColor = mixHex('#efe6b4', p.amber, clamp01((x.urineOsm - 80) / 1100));
+  const endPt = TUBULE_PATH.at(1);
+  const jarX = endPt.x - 28, jarY = 214, jarW = 56, jarH = 60;
+  const flowGate = clamp01(0.25 + x.urineFlow / 5);
+  const speed = 0.6 + Math.min(3.4, x.urineFlow * 0.45);
+  for (let i = 0; i < 5; i++) {
+    if ((i + 0.5) / 5 > flowGate) continue;
+    const q = fract(t * speed + i / 5);
+    const dy = endPt.y + 4 + q * (jarY - endPt.y - 6);
+    ctx.globalAlpha = 0.9 * Math.sin(Math.PI * q);
+    ctx.fillStyle = urineColor;
+    ctx.beginPath();
+    ctx.ellipse(endPt.x, dy, 2.6, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  roundRect(ctx, jarX, jarY, jarW, jarH, 10);
+  ctx.fillStyle = p.glass; ctx.fill();
+  ctx.strokeStyle = p.axis; ctx.lineWidth = 1.5; ctx.stroke();
+  const lvl = clamp01(x.urineFlow / 5) * 0.82 + 0.06;
+  const liqH = (jarH - 8) * lvl;
+  const top = jarY + jarH - 4 - liqH + Math.sin(t * 2.4) * 1.2;
+  roundRect(ctx, jarX + 4, top, jarW - 8, jarH - 4 - (top - jarY), 7);
+  ctx.globalAlpha = 0.55; ctx.fillStyle = urineColor; ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // labels and particle legend
+  ctx.font = `600 12px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = p.muted;
+  ctx.fillText('Glomerulus', gx, 164);
+  ctx.fillText('Proximal tubule', 196, 168);
+  ctx.fillStyle = p.amber;
+  ctx.fillText('Aldosterone', 328, 168);
+  ctx.fillStyle = p.blue;
+  ctx.fillText('ADH', 500, 168);
+  ctx.fillStyle = p.muted;
+  ctx.font = `600 11px ${FONT}`;
+  ctx.fillText('Urine', endPt.x, 292);
+
+  ctx.textAlign = 'left';
+  ctx.font = `600 11px ${FONT}`;
+  let lx = 20;
+  for (const [col, label] of [[p.amber, 'Sodium'], [p.violet, 'Potassium'], [p.blue, 'Water']]) {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(lx + 4, 274, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.muted;
+    ctx.fillText(label, lx + 12, 278);
+    lx += 22 + ctx.measureText(label).width;
+  }
+}
+
+export function nephronCaption(s, d) {
+  const x = d.extra;
+  return `Filtered sodium ${x.filteredNa} mmol/day; ${x.naReabsEff}% is reabsorbed and ${x.sodiumExcreted} mmol/day is excreted. Urine ${x.urineFlow} L/day at ${x.urineOsm} mOsm/L (free-water clearance ${x.freeWater} L/day).`;
+}
+
 export const LAB = {
   id: 'renal', title: 'Renal & Fluid Lab', system: 'renal', resourceId: 'lab:renal',
   inputs: INPUTS, defaults, setInput, derived,
   guided: GUIDED, challenges: CHALLENGES, mastery: MASTERY, assumptions: ASSUMPTIONS,
-  keyMetrics: KEY_METRICS
+  keyMetrics: KEY_METRICS,
+  canvases: [
+    { id: 'labCanvas', title: 'Nephron: filter, reabsorb, excrete', draw: drawNephron, caption: nephronCaption, width: 640, height: 300, ariaLabel: 'Animated nephron showing filtration, reabsorption into the blood, aldosterone-driven potassium handling and urine output' }
+  ]
 };

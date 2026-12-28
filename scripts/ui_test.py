@@ -1757,7 +1757,7 @@ def block_polish3(browser):
     manifest = json.loads(open(os.path.join(here, "..", "manifest.webmanifest"), encoding="utf-8").read())
     check("manifest carries id, language, direction and categories", manifest.get("id") == "./" and manifest.get("lang") == "en" and manifest.get("dir") == "ltr" and "education" in manifest.get("categories", []) and len(manifest.get("icons", [])) == 4)
     html = open(os.path.join(here, "..", "index.html"), encoding="utf-8").read()
-    check("page head declares a dark colour scheme and link preview metadata", 'name="color-scheme" content="dark"' in html and 'property="og:title"' in html and 'rel="manifest"' in html)
+    check("page head declares both colour schemes and link preview metadata", 'name="color-scheme" content="dark light"' in html and 'property="og:title"' in html and 'rel="manifest"' in html and "medmove.theme" in html)
 
     # ---- service worker: full offline navigation to a deep route falls back to the cached shell
     ctx = browser.new_context(viewport={"width": 1366, "height": 900})
@@ -1782,6 +1782,136 @@ def block_polish3(browser):
     check("an assessment runs after the offline cold start", page.locator("#exCheck, #exAnswer .quiz-opt, #exNum, #exText").count() >= 1)
     ctx.set_offline(False)
     ctx.close()
+
+
+def _luminance(rgb_text):
+    nums = [float(x) for x in re.findall(r"[\d.]+", rgb_text)[:3]]
+    def lin(c):
+        c = c / 255.0
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = [lin(v) for v in nums]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _canvas_stats(page, cid):
+    return page.evaluate("""(id) => { const c = document.getElementById(id); if (!c) return null;
+      const ctx = c.getContext('2d');
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let sum = 0, sum2 = 0; const n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i+1] + d[i+2]; sum += v; sum2 += v * v; }
+      const mean = sum / n; const sd = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+      const corner = ctx.getImageData(3, 3, 1, 1).data;
+      return { w: c.width, h: c.height, mean, sd, corner: corner[0] + corner[1] + corner[2], url: c.toDataURL() }; }""", cid)
+
+
+def block_daymode(browser):
+    print("\n== 18. Day mode and animated lab visuals ==")
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, service_workers="block")
+    page = ctx.new_page()
+    watch(page, "daymode")
+    no_ai(page)
+    page.goto(BASE + "/#/", wait_until="networkidle")
+    page.wait_for_selector("#themeToggle")
+    page.wait_for_timeout(200)
+    check("app starts in night mode with a labelled day mode toggle", page.evaluate("document.documentElement.dataset.theme") == "dark" and page.locator("#themeToggle").is_visible() and page.locator("#themeToggle").get_attribute("aria-label") == "Day mode" and page.locator("#themeToggle svg").count() == 1)
+    page.click("#themeToggle")
+    page.wait_for_timeout(260)
+    st = page.evaluate("""() => { const cs = getComputedStyle(document.body);
+      const title = document.querySelector('.hero-title'); const sub = document.querySelector('.hero-sub');
+      const tg = document.getElementById('themeToggle');
+      return { theme: document.documentElement.dataset.theme, bg: cs.backgroundColor, color: cs.color,
+               h1: title ? getComputedStyle(title).color : '', sub: sub ? getComputedStyle(sub).color : '', pressed: tg.getAttribute('aria-pressed'),
+               title: tg.getAttribute('title'), meta: document.getElementById('themeColorMeta').content,
+               stored: localStorage.getItem('medmove.theme'), scheme: getComputedStyle(document.documentElement).colorScheme }; }""")
+    lbg, ltx = _luminance(st["bg"]), _luminance(st["color"])
+    contrast = (max(lbg, ltx) + 0.05) / (min(lbg, ltx) + 0.05)
+    sub_c = (lbg + 0.05) / (_luminance(st["sub"]) + 0.05) if st["sub"] else 0
+    check("day mode switch flips the theme, button state, meta and storage", st["theme"] == "light" and st["pressed"] == "true" and st["stored"] == "light" and st["meta"] == "#eef3fb" and st["scheme"] == "light" and "night mode" in (st["title"] or ""), st)
+    check("day mode paints a light page with dark readable text", lbg > 0.8 and ltx < 0.12 and contrast > 9 and _luminance(st["h1"]) < 0.05 and sub_c > 6, f"bg L={lbg:.2f} text L={ltx:.3f} h1={st['h1']} sub contrast={sub_c:.1f}")
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector("#themeToggle")
+    page.wait_for_timeout(200)
+    st2 = page.evaluate("""() => ({ theme: document.documentElement.dataset.theme, stored: localStorage.getItem('medmove.theme'),
+      pressed: document.getElementById('themeToggle').getAttribute('aria-pressed'), bg: getComputedStyle(document.body).backgroundColor })""")
+    check("day mode survives a reload without losing the choice", st2["theme"] == "light" and st2["stored"] == "light" and st2["pressed"] == "true" and _luminance(st2["bg"]) > 0.8, st2)
+
+    # ---- respiratory lab: two animated canvases in day mode
+    page.goto(BASE + "/#/lab/resp", wait_until="networkidle")
+    page.wait_for_selector("#labMetrics")
+    page.wait_for_timeout(220)
+    resp1 = _canvas_stats(page, "labCanvas")
+    odc1 = _canvas_stats(page, "labCanvas2")
+    check("respiratory lab shows a breathing canvas and an ODC canvas", resp1 is not None and odc1 is not None and resp1["w"] == 640 and resp1["h"] == 290 and odc1["w"] == 640 and odc1["h"] == 260, f"{resp1 and (resp1['w'], resp1['h'])} / {odc1 and (odc1['w'], odc1['h'])}")
+    check("respiratory canvases draw real content on the light palette", resp1["sd"] > 8 and resp1["corner"] > 600 and resp1["mean"] > 500 and odc1["sd"] > 5 and odc1["corner"] > 600, f"resp sd={resp1['sd']:.1f} corner={resp1['corner']} odc sd={odc1['sd']:.1f}")
+    page.wait_for_timeout(450)
+    resp2 = _canvas_stats(page, "labCanvas")
+    odc2 = _canvas_stats(page, "labCanvas2")
+    check("respiratory breathing and ODC canvases animate over time", resp1["url"] != resp2["url"] and odc1["url"] != odc2["url"])
+    page.evaluate("() => { const i = document.getElementById('in-vt'); i.value = '300'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    page.wait_for_timeout(160)
+    resp3 = _canvas_stats(page, "labCanvas")
+    check("changing a control redraws the animation with the new state", resp3["url"] != resp2["url"])
+
+    # ---- renal lab: animated nephron in day mode
+    page.goto(BASE + "/#/lab/renal", wait_until="networkidle")
+    page.wait_for_selector("#labMetrics")
+    page.wait_for_timeout(220)
+    ren1 = _canvas_stats(page, "labCanvas")
+    check("renal lab draws an animated nephron on a 640x300 canvas", ren1 is not None and ren1["w"] == 640 and ren1["h"] == 300 and ren1["sd"] > 5 and ren1["corner"] > 600, f"{ren1 and (ren1['w'], ren1['h'], round(ren1['sd'], 1), ren1['corner'])}")
+    page.wait_for_timeout(450)
+    ren2 = _canvas_stats(page, "labCanvas")
+    check("renal nephron particles and urine stream animate", ren1["url"] != ren2["url"])
+    page.evaluate("() => { const i = document.getElementById('in-adh'); i.value = '0.9'; i.dispatchEvent(new Event('input', { bubbles: true })); }")
+    page.wait_for_timeout(160)
+    ren3 = _canvas_stats(page, "labCanvas")
+    check("renal control changes redraw the animated nephron", ren3["url"] != ren2["url"])
+
+    # ---- toggling back to night mode repaints the canvas live
+    page.click("#themeToggle")
+    page.wait_for_timeout(260)
+    ren_dark = _canvas_stats(page, "labCanvas")
+    check("switching to night mode repaints the lab canvas in the dark palette", page.evaluate("document.documentElement.dataset.theme") == "dark" and ren_dark["corner"] < 160 and ren_dark["url"] != ren3["url"], f"corner={ren_dark['corner']}")
+
+    # ---- heart lab canvases follow the theme
+    page.goto(BASE + "/#/heart", wait_until="networkidle")
+    page.wait_for_selector(".heart-grid")
+    page.wait_for_timeout(300)
+    page.click("#themeToggle")
+    page.wait_for_timeout(300)
+    hc = page.evaluate("""() => { const cs = [...document.querySelectorAll('canvas')].map(c => {
+      const ctx = c.getContext('2d'); const d = ctx.getImageData(3, 3, 1, 1).data; return d[0] + d[1] + d[2]; });
+      return { theme: document.documentElement.dataset.theme, corners: cs }; }""")
+    check("heart lab monitors repaint on the light palette when day mode is toggled", hc["theme"] == "light" and len(hc["corners"]) >= 1 and all(v > 600 for v in hc["corners"]), hc)
+    page.click("#themeToggle")
+    page.wait_for_timeout(200)
+    ctx.close()
+
+    # ---- mobile: toggle fits the header, the sticky vitals strip clears the header
+    for w, h in [(390, 844), (360, 780), (320, 700)]:
+        m = browser.new_context(viewport={"width": w, "height": h}, has_touch=True, is_mobile=True, service_workers="block")
+        mp = m.new_page()
+        watch(mp, f"daymode-{w}")
+        no_ai(mp)
+        mp.goto(BASE + "/#/", wait_until="networkidle")
+        mp.wait_for_selector("#themeToggle")
+        mp.wait_for_timeout(160)
+        sw, iw = scroll_pair(mp)
+        tb = mp.locator("#themeToggle").bounding_box()
+        check(f"{w}px home header fits with the theme toggle and has no horizontal scroll", sw <= iw + 1 and tb is not None and tb["width"] >= 24 and tb["x"] + tb["width"] <= w, f"scroll {sw}/{iw} toggle {tb}")
+        mp.click("#themeToggle")
+        mp.wait_for_timeout(200)
+        check(f"{w}px day mode toggles on touch", mp.evaluate("document.documentElement.dataset.theme") == "light")
+        mp.goto(BASE + "/#/room/dka", wait_until="networkidle")
+        mp.wait_for_selector(".vitals-grid .vital")
+        mp.wait_for_timeout(200)
+        mp.evaluate("window.scrollTo(0, 600)")
+        mp.wait_for_timeout(260)
+        rect = mp.evaluate("""() => { const t = document.querySelector('.topbar').getBoundingClientRect();
+          const v = document.querySelector('.vitals-strip').getBoundingClientRect();
+          return { tbBottom: t.bottom, vsTop: v.top, vsH: v.height, vsVisible: v.height > 10 }; }""")
+        sw2, iw2 = scroll_pair(mp)
+        check(f"{w}px day mode room: sticky vitals strip stays below the header without sideways scroll", rect["vsVisible"] and rect["vsTop"] >= rect["tbBottom"] - 1 and sw2 <= iw2 + 1, f"{rect} scroll {sw2}/{iw2}")
+        m.close()
 
 
 def main():
@@ -1853,6 +1983,10 @@ def main():
             block_polish3(browser)
         except Exception as e:
             check("block 17 polish3 completed", False, repr(e))
+        try:
+            block_daymode(browser)
+        except Exception as e:
+            check("block 18 day mode completed", False, repr(e))
         browser.close()
 
     fails = [r for r in RESULTS if not r[1]]

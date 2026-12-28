@@ -27,6 +27,11 @@ export function renderLabShell(container, lab) {
   const sys = SYSTEMS[lab.system] || { name: lab.system, color: 'var(--blue)' };
   const metricDefs = Object.fromEntries(lab.inputs.map((i) => [i.key, i]));
   const keyMetrics = lab.keyMetrics || [];
+  // Visuals: new labs pass a `canvases` list (one or more animated canvases). The older single
+  // `drawCanvas` pair still works and is treated as one animated canvas.
+  const canvases = Array.isArray(lab.canvases) && lab.canvases.length
+    ? lab.canvases
+    : (lab.drawCanvas ? [{ id: 'labCanvas', title: lab.canvasTitle || 'Graph', draw: lab.drawCanvas, caption: lab.canvasCaption, width: 640, height: 260 }] : []);
 
   let mode = 'explore';
   let guided = null;
@@ -69,11 +74,11 @@ export function renderLabShell(container, lab) {
             <div class="lab-flags" id="labFlags" role="status" aria-live="polite"></div>
             <div id="labBreath"></div>
           </div>
-          ${lab.drawCanvas ? `<div class="panel">
-            <div class="panel-title">${esc(lab.canvasTitle || 'Graph')}</div>
-            <canvas class="lab-canvas" id="labCanvas" width="640" height="260" role="img" aria-label="${esc(lab.canvasTitle || 'Graph')}"></canvas>
-            <div class="muted lab-cap" id="labCanvasCap"></div>
-          </div>` : ''}
+          ${canvases.map((c) => `<div class="panel lab-visual-panel">
+            <div class="panel-title">${esc(c.title || 'Graph')}</div>
+            <canvas class="lab-canvas" id="${esc(c.id)}" width="${c.width || 640}" height="${c.height || 260}" role="img" aria-label="${esc(c.ariaLabel || c.title || 'Graph')}"></canvas>
+            ${c.caption ? `<div class="muted lab-cap" id="${esc(c.id)}Cap"></div>` : ''}
+          </div>`).join('')}
         </section>
 
         <section class="lab-side">
@@ -103,8 +108,11 @@ export function renderLabShell(container, lab) {
   const metricsEl = $('#labMetrics');
   const flagsEl = $('#labFlags');
   const breathEl = $('#labBreath');
-  const canvasEl = $('#labCanvas');
-  const canvasCap = $('#labCanvasCap');
+  const canvasNodes = canvases.map((def) => {
+    const cv = container.querySelector('#' + def.id);
+    return { def, cv, ctx: cv ? cv.getContext('2d') : null, cap: container.querySelector('#' + def.id + 'Cap') };
+  });
+  const anchorCanvas = canvasNodes.length ? canvasNodes[0].cv : null;
   const slidersEl = $('#labSliders');
   const modeEl = $('#labMode');
   const tabsEl = $('#labTabs');
@@ -134,11 +142,24 @@ export function renderLabShell(container, lab) {
     }
   }
 
-  function drawCanvas(st, d) {
-    if (!canvasEl || !lab.drawCanvas) return;
-    const ctx = canvasEl.getContext('2d');
-    if (ctx) lab.drawCanvas(ctx, canvasEl.width, canvasEl.height, st, d);
-    if (canvasCap) canvasCap.textContent = lab.canvasCaption ? lab.canvasCaption(st, d) : '';
+  // Animation clock: seconds since the lab opened, starting mid-breath so a reduced-motion
+  // still frame (and the first paint) already shows the model in action.
+  let animT = 1.0;
+  let rafId = 0;
+  let lastDrawAt = 0;
+  let lastNow = performance.now();
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function drawVisuals(st, d, t) {
+    for (const n of canvasNodes) {
+      if (n.ctx) n.def.draw(n.ctx, n.cv.width, n.cv.height, st, d, t);
+    }
+  }
+  function updateCaptions(st, d) {
+    for (const n of canvasNodes) {
+      if (!n.cap) continue;
+      n.cap.textContent = typeof n.def.caption === 'function' ? n.def.caption(st, d) : (n.def.caption || '');
+    }
   }
 
   function renderOutputs() {
@@ -155,7 +176,8 @@ export function renderLabShell(container, lab) {
           <div class="muted lab-cap">${esc(bs.caption)}</div>`;
       } else breathEl.innerHTML = '';
     }
-    drawCanvas(st, d);
+    drawVisuals(st, d, animT);
+    updateCaptions(st, d);
     return d;
   }
 
@@ -467,6 +489,27 @@ export function renderLabShell(container, lab) {
     renderMode();
   });
 
+  // Repaint canvases when the theme flips, and stop the frame loop when the route changes.
+  const onTheme = () => renderOutputs();
+  window.addEventListener('medmove:theme', onTheme);
+  container.addEventListener('medmove:leave', () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('medmove:theme', onTheme);
+  }, { once: true });
+
+  function frame(now) {
+    if (!anchorCanvas || !document.body.contains(anchorCanvas)) return;
+    rafId = requestAnimationFrame(frame);
+    if (document.hidden) return;
+    if (now - lastDrawAt < 33) return; // cap near 30 fps for low-end phones
+    lastDrawAt = now;
+    const dt = Math.max(0, Math.min(0.1, (now - lastNow) / 1000));
+    lastNow = now;
+    animT += dt;
+    drawVisuals(session.state, session.derived(), animT);
+  }
+
   setMode('explore');
   refresh();
+  if (anchorCanvas && !reduceMotion) rafId = requestAnimationFrame(frame);
 }

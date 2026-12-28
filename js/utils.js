@@ -119,12 +119,34 @@ export function icon(name, size = 18) {
     steth: '<path d="M5 3v6a4 4 0 0 0 8 0V3"/><path d="M9 13v3a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="11" r="2"/>',
     shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
     bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
-    share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/>'
+    share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
 }
 
 export function scrollTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
+
+// Theme: "dark" (default, Clinical Cinema) or "light" (Day mode). Stored outside the v2 store so it
+// never touches learning progress. index.html applies it before first paint; this keeps it in sync.
+const THEME_KEY = 'medmove.theme';
+export function getTheme() {
+  try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+}
+export function applyTheme(theme, announce = false) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  const meta = document.getElementById('themeColorMeta');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#eef3fb' : '#05070f');
+  if (announce) window.dispatchEvent(new CustomEvent('medmove:theme', { detail: t }));
+  return t;
+}
+export function setTheme(theme) {
+  const t = applyTheme(theme, true);
+  try { localStorage.setItem(THEME_KEY, t); } catch { /* private mode */ }
+  return t;
+}
 
 // Moves keyboard focus to a freshly rendered element so keyboard and screen-reader users continue
 // from the right place after an in-place re-render.

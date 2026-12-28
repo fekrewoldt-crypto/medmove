@@ -3,7 +3,7 @@
 // so all routes work offline after the first load.
 import { renderHome } from './views/home.js';
 import { initPWA } from './ui/pwa.js';
-import { getData, setData, esc, clearToasts } from './utils.js';
+import { getData, setData, esc, clearToasts, icon, getTheme, setTheme, applyTheme } from './utils.js';
 import { migrate } from './core/store.js';
 
 const app = document.getElementById('app');
@@ -24,6 +24,7 @@ app.innerHTML = `
     </nav>
     <div class="top-actions">
       <button class="btn btn-ghost btn-sm install-btn" id="installBtn" hidden>Install</button>
+      <button class="btn btn-ghost btn-sm theme-toggle" id="themeToggle" type="button" aria-label="Day mode" aria-pressed="false" title="Switch to day mode"></button>
       <select class="lang-select" id="langSelect" aria-label="Language for AI answers">
         <option value="en">AI: English</option>
         <option value="am">AI: አማርኛ</option>
@@ -47,6 +48,22 @@ langSelect.addEventListener('change', () => {
   window.dispatchEvent(new CustomEvent('medmove:lang', { detail: value }));
 });
 window.addEventListener('medmove:lang', (e) => { langSelect.value = e.detail; });
+
+// Day mode toggle: a sun in night mode, a moon in day mode. aria-pressed reports the current state.
+const themeToggle = document.getElementById('themeToggle');
+function syncThemeToggle() {
+  const light = document.documentElement.dataset.theme === 'light';
+  themeToggle.innerHTML = icon(light ? 'moon' : 'sun', 15);
+  themeToggle.setAttribute('aria-pressed', light ? 'true' : 'false');
+  themeToggle.setAttribute('title', light ? 'Switch to night mode' : 'Switch to day mode');
+}
+themeToggle.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  setTheme(next);
+  syncThemeToggle();
+});
+applyTheme(getTheme(), false);
+syncThemeToggle();
 
 function setActiveNav(name) {
   document.querySelectorAll('[data-nav]').forEach((a) => {

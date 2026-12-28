@@ -1,6 +1,7 @@
 import { createHeart, derivedHeart, applyHeartAction, setHeartParam, HEART_ACTIONS, HEART_CHALLENGES } from '../sim/heart.js';
 import { askAI } from '../ai.js';
 import { getData, setData, esc, toast, icon } from '../utils.js';
+import { vizPalette, FONT } from '../core/viz.js';
 
 const SLIDERS = [
   { key: 'hr', label: 'Heart rate', min: 35, max: 190, step: 1, fmt: (v) => Math.round(v) + ' bpm' },
@@ -342,8 +343,10 @@ export function renderHeart(container) {
 
   function drawMonitor(ctx, canvas, color, kind) {
     const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(148,170,220,0.09)';
+    const vp = vizPalette();
+    ctx.fillStyle = vp.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = vp.grid;
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = 0; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
@@ -376,8 +379,8 @@ export function renderHeart(container) {
     ctx.stroke();
     ctx.shadowBlur = 0;
     if (kind === 'pressure') {
-      ctx.fillStyle = 'rgba(148,170,220,0.6)';
-      ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = vp.muted;
+      ctx.font = `600 11px ${FONT}`;
       ctx.fillText(d.sbp + ' mmHg', 6, 14);
       ctx.fillText(d.dbp + ' mmHg', 6, H - 6);
     }
@@ -388,12 +391,17 @@ export function renderHeart(container) {
   }
 
   function drawBoth() {
-    drawMonitor(ecgCtx, ecgCanvas, '#3ddc97', 'ecg');
-    drawMonitor(presCtx, presCanvas, '#ff5d73', 'pressure');
+    const vp = vizPalette();
+    drawMonitor(ecgCtx, ecgCanvas, vp.mint, 'ecg');
+    drawMonitor(presCtx, presCanvas, vp.coral, 'pressure');
   }
   function drawStatic() {
     if (document.body.contains(ecgCanvas)) drawBoth();
   }
+  // Repaint monitors on a theme flip (the frame loop also picks it up on its next pass).
+  const onTheme = () => drawStatic();
+  window.addEventListener('medmove:theme', onTheme);
+  container.addEventListener('medmove:leave', () => window.removeEventListener('medmove:theme', onTheme), { once: true });
 
   function frame(now) {
     if (!document.body.contains(ecgCanvas)) return;

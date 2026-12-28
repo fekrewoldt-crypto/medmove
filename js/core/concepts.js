@@ -8,8 +8,8 @@ export const SYSTEMS = {
   renal: { id: 'renal', name: 'Renal & fluids', color: 'var(--amber)' },
   endocrine: { id: 'endocrine', name: 'Endocrine', color: 'var(--violet)' },
   neuro: { id: 'neuro', name: 'Neurological', color: 'var(--mint)' },
-  heme: { id: 'heme', name: 'Haematology', color: '#ff8b9b' },
-  immune: { id: 'immune', name: 'Immunology & allergy', color: '#7dd3fc' }
+  heme: { id: 'heme', name: 'Haematology', color: 'var(--heme)' },
+  immune: { id: 'immune', name: 'Immunology & allergy', color: 'var(--immune)' }
 };
 
 export const SUBJECTS = {
