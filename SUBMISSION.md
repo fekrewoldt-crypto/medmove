@@ -16,9 +16,10 @@ MedMove puts medical students in front of a sick patient. They question the pati
 
 ## Links
 
-- Live app: [add Vercel URL here]
+- Live app: https://medmove-delta.vercel.app
 - Demo video: [add link if recorded]
-- Code: [add GitHub URL here]
+- Code: https://github.com/fekrewoldt-crypto/medmove
+- Judge test account: not needed, MedMove has no login; progress is stored in the browser on one device.
 
 ## Full description
 
